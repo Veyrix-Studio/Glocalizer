@@ -535,7 +535,7 @@ AI가 만든 결과는 자동 확정하지 않음. OCR·번역·이미지 정리
 
 | 패키지 | 선언 버전 | 라이선스 | 용도 |
 | --- | --- | --- | --- |
-| paddleocr / paddlepaddle | >=3.0.0,<4.0.0 | Apache-2.0 | PP-OCRv5 기반 로컬 OCR |
+| paddleocr / paddlepaddle | 3.8.0 / 3.3.1 | Apache-2.0 | PP-OCRv5 기반 로컬 OCR |
 | Pillow | >=10.0.0 | HPND | 이미지 입출력과 전처리 |
 | NumPy | >=1.26.0 | BSD-3-Clause | 이미지 배열 연산 |
 | opencv-contrib-python | >=4.9.0,<5.0.0 | Apache-2.0 | 마스크 기반 inpaint 처리 |

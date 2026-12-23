@@ -76,6 +76,21 @@ function bestSuggestionText(suggestions?: Array<{ text: string; best?: boolean }
   return suggestions?.find(s => s.best)?.text ?? suggestions?.[0]?.text ?? ''
 }
 
+const LAST_FONT_KEY = 'glocalizer:lastFont'
+
+/** 직접 고른 폰트를 기억해, AI 추천이 없는 새 영역(직접 추가한 캡션 등)의 기본값으로 쓴다.
+ *  AI가 이미 추천한 폰트는 건드리지 않는다 — 추천이 없을 때만 일반 기본값 대신 이걸 쓴다. */
+function rememberFont(font: string): void {
+  try { localStorage.setItem(LAST_FONT_KEY, font) } catch { /* 저장소가 막힌 환경에서는 그냥 기억하지 않는다 */ }
+}
+
+function lastUsedFont(): string | undefined {
+  try {
+    const saved = localStorage.getItem(LAST_FONT_KEY)
+    return saved && FONT_NAMES.includes(saved) ? saved : undefined
+  } catch { return undefined }
+}
+
 /** 박스 안에 들어올 때까지 글자 크기를 줄이고, 넘침 측정값(layoutMetrics)을 같이 계산한다.
  *  size/layoutMetrics만 바꾸는 패치를 돌려준다 — 나머지 스타일(색상·굵기 등)은 그대로 둔다. */
 function computeAutoFit(style: Style, text: string, normalizedBox: NormalizedRect): { patch: Partial<Style>; fits: boolean } {
@@ -99,7 +114,8 @@ function initialStyleFor(
   shadowRecommended?: boolean,
 ): Style {
   const base = styleFromNormalizedBox(box, textColor, bestSuggestionText(suggestions))
-  const fontApplied = recommendedFont ? { ...base, font: recommendedFont, weight: clampWeight(recommendedFont, base.weight) } : base
+  const font = recommendedFont ?? lastUsedFont()
+  const fontApplied = font ? { ...base, font, weight: clampWeight(font, base.weight) } : base
   return {
     ...fontApplied,
     ...(recommendedAlignment ? { alignH: recommendedAlignment, x: ALIGN_X[recommendedAlignment] } : {}),
@@ -2320,12 +2336,13 @@ export default function Editor() {
             <select
               aria-label={e.tabFont}
               value={style.font}
-              onChange={e =>
+              onChange={e => {
+                rememberFont(e.target.value)
                 update({
                   font: e.target.value,
                   weight: clampWeight(e.target.value, style.weight),
                 })
-              }
+              }}
               className="mt-3 h-11 w-full rounded-control border-2 border-gray-100 bg-white px-3 text-[15px] font-semibold outline-none focus:border-brand"
             >
               {FONT_NAMES.map(f => (

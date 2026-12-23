@@ -1,11 +1,12 @@
 import { findUserById } from '../repositories/user.repository.js';
 import { AppError } from '../errors/app-error.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
-import { markProjectResultReady, renameProject } from '../repositories/project.repository.js';
+import { markProjectResultReady, renameProject, setProjectShareTokenHash } from '../repositories/project.repository.js';
 import { createDraft, updateDraft, listWorkspaces, restoreWorkspace } from '../services/workspace.service.js';
 import type { Request, Response } from 'express';
 import { requireProject } from '../middleware/project-auth.middleware.js';
 import { createProject, deleteProjectAndAssets } from '../services/project.service.js';
+import { generateProjectToken, hashProjectToken } from '../utils/hash.js';
 
 export async function createProjectHandler(req: Request, res: Response) {
   const result = await createProject(req.body);
@@ -44,5 +45,17 @@ export async function finishWorkspaceHandler(req: Request, res: Response) {
   const project = requireProject(req);
   if (!['completed', 'failed'].includes(project.status)) throw new AppError('INVALID_REQUEST', undefined, '처리가 끝난 작업만 완료할 수 있습니다.');
   await markProjectResultReady(project.id);
+  res.status(204).send();
+}
+
+/** 매번 새 토큰을 만들어 저장한다. 다시 켜면 이전에 공유했던 링크는 조용히 무효화된다. */
+export async function enableProjectShareHandler(req: Request, res: Response) {
+  const token = generateProjectToken();
+  await setProjectShareTokenHash(requireProject(req).id, hashProjectToken(token));
+  res.status(200).json({ token });
+}
+
+export async function disableProjectShareHandler(req: Request, res: Response) {
+  await setProjectShareTokenHash(requireProject(req).id, null);
   res.status(204).send();
 }

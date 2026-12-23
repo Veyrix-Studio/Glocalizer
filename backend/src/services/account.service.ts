@@ -1,5 +1,7 @@
 import { findProjectActivityByOwner, findProjectsByOwner } from '../repositories/project.repository.js';
 import { listLoginHistory } from '../repositories/session.repository.js';
+import { countCompletedAssetsByProjectIds } from '../repositories/asset.repository.js';
+import { countDownloadEventsByProjectIds } from '../repositories/download.repository.js';
 import type { LoginMethod } from '../types/session.js';
 import { getCurrentUser } from './auth.service.js';
 import { listPayments } from './payment.service.js';
@@ -11,6 +13,8 @@ export interface AccountSummary {
   projectCount: number;
   completedProjectCount: number;
   lastActivityAt: string | null;
+  totalImagesLocalized: number;
+  totalDownloads: number;
 }
 
 export interface PublicLoginRecord {
@@ -27,11 +31,18 @@ export interface PublicLoginRecord {
 
 export async function getAccountSummary(userId: string): Promise<AccountSummary> {
   const projects = await findProjectActivityByOwner(userId);
+  const projectIds = projects.map(project => project.id);
+  const [totalImagesLocalized, totalDownloads] = await Promise.all([
+    countCompletedAssetsByProjectIds(projectIds),
+    countDownloadEventsByProjectIds(projectIds),
+  ]);
   return {
     projectCount: projects.length,
     completedProjectCount: projects.filter(project => project.result_ready).length,
     // 목록은 updated_at 내림차순이라 첫 행이 가장 최근이다.
     lastActivityAt: projects[0]?.updated_at ?? null,
+    totalImagesLocalized,
+    totalDownloads,
   };
 }
 

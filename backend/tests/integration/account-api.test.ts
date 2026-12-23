@@ -9,11 +9,15 @@ vi.mock('../../src/repositories/session.repository.js', () => ({
 }));
 vi.mock('../../src/repositories/project.repository.js', async importOriginal => ({ ...(await importOriginal<object>()), findProjectsByOwner: vi.fn(), findProjectActivityByOwner: vi.fn() }));
 vi.mock('../../src/repositories/payment.repository.js', async importOriginal => ({ ...(await importOriginal<object>()), listPaymentsByUser: vi.fn() }));
+vi.mock('../../src/repositories/asset.repository.js', async importOriginal => ({ ...(await importOriginal<object>()), countCompletedAssetsByProjectIds: vi.fn() }));
+vi.mock('../../src/repositories/download.repository.js', async importOriginal => ({ ...(await importOriginal<object>()), countDownloadEventsByProjectIds: vi.fn() }));
 const { createApp } = await import('../../src/app.js');
 const users = await import('../../src/repositories/user.repository.js');
 const sessions = await import('../../src/repositories/session.repository.js');
 const projects = await import('../../src/repositories/project.repository.js');
 const payments = await import('../../src/repositories/payment.repository.js');
+const assets = await import('../../src/repositories/asset.repository.js');
+const downloads = await import('../../src/repositories/download.repository.js');
 const { signAuthToken } = await import('../../src/utils/jwt.js');
 const app = createApp();
 const owner = '00000000-0000-4000-8000-000000000001';
@@ -29,20 +33,26 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(users.findUserById).mockResolvedValue(userRow() as never);
   vi.mocked(sessions.findSessionById).mockImplementation(async id => (id === sidA || id === sidB ? sessionRow(id) : null) as never);
+  vi.mocked(assets.countCompletedAssetsByProjectIds).mockResolvedValue(0);
+  vi.mocked(downloads.countDownloadEventsByProjectIds).mockResolvedValue(0);
 });
 
 describe('GET /auth/me/summary', () => {
   it('counts projects and completed results', async () => {
     vi.mocked(projects.findProjectActivityByOwner).mockResolvedValue([projectRow('b'), projectRow('a', { result_ready: false })] as never);
+    vi.mocked(assets.countCompletedAssetsByProjectIds).mockResolvedValue(18);
+    vi.mocked(downloads.countDownloadEventsByProjectIds).mockResolvedValue(4);
     const res = await request(app).get('/api/v1/auth/me/summary').set('Authorization', bearer());
     expect(res.status).toBe(200);
-    expect(res.body.summary).toEqual({ projectCount: 2, completedProjectCount: 1, lastActivityAt: '2026-10-03T00:00:00Z' });
+    expect(res.body.summary).toEqual({ projectCount: 2, completedProjectCount: 1, lastActivityAt: '2026-10-03T00:00:00Z', totalImagesLocalized: 18, totalDownloads: 4 });
+    expect(assets.countCompletedAssetsByProjectIds).toHaveBeenCalledWith(['b', 'a']);
+    expect(downloads.countDownloadEventsByProjectIds).toHaveBeenCalledWith(['b', 'a']);
   });
 
   it('returns zeros for an empty account', async () => {
     vi.mocked(projects.findProjectActivityByOwner).mockResolvedValue([]);
     const res = await request(app).get('/api/v1/auth/me/summary').set('Authorization', bearer());
-    expect(res.body.summary).toEqual({ projectCount: 0, completedProjectCount: 0, lastActivityAt: null });
+    expect(res.body.summary).toEqual({ projectCount: 0, completedProjectCount: 0, lastActivityAt: null, totalImagesLocalized: 0, totalDownloads: 0 });
   });
 
   it('requires a login', async () => {

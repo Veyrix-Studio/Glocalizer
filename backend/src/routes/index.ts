@@ -18,6 +18,7 @@ import { qaRouter } from './qa.routes.js';
 import { resultRouter } from './result.routes.js';
 import { uploadRouter } from './upload.routes.js';
 import { showcaseRouter } from './showcase.routes.js';
+import { shareRouter } from './share.routes.js';
 
 export const apiRouter = Router();
 
@@ -41,3 +42,4 @@ apiRouter.use(proofRouter);
 
 apiRouter.use(generationRouter);
 apiRouter.use(showcaseRouter);
+apiRouter.use(shareRouter);

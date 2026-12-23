@@ -16,7 +16,7 @@ export default function AccountSummaryCard() {
       {failed && <CardLoadFailed onRetry={() => void reload()} />}
       {!data && !failed && <CardSkeleton label={t.accountSessionsLoading} rows={1} />}
       {data && (
-        <dl className="mt-5 grid grid-cols-3 gap-3 text-center">
+        <dl className="mt-5 grid grid-cols-2 gap-3 text-center sm:grid-cols-5">
           <div className="rounded-control bg-surface px-2 py-4">
             <dd className="text-2xl font-extrabold text-ink">{data.projectCount}</dd>
             <dt className="mt-1 text-xs font-semibold text-sub">{t.accountSummaryProjects}</dt>
@@ -24,6 +24,14 @@ export default function AccountSummaryCard() {
           <div className="rounded-control bg-surface px-2 py-4">
             <dd className="text-2xl font-extrabold text-ink">{data.completedProjectCount}</dd>
             <dt className="mt-1 text-xs font-semibold text-sub">{t.accountSummaryCompleted}</dt>
+          </div>
+          <div className="rounded-control bg-surface px-2 py-4">
+            <dd className="text-2xl font-extrabold text-ink">{data.totalImagesLocalized}</dd>
+            <dt className="mt-1 text-xs font-semibold text-sub">{t.accountSummaryImages}</dt>
+          </div>
+          <div className="rounded-control bg-surface px-2 py-4">
+            <dd className="text-2xl font-extrabold text-ink">{data.totalDownloads}</dd>
+            <dt className="mt-1 text-xs font-semibold text-sub">{t.accountSummaryDownloads}</dt>
           </div>
           <div className="rounded-control bg-surface px-2 py-4">
             <dd className="text-sm font-extrabold leading-8 text-ink">{data.lastActivityAt ? date.format(new Date(data.lastActivityAt)) : t.accountSummaryNone}</dd>

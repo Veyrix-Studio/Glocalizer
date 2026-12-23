@@ -42,6 +42,7 @@ const Pricing = lazyPage(() => import('./pages/Pricing'))
 const PaymentSuccess = lazyPage(() => import('./pages/PaymentSuccess'))
 const PaymentFail = lazyPage(() => import('./pages/PaymentFail'))
 const Result = lazyPage(() => import('./pages/Result'))
+const SharedResult = lazyPage(() => import('./pages/SharedResult'))
 const Review = lazyPage(() => import('./pages/Review'))
 const ServiceIntro = lazyPage(() => import('./pages/ServiceIntro'))
 const Terms = lazyPage(() => import('./pages/Terms'))
@@ -188,6 +189,7 @@ export function AppRoutes() {
                       <Route path="/archive" element={<Archive />} />
                       <Route path="/editor" element={<Editor />} />
                       <Route path="/result" element={<Result />} />
+                      <Route path="/share/:token" element={<SharedResult />} />
                       <Route path="/review" element={<Review />} />
                       <Route path="/qa" element={<QaBoardPage />} />
                       <Route path="/proof" element={<ProofPage />} />

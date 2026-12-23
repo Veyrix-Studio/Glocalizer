@@ -248,6 +248,8 @@ export interface AccountSummary {
   projectCount: number
   completedProjectCount: number
   lastActivityAt: string | null
+  totalImagesLocalized: number
+  totalDownloads: number
 }
 
 export async function getAccountSummary(token: string): Promise<AccountSummary> {

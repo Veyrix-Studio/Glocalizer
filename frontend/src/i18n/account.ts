@@ -97,6 +97,8 @@ const copy = {
   accountSummaryCompleted: ['결과 완료', 'Completed', '完了', '已完成'],
   accountSummaryLastActivity: ['마지막 작업', 'Last activity', '最終作業', '最近一次操作'],
   accountSummaryNone: ['아직 없어요', 'None yet', 'まだありません', '暂无'],
+  accountSummaryImages: ['처리한 이미지', 'Images processed', '処理した画像', '已处理图片'],
+  accountSummaryDownloads: ['다운로드', 'Downloads', 'ダウンロード', '下载次数'],
   accountPaymentsTitle: ['결제 내역', 'Payment history', 'お支払い履歴', '付款记录'],
   accountPaymentsDesc: ['최근 결제를 확인하세요.', 'Review your recent payments.', '最近のお支払いを確認できます。', '查看最近的付款。'],
   accountPaymentsEmpty: ['아직 결제 내역이 없어요.', 'No payments yet.', 'お支払い履歴はまだありません。', '暂无付款记录。'],

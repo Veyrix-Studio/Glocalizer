@@ -34,9 +34,9 @@ describe('가벼운 조회', () => {
     expect(calls.select[0]).toBeUndefined();
   });
 
-  it('작업 요약용 프로젝트 조회는 완료 여부와 갱신 시각만 읽는다', async () => {
+  it('작업 요약용 프로젝트 조회는 id·완료 여부·갱신 시각만 읽는다', async () => {
     calls.result = { data: [], error: null };
     await findProjectActivityByOwner('u1');
-    expect(calls.select[0]!.split(',').map((c) => c.trim()).sort()).toEqual(['result_ready', 'updated_at']);
+    expect(calls.select[0]!.split(',').map((c) => c.trim()).sort()).toEqual(['id', 'result_ready', 'updated_at']);
   });
 });

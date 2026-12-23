@@ -22,3 +22,10 @@ export async function countDownloadEvents(): Promise<DownloadStats> {
 
   return { total: rows.length, byKind };
 }
+
+/** 마이페이지 통계용. 프로젝트가 없으면 쿼리를 보내지 않고 0을 돌려준다. */
+export async function countDownloadEventsByProjectIds(projectIds: string[]): Promise<number> {
+  if (projectIds.length === 0) return 0;
+  const result = await supabase.from('download_events').select('id').in('project_id', projectIds);
+  return unwrapList<{ id: string }>(result, '다운로드 수를 불러오지 못했습니다.').length;
+}

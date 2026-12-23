@@ -337,6 +337,20 @@ export function restoreCloudProject(id: string): Promise<CloudWorkspace> {
 export function finishCloudProject(id: string): Promise<void> {
   return request(`/projects/${id}/finish`, { method: 'POST' })
 }
+/** 매번 새 토큰을 만든다. 다시 켜면 이전 링크는 조용히 무효화된다. */
+export function enableProjectShare(id: string): Promise<{ token: string }> {
+  return request(`/projects/${id}/share`, { method: 'POST' })
+}
+export function disableProjectShare(id: string): Promise<void> {
+  return request(`/projects/${id}/share`, { method: 'DELETE' })
+}
+export interface SharedResult extends ProjectResults {
+  name: string | null
+}
+/** 로그인 없이 보는 읽기전용 결과. 토큰이 꺼져 있거나 없으면 404. */
+export function getSharedResult(token: string): Promise<SharedResult> {
+  return request(`/share/${token}`)
+}
 export function saveCloudDraft(id: string | null, files: Array<{ clientId: string; name: string; mimeType: string; size: number }>, targetLanguages: string[], selectedClientIds: string[]): Promise<{ projectId: string; projectToken: string; assets: Array<{ assetId: string; clientId: string; uploadUrl: string | null }> }> {
   return request(id ? `/projects/${id}/draft` : '/projects/drafts', { method: id ? 'PUT' : 'POST', body: JSON.stringify({ files, targetLanguages, selectedClientIds }) })
 }

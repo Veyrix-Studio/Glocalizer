@@ -69,6 +69,17 @@ export async function updateProjectPersona(projectId: string, persona: ProjectPe
   if (error) throw new AppError('INTERNAL_ERROR', { cause: error.message }, '캐릭터 페르소나 저장 실패');
 }
 
+/** null을 넘기면 공유를 끈다(기존 링크를 즉시 무효화). */
+export async function setProjectShareTokenHash(projectId: string, shareTokenHash: string | null): Promise<void> {
+  const { error } = await supabase.from('projects').update({ share_token_hash: shareTokenHash }).eq('id', projectId);
+  if (error) throw new AppError('INTERNAL_ERROR', { cause: error.message }, '공유 링크 설정에 실패했습니다.');
+}
+
+export async function findProjectByShareTokenHash(shareTokenHash: string): Promise<ProjectRow | null> {
+  const result = await supabase.from('projects').select().eq('share_token_hash', shareTokenHash).is('deleting_at', null).maybeSingle();
+  return unwrapNullableRow<ProjectRow>(result, '공유된 프로젝트 조회에 실패했습니다.');
+}
+
 export async function deleteProjectRow(projectId: string): Promise<void> {
   const result = await supabase.from('projects').delete().eq('id', projectId);
   unwrapVoid(result, '프로젝트 삭제에 실패했습니다.');
@@ -79,10 +90,10 @@ export async function findExpiredProjects(): Promise<ProjectRow[]> {
   return unwrapList<ProjectRow>(result, '만료된 프로젝트 조회에 실패했습니다.');
 }
 
-/** 설정 페이지 작업 요약용. 개수·완료 수·마지막 작업일만 필요해 두 컬럼만 읽는다. */
-export async function findProjectActivityByOwner(ownerId: string): Promise<Array<Pick<ProjectRow, 'result_ready' | 'updated_at'>>> {
-  const result = await supabase.from('projects').select('result_ready, updated_at').eq('owner_id', ownerId).is('deleting_at', null).order('updated_at', { ascending: false });
-  return unwrapList<Pick<ProjectRow, 'result_ready' | 'updated_at'>>(result, '작업 요약을 불러오지 못했습니다.');
+/** 설정 페이지 작업 요약용. 개수·완료 수·마지막 작업일과, 이미지·다운로드 통계를 이어 보려는 id만 필요해 세 컬럼만 읽는다. */
+export async function findProjectActivityByOwner(ownerId: string): Promise<Array<Pick<ProjectRow, 'id' | 'result_ready' | 'updated_at'>>> {
+  const result = await supabase.from('projects').select('id, result_ready, updated_at').eq('owner_id', ownerId).is('deleting_at', null).order('updated_at', { ascending: false });
+  return unwrapList<Pick<ProjectRow, 'id' | 'result_ready' | 'updated_at'>>(result, '작업 요약을 불러오지 못했습니다.');
 }
 
 export async function findProjectsByOwner(ownerId: string): Promise<ProjectRow[]> {

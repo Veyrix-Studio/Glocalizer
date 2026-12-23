@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Download, Home } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Download, Home, Link as LinkIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import Button from '../components/Button'
@@ -12,7 +12,9 @@ import UploadSpecBadge from '../components/UploadSpecBadge'
 import { useToast } from '../components/Toast'
 import { toDemoItems } from '../data/demo'
 import { downloadBlob, exportFileName, imageStyleForItem, renderItemToPng, textOverlaysForItem, zipLocalizedItems } from '../lib/exportImage'
+import { enableProjectShare } from '../lib/api'
 import { useUploads } from '../store/uploads'
+import { useAuth } from '../store/AuthContext'
 import { useSiteLang } from '../i18n/LanguageContext'
 import { cloudCopy } from '../i18n/cloud'
 import { workflowCopy } from '../i18n/workflow'
@@ -25,8 +27,10 @@ export default function Result() {
   const w = workflowCopy[lang]
   const copy = experienceCopy[lang]
   const { files, targetLangs, styles, resetWorkflow, projectStatus, resultReady, cloudSaving, flushCloudWork, selectedFileIds, outputPreset, recordDownload, lastDownload } = useUploads()
+  const { isAuthenticated } = useAuth()
   const [enlarged, setEnlarged] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
+  const [sharing, setSharing] = useState(false)
   const exporting = useRef(false)
   const groups = useMemo(() => {
     const languages = targetLangs.length ? targetLangs : [{ code: 'en', flag: '🇺🇸', label: 'English' }]
@@ -70,6 +74,16 @@ export default function Result() {
     } catch (error) { toast(error instanceof Error ? error.message : t.toastDownloadFail) }
     finally { exporting.current = false; setBusy(false) }
   }
+  const shareResult = async () => {
+    if (!projectStatus) return
+    setSharing(true)
+    try {
+      const { token } = await enableProjectShare(projectStatus.projectId)
+      await navigator.clipboard.writeText(`${window.location.origin}/share/${token}`)
+      toast(w.shareLinkCopied, 'success')
+    } catch (error) { toast(error instanceof Error ? error.message : w.shareLinkFailed) }
+    finally { setSharing(false) }
+  }
   if (cloudSaving && files.length === 0) return <main id="main-content" tabIndex={-1} role="status" className="ui-recovery-page">{tCloud.cloudLoading}</main>
   if (!files.length || !projectStatus) return <Navigate to="/localize" replace />
   if (!['completed', 'failed'].includes(projectStatus.status) || !resultReady) return <Navigate to="/editor" replace />
@@ -87,7 +101,11 @@ export default function Result() {
         </div>
         <p role="status" aria-live="polite" className="mt-3 text-sm text-sub">{busy ? w.preparing : lastDownload ? w.downloadHint : manualCleanupCount > 0 ? w.previewHintManual.replace('{n}', String(manualCleanupCount)) : w.previewHint}</p>
         <p className="mt-2 text-sm text-sub">{copy.resultCount.replace('{n}', String(entries.length)).replace('{languages}', String(groups.length))}</p>
-        </div><Button className="w-full shrink-0 sm:w-auto" disabled={busy || !entries.length} onClick={() => { void redownload() }}><Download className="h-4 w-4" />{w.downloadAgain} · ZIP</Button>
+        </div>
+        <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
+          {isAuthenticated && <Button variant="secondary" disabled={sharing} onClick={() => { void shareResult() }}><LinkIcon className="h-4 w-4" />{w.shareLink}</Button>}
+          <Button disabled={busy || !entries.length} onClick={() => { void redownload() }}><Download className="h-4 w-4" />{w.downloadAgain} · ZIP</Button>
+        </div>
       </section>
       <section className="mt-8">
         <div className="flex flex-wrap items-center gap-2"><h2 className="text-lg font-bold">{t.resultPreviewTitle}</h2><AILocalizationBadge /><UploadSpecBadge /></div>

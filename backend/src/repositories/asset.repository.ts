@@ -43,6 +43,13 @@ export async function findAssetsByProjectId(projectId: string): Promise<AssetRow
   return unwrapList<AssetRow>(result, '이미지 조회에 실패했습니다.');
 }
 
+/** 마이페이지 통계용. 프로젝트가 없으면 쿼리를 보내지 않고 0을 돌려준다. */
+export async function countCompletedAssetsByProjectIds(projectIds: string[]): Promise<number> {
+  if (projectIds.length === 0) return 0;
+  const result = await supabase.from('assets').select('id').in('project_id', projectIds).eq('status', 'completed');
+  return unwrapList<{ id: string }>(result, '완료된 이미지 수를 불러오지 못했습니다.').length;
+}
+
 export async function findAssetsByProjectAndStatus(projectId: string, statuses: AssetStatus[]): Promise<AssetRow[]> {
   let query = supabase.from('assets').select().eq('project_id', projectId).in('status', statuses);
   const task = currentTask();

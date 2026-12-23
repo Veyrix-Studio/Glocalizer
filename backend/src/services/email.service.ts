@@ -3,6 +3,7 @@ import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import { renderWelcomeEmail } from '../emails/welcome-email.js';
 import { renderNewDeviceLoginEmail, renderOtherSessionsSignedOutEmail, renderPasswordChangedEmail } from '../emails/security-email.js';
+import { renderLocalizationCompleteEmail } from '../emails/job-complete-email.js';
 import type { UserRow } from '../types/user.js';
 
 interface EmailMessage {
@@ -77,4 +78,15 @@ export function sendPasswordChangedEmail(user: UserRow): Promise<void> {
 
 export function sendOtherSessionsSignedOutEmail(user: UserRow): Promise<void> {
   return sendSecurityEmail(user, { to: user.email!, ...renderOtherSessionsSignedOutEmail({ siteUrl: env.FRONTEND_ORIGIN }) }, 'other_sessions_signed_out');
+}
+
+/** 현지화 작업이 끝났을 때 보낸다. 작업 완료 자체를 막으면 안 되므로 실패는 기록만 하고 삼킨다. */
+export async function sendLocalizationCompleteEmail(user: UserRow, projectName: string | null, imageCount: number): Promise<void> {
+  if (!user.email) return;
+  try {
+    const sent = await sendEmail({ to: user.email, ...renderLocalizationCompleteEmail({ projectName, imageCount, siteUrl: env.FRONTEND_ORIGIN }) });
+    if (sent) logger.info({ userId: user.id, imageCount }, '작업 완료 메일 발송');
+  } catch (error) {
+    logger.warn({ err: error, userId: user.id }, '작업 완료 메일 발송 실패');
+  }
 }

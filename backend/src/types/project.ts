@@ -36,4 +36,5 @@ export interface ProjectRow {
   selected_client_ids?: string[] | null;
   result_ready?: boolean;
   persona?: ProjectPersona | null;
+  share_token_hash?: string | null;
 }

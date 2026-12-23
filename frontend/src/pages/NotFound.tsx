@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import Button from '../components/Button'
 import Footer from '../components/Footer'
 import { useSiteLang } from '../i18n/LanguageContext'
+import mascot404 from '../assets/studio/mascot-404.webp'
 
 export default function NotFound() {
   const navigate = useNavigate()
@@ -12,6 +13,7 @@ export default function NotFound() {
     // 내용이 한 화면에 들어오는 페이지라 svh를 써서 유령 스크롤을 없앤다.
     <div className="studio-not-found flex min-h-svh flex-col">
       <main id="main-content" tabIndex={-1} className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-10 text-center sm:py-20">
+        <img src={mascot404} alt="" width={160} height={192} className="h-auto w-40" />
         <p className="not-found-code font-bold leading-none">404</p>
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t.nfTitle}</h1>

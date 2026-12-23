@@ -21,12 +21,12 @@ function anonymousSessionId(): string {
 }
 
 /**
- * Demo Lab은 demo, 나머지는 external로 보낸다. internal은 서버가 로그인한 계정 이메일이 팀원 목록에 있을 때만
- * 정하고 클라이언트가 보낸 값은 믿지 않는다(resolveExperimentGroup) — 그래서 로컬 개발 빌드가 운영 API로
- * 이벤트를 보내면 external로 쌓여 실사용 통계에 섞인다. 개발 서버에서는 기본으로 보내지 않는다.
+ * internal은 서버가 로그인한 계정 이메일이 팀원 목록에 있을 때만 정하고 클라이언트가 보낸 값은 믿지 않는다
+ * (resolveExperimentGroup) — 그래서 로컬 개발 빌드가 운영 API로 이벤트를 보내면 external로 쌓여 실사용
+ * 통계에 섞인다. 개발 서버에서는 기본으로 보내지 않는다.
  */
 function defaultGroup(): ExperimentGroup {
-  return window.location.pathname.startsWith('/demo-lab') ? 'demo' : 'external'
+  return 'external'
 }
 
 /** 개발 서버(vite dev)는 이벤트를 보내지 않는다. 로컬 백엔드로 직접 점검할 때만 VITE_ANALYTICS_IN_DEV=true로 켠다. */

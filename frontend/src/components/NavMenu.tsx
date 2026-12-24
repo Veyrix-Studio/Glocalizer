@@ -7,7 +7,7 @@ import { legalUi } from '../i18n/legalUi'
 import { useSiteLang } from '../i18n/LanguageContext'
 
 const WORKSPACE_ROUTES = ['/dashboard', '/generate', '/localize', '/caption-suggest', '/review', '/editor', '/result', '/archive', '/account']
-const GITHUB_URL = 'https://github.com/Linkshimcat/Glocalizer'
+const GITHUB_URL = 'https://github.com/Veyrix-Studio/Glocalizer'
 type MenuName = 'workspace' | 'service'
 
 export default function NavMenu() {

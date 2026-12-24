@@ -49,15 +49,15 @@ describe('POST /feedback', () => {
 
   it('creates a GitHub issue labeled with the chosen category', async () => {
     (env as { GITHUB_FEEDBACK_TOKEN?: string }).GITHUB_FEEDBACK_TOKEN = 'token';
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ html_url: 'https://github.com/Linkshimcat/Glocalizer/issues/1' }) });
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ html_url: 'https://github.com/Veyrix-Studio/Glocalizer/issues/1' }) });
     vi.stubGlobal('fetch', fetchMock);
 
     const res = await request(app).post('/api/v1/feedback').set('Authorization', auth).send({ category: 'feature', message: '개선했으면 하는 부분이 있어요' });
 
     expect(res.status).toBe(201);
-    expect(res.body.issueUrl).toBe('https://github.com/Linkshimcat/Glocalizer/issues/1');
+    expect(res.body.issueUrl).toBe('https://github.com/Veyrix-Studio/Glocalizer/issues/1');
     expect(fetchMock).toHaveBeenCalledWith(
-      'https://api.github.com/repos/Linkshimcat/Glocalizer/issues',
+      'https://api.github.com/repos/Veyrix-Studio/Glocalizer/issues',
       expect.objectContaining({ method: 'POST' }),
     );
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
@@ -73,7 +73,7 @@ describe('POST /feedback', () => {
   it('does not disclose an email even when the profile has no nickname', async () => {
     (env as { GITHUB_FEEDBACK_TOKEN?: string }).GITHUB_FEEDBACK_TOKEN = 'token';
     vi.mocked(users.findUserById).mockResolvedValue(row({ name: null }));
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ html_url: 'https://github.com/Linkshimcat/Glocalizer/issues/1' }) });
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ html_url: 'https://github.com/Veyrix-Studio/Glocalizer/issues/1' }) });
     vi.stubGlobal('fetch', fetchMock);
 
     await request(app).post('/api/v1/feedback').set('Authorization', auth).send({ category: 'other', message: '개선했으면 하는 부분이 있어요' });

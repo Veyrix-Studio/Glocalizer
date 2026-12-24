@@ -28,7 +28,7 @@ try {
         assert.deepEqual(await page.locator('#workspace-nav-panel a').evaluateAll(nodes => nodes.map(n => n.getAttribute('href'))), ['/generate', '/localize', '/review'])
         assert.equal(await page.locator('.site-nav-entry > a[href="/dashboard"]').count(), 1)
         assert.equal(await page.locator('.site-nav-entry > a[href="/service"]').count(), 1)
-        assert.deepEqual(await page.locator('#service-nav-panel a').evaluateAll(nodes => nodes.map(n => n.getAttribute('href'))), ['/service#service-workflow', 'https://github.com/Linkshimcat/Glocalizer'])
+        assert.deepEqual(await page.locator('#service-nav-panel a').evaluateAll(nodes => nodes.map(n => n.getAttribute('href'))), ['/service#service-workflow', 'https://github.com/Veyrix-Studio/Glocalizer'])
         assert.equal(await page.locator('.site-nav-toggle[aria-controls]').count(), 2)
         assert.equal(await page.locator('header a[href="/login"]').count(), 1)
         if (path === '/service') assert.equal(await page.locator('header .site-nav-trigger[aria-current="page"]').count(), 1)

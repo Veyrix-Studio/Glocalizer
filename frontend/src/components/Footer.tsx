@@ -28,7 +28,7 @@ export default function Footer({ showPaymentAttribution = false }: { showPayment
           <div className="landing-footer-brand flex items-center gap-3">
             <Logo />
             <a
-              href="https://github.com/Linkshimcat/Glocalizer"
+              href="https://github.com/Veyrix-Studio/Glocalizer"
               target="_blank"
               rel="noreferrer"
               aria-label={copy.github}
@@ -52,7 +52,7 @@ export default function Footer({ showPaymentAttribution = false }: { showPayment
             <Link to="/privacy" className={linkClass}>{copy.privacy}</Link>
             <Link to="/terms" className={linkClass}>{copy.terms}</Link>
             <Link to="/support" className={linkClass}>{copy.customerSupport}</Link>
-            <a href="https://github.com/Linkshimcat/Glocalizer?tab=Apache-2.0-1-ov-file" target="_blank" rel="noreferrer" className={linkClass}>Apache License 2.0</a>
+            <a href="https://github.com/Veyrix-Studio/Glocalizer?tab=Apache-2.0-1-ov-file" target="_blank" rel="noreferrer" className={linkClass}>Apache License 2.0</a>
           </nav>
         </div>
         <div className="landing-footer-meta mt-4 border-t border-gray-200 pt-3 text-center text-xs font-bold leading-relaxed text-sub sm:text-sm md:text-left">

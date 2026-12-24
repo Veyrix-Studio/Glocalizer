@@ -19,17 +19,6 @@
 .main-restyle .remake-translation-strip { width: min(calc(100% - 120px),1120px); margin: 0 auto 40px; }
 .main-restyle .remake-translation-strip img { display: block; width: 100%; height: auto; }
 .main-restyle .remake-translation-strip figcaption { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 12px; text-align: center; font-size: 16px; font-weight: 700; }
-.main-restyle .remake-video-intro { padding: 48px 24px 56px; background: var(--studio-paper); }
-.main-restyle .remake-video-heading { max-width: 820px; margin: 0 auto 24px; text-align: center; }
-.main-restyle .remake-video-heading h2 { font-size: clamp(28px,3vw,42px); font-weight: 800; letter-spacing: -.04em; line-height: 1.25; word-break: keep-all; }
-.main-restyle .remake-video-heading p { margin-top: 16px; color: var(--color-sub); font-size: 18px; line-height: 1.7; word-break: keep-all; }
-.main-restyle .remake-intro-video { display: block; width: min(100%,1120px); height: auto; aspect-ratio: 16 / 9; margin: auto; border-radius: var(--radius-panel); background: var(--color-card); object-fit: contain; }
-.main-restyle .remake-video-footer { display: flex; max-width: 1120px; align-items: center; justify-content: space-between; gap: 24px; margin: 16px auto 0; }
-.main-restyle .remake-video-footer p { color: var(--color-sub); font-size: 14px; line-height: 1.7; }
-.main-restyle .remake-video-replay { display: inline-flex; min-height: 44px; flex-shrink: 0; align-items: center; gap: 8px; border: 1px solid var(--studio-line); border-radius: var(--radius-control); padding: 8px 14px; background: var(--color-card); color: var(--color-sub); font-size: 14px; font-weight: 700; }
-.main-restyle .remake-video-replay:hover { background: var(--color-brand-soft); }
-.main-restyle .remake-video-replay-icon { display: grid; width: 20px; height: 20px; flex: 0 0 20px; place-items: center; }
-.main-restyle .remake-video-replay-icon img { display: block; width: 13.333px; height: 13.333px; }
 .main-restyle .remake-story { height: calc(100svh + var(--scene-count, 3) * 37svh - 1svh); background: linear-gradient(180deg,#22c55e 0%,#498f6c 100%); color: #fff; scroll-margin-top: var(--main-header-height); }
 .main-restyle .remake-story-sticky { position: sticky; top: var(--main-header-height); display: flex; height: calc(100svh - var(--main-header-height)); min-height: calc(100svh - var(--main-header-height)); padding: 40px 3vw; max-width: 1600px; margin: 0 auto; }
 .main-restyle .remake-story-scene { display: grid; width: 100%; grid-template-columns: minmax(300px,.8fr) minmax(0,1.9fr); align-items: center; gap: 32px; }
@@ -107,7 +96,6 @@
   .main-restyle .remake-hero-description { max-width: 560px; }
   .main-restyle .remake-hero-art { width: min(100%,540px); justify-self: center; margin: 24px 0 0; }
   .main-restyle .remake-translation-strip { width: calc(100% - 48px); margin-top: 24px; }
-  .main-restyle .remake-video-footer { align-items: flex-start; flex-direction: column; gap: 12px; }
   .main-restyle .remake-story-sticky { padding: 24px; }
   .main-restyle .remake-story-scene { height: 100%; grid-template-columns: 1fr; grid-template-rows: auto minmax(0,1fr); justify-items: center; gap: 16px; }
   .main-restyle .remake-scene-copy { width: 100%; text-align: center; }
@@ -152,9 +140,6 @@
   .main-restyle .remake-hero-art { margin-top: 16px; }
   .main-restyle .remake-translation-strip { width: calc(100% - 40px); margin: 16px auto 24px; }
   .main-restyle .remake-translation-strip figcaption { margin-top: 12px; font-size: 14px; }
-  .main-restyle .remake-video-intro { padding: 40px 20px; }
-  .main-restyle .remake-video-heading p { font-size: 16px; }
-  .main-restyle .remake-intro-video { border-radius: var(--radius-control); }
   .main-restyle .remake-story-sticky { padding: 20px 20px 12px; }
   .main-restyle .remake-scene-copy h2 { font-size: clamp(28px,7.7vw,36px); line-height: 1.16; }
   .main-restyle .remake-scene-progress { margin-top: 14px; }

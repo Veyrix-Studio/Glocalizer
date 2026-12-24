@@ -6,8 +6,6 @@ import heroCharacterAvif from '../assets/studio/hero-character.avif'
 import translationStrip from '../assets/studio/translation-strip.webp'
 import translationStripAvif from '../assets/studio/translation-strip.avif'
 import translationStripAvif720 from '../assets/studio/translation-strip-720.avif'
-import motionGraphic from '../assets/LandingAssets/MotionGrap.mp4'
-import replayIcon from '../assets/LandingAssets/replay-icon.svg'
 import workflowArrow from '../assets/LandingAssets/workflow-arrow.svg'
 import macbookFrame from '../assets/LandingAssets/macbook_mockup_transparent.webp'
 import ipadFrame from '../assets/LandingAssets/ipad_frame.webp'
@@ -43,7 +41,7 @@ import RollingText from '../components/RollingText'
 import '../landing.css'
 import { useSiteLang } from '../i18n/LanguageContext'
 import { getLandingShowcases, type LandingShowcase } from '../lib/api'
-import type { Dict, SiteLang } from '../i18n/translations'
+import type { SiteLang } from '../i18n/translations'
 
 type SceneCopy = {
   title: string
@@ -292,81 +290,6 @@ function WorkflowVisual({ visual, reduceMotion }: { visual: typeof WORKFLOW_VISU
       <source src={visual.webm} type="video/webm" />
       <source src={visual.mp4} type="video/mp4" />
     </video>
-  )
-}
-
-/** Native controls keep playback and seeking available in every motion mode. */
-function VideoIntro({ reduceMotion, t }: { reduceMotion: boolean; t: Dict }) {
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const automaticPauseRef = useRef(false)
-  const userPausedRef = useRef(false)
-
-  useEffect(() => {
-    const video = videoRef.current
-    if (!video) return
-    let visible = false
-    const syncPlayback = () => {
-      if (!visible || document.hidden || reduceMotion) {
-        if (!video.paused) {
-          automaticPauseRef.current = true
-          video.pause()
-        }
-      } else if (!userPausedRef.current && !video.ended) {
-        void video.play().catch(() => { /* Native controls remain available if autoplay is blocked. */ })
-      }
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting && entry.intersectionRatio >= 0.5
-      syncPlayback()
-    }, { threshold: [0, 0.5] })
-    observer.observe(video)
-    document.addEventListener('visibilitychange', syncPlayback)
-    syncPlayback()
-    return () => {
-      observer.disconnect()
-      document.removeEventListener('visibilitychange', syncPlayback)
-    }
-  }, [reduceMotion])
-
-  const replay = () => {
-    const video = videoRef.current
-    if (!video) return
-    userPausedRef.current = false
-    video.currentTime = 0
-    void video.play().catch(() => { /* The user can retry using the native play control. */ })
-  }
-
-  return (
-    <section className="remake-video-intro" aria-labelledby="landing-video-title">
-      <div className="remake-video-heading">
-        <h2 id="landing-video-title">{t.landingVideoTitle}</h2>
-        <p>{t.landingVideoDescription}</p>
-      </div>
-      <video
-        ref={videoRef}
-        className="remake-intro-video"
-        src={motionGraphic}
-        width={1920}
-        height={1080}
-        controls
-        muted
-        playsInline
-        preload="metadata"
-        aria-label={t.landingVideoTitle}
-        aria-describedby="landing-video-hint"
-        onPlay={() => { userPausedRef.current = false }}
-        onPause={(event) => {
-          if (!automaticPauseRef.current && !event.currentTarget.ended) userPausedRef.current = true
-          automaticPauseRef.current = false
-        }}
-      />
-      <div className="remake-video-footer">
-        <p id="landing-video-hint">{reduceMotion ? t.landingVideoManualHint : t.landingVideoAutoHint}</p>
-        <button type="button" onClick={replay} className="remake-video-replay">
-          <span className="remake-video-replay-icon" aria-hidden="true"><img src={replayIcon} alt="" /></span>{t.heroReplay}
-        </button>
-      </div>
-    </section>
   )
 }
 
@@ -640,8 +563,6 @@ export default function LandingRemake({ ending }: { ending?: ReactNode } = {}) {
           </picture>
           <figcaption>{copy.languageLabels.map(label => <span key={label}>{label}</span>)}</figcaption>
         </figure>
-
-        <VideoIntro reduceMotion={reduceMotion} t={t} />
 
         <section ref={storyRef} className="remake-story" data-lang={lang} data-static={staticStory} aria-label={copy.workflowTitle} style={{ '--scene-count': copy.scenes.length } as CSSProperties}>
           {staticStory ? copy.scenes.map((_, index) => renderStoryScene(index)) : (

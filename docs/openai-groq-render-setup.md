@@ -52,8 +52,8 @@ npm run benchmark:translation -- --variants current-groq,current-openai --limit 
 
 1. Glocalizer를 관리할 Render 계정으로 [Render Dashboard](https://dashboard.render.com/)에 로그인합니다.
 2. Render의 **Account Settings → Account Security → Git Deployment Credentials → Add credential**에서 GitHub를 선택하고 연결을 승인합니다.
-3. GitHub의 Render 앱 설정에서 `Linkshimcat/Glocalizer` 저장소에 접근할 수 있는지 확인합니다.
-4. Render에서 **+ New → Blueprint**를 선택하고 `Linkshimcat/Glocalizer` 저장소를 연결합니다.
+3. GitHub의 Render 앱 설정에서 `Veyrix-Studio/Glocalizer` 저장소에 접근할 수 있는지 확인합니다.
+4. Render에서 **+ New → Blueprint**를 선택하고 `Veyrix-Studio/Glocalizer` 저장소를 연결합니다.
 5. Blueprint 이름을 정하고 브랜치는 `main`, Blueprint 경로는 저장소 루트의 `render.yaml`로 지정합니다.
 6. 변경 미리보기에 `glocalizer-api` 한 개가 표시되는지 확인합니다. **Deploy Blueprint**를 누르면 새 API 서비스가 생성되고 배포가 시작됩니다.
 

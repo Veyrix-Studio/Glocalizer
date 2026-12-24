@@ -305,9 +305,9 @@ flowchart TB
 
 | 방어 대상 | 구현 위치 | 관련 PR / 테스트 |
 | --- | --- | --- |
-| 한 캡션이 여러 줄로 잘려 인식되는 경우 | [`backend/src/ocr/merge-recognized-regions.ts`](https://github.com/Linkshimcat/Glocalizer/blob/main/backend/src/ocr/merge-recognized-regions.ts) — `belongsToNextLine` / `mergeWrappedLines`가 세로 간격·가로 겹침을 계산해 같은 캡션의 줄바꿈 조각을 하나로 병합 | [#24](https://github.com/Linkshimcat/Glocalizer/pull/24), [`merge-recognized-regions.test.ts`](https://github.com/Linkshimcat/Glocalizer/blob/main/backend/tests/unit/merge-recognized-regions.test.ts) |
-| 한 이미지에 서로 다른 캡션이 여러 개인 경우 | [`backend/src/ocr/luna/luna-ocr.provider.ts`](https://github.com/Linkshimcat/Glocalizer/blob/main/backend/src/ocr/luna/luna-ocr.provider.ts) — 모든 캡션을 개별 영역(`regions[]`)으로 반환하도록 프롬프트 설계 | [#29](https://github.com/Linkshimcat/Glocalizer/pull/29) |
-| OCR provider 자체가 실패(타임아웃/인증/요금 한도 등)하거나 한글을 못 찾은 경우 | [`backend/src/ocr/ocr-pipeline.service.ts`](https://github.com/Linkshimcat/Glocalizer/blob/main/backend/src/ocr/ocr-pipeline.service.ts) — 주력 provider(GPT-5.6 Luna) 실패 시 `getOcrFallbackProvider()`가 로컬 PaddleOCR로 자동 대체, 이미지 자체 처리 실패 시에도 다른 애셋 처리는 계속 진행 | [#29](https://github.com/Linkshimcat/Glocalizer/pull/29), [`luna-ocr.provider.test.ts`](https://github.com/Linkshimcat/Glocalizer/blob/main/backend/tests/unit/luna-ocr.provider.test.ts) |
+| 한 캡션이 여러 줄로 잘려 인식되는 경우 | [`backend/src/ocr/merge-recognized-regions.ts`](https://github.com/Veyrix-Studio/Glocalizer/blob/main/backend/src/ocr/merge-recognized-regions.ts) — `belongsToNextLine` / `mergeWrappedLines`가 세로 간격·가로 겹침을 계산해 같은 캡션의 줄바꿈 조각을 하나로 병합 | [#24](https://github.com/Veyrix-Studio/Glocalizer/pull/24), [`merge-recognized-regions.test.ts`](https://github.com/Veyrix-Studio/Glocalizer/blob/main/backend/tests/unit/merge-recognized-regions.test.ts) |
+| 한 이미지에 서로 다른 캡션이 여러 개인 경우 | [`backend/src/ocr/luna/luna-ocr.provider.ts`](https://github.com/Veyrix-Studio/Glocalizer/blob/main/backend/src/ocr/luna/luna-ocr.provider.ts) — 모든 캡션을 개별 영역(`regions[]`)으로 반환하도록 프롬프트 설계 | [#29](https://github.com/Veyrix-Studio/Glocalizer/pull/29) |
+| OCR provider 자체가 실패(타임아웃/인증/요금 한도 등)하거나 한글을 못 찾은 경우 | [`backend/src/ocr/ocr-pipeline.service.ts`](https://github.com/Veyrix-Studio/Glocalizer/blob/main/backend/src/ocr/ocr-pipeline.service.ts) — 주력 provider(GPT-5.6 Luna) 실패 시 `getOcrFallbackProvider()`가 로컬 PaddleOCR로 자동 대체, 이미지 자체 처리 실패 시에도 다른 애셋 처리는 계속 진행 | [#29](https://github.com/Veyrix-Studio/Glocalizer/pull/29), [`luna-ocr.provider.test.ts`](https://github.com/Veyrix-Studio/Glocalizer/blob/main/backend/tests/unit/luna-ocr.provider.test.ts) |
 
 정확도 근거: PIL로 픽셀 단위 정답 박스를 만들어 PaddleOCR·Gemini 3.7 Flash·GPT-5.6 Luna를 IoU 기준으로 직접 비교 — PaddleOCR 0.637, Gemini 0.923, **Luna 0.914(채택)**. 정확도가 근소한 대신 안정성(재시도 없이 8/8 성공)과 비용(₩ 기준 약 1/3.5)에서 우위를 보여 주력 엔진으로 선정함.
 
@@ -343,12 +343,12 @@ flowchart TB
 
 | 구성 요소 | 구현 위치 |
 | --- | --- |
-| DB 스키마 | [`supabase/migrations/015_create_download_events.sql`](https://github.com/Linkshimcat/Glocalizer/blob/main/supabase/migrations/015_create_download_events.sql) |
-| 기록 API | `POST /projects/:projectId/downloads` — [`download.controller.ts`](https://github.com/Linkshimcat/Glocalizer/blob/main/backend/src/controllers/download.controller.ts) / [`download.routes.ts`](https://github.com/Linkshimcat/Glocalizer/blob/main/backend/src/routes/download.routes.ts) |
-| 집계 조회 API | `GET /downloads/count` (관리자 키 인증, [`stats-auth.middleware.ts`](https://github.com/Linkshimcat/Glocalizer/blob/main/backend/src/middleware/stats-auth.middleware.ts)) |
-| 프론트 연동 지점 | [`frontend/src/pages/Editor.tsx`](https://github.com/Linkshimcat/Glocalizer/blob/main/frontend/src/pages/Editor.tsx) — 단일 PNG 저장 2곳 + ZIP 일괄 다운로드 1곳, 실제 다운로드 성공 직후 fire-and-forget으로 기록 |
-| 테스트 | [`backend/tests/integration/download-api.test.ts`](https://github.com/Linkshimcat/Glocalizer/blob/main/backend/tests/integration/download-api.test.ts) — 기록 성공/검증 실패/미인증 거부, 집계 인증 통과/거부 케이스 |
-| 관련 PR | [#25](https://github.com/Linkshimcat/Glocalizer/pull/25) (PoC), [#26](https://github.com/Linkshimcat/Glocalizer/pull/26) (접근 제어) |
+| DB 스키마 | [`supabase/migrations/015_create_download_events.sql`](https://github.com/Veyrix-Studio/Glocalizer/blob/main/supabase/migrations/015_create_download_events.sql) |
+| 기록 API | `POST /projects/:projectId/downloads` — [`download.controller.ts`](https://github.com/Veyrix-Studio/Glocalizer/blob/main/backend/src/controllers/download.controller.ts) / [`download.routes.ts`](https://github.com/Veyrix-Studio/Glocalizer/blob/main/backend/src/routes/download.routes.ts) |
+| 집계 조회 API | `GET /downloads/count` (관리자 키 인증, [`stats-auth.middleware.ts`](https://github.com/Veyrix-Studio/Glocalizer/blob/main/backend/src/middleware/stats-auth.middleware.ts)) |
+| 프론트 연동 지점 | [`frontend/src/pages/Editor.tsx`](https://github.com/Veyrix-Studio/Glocalizer/blob/main/frontend/src/pages/Editor.tsx) — 단일 PNG 저장 2곳 + ZIP 일괄 다운로드 1곳, 실제 다운로드 성공 직후 fire-and-forget으로 기록 |
+| 테스트 | [`backend/tests/integration/download-api.test.ts`](https://github.com/Veyrix-Studio/Glocalizer/blob/main/backend/tests/integration/download-api.test.ts) — 기록 성공/검증 실패/미인증 거부, 집계 인증 통과/거부 케이스 |
+| 관련 PR | [#25](https://github.com/Veyrix-Studio/Glocalizer/pull/25) (PoC), [#26](https://github.com/Veyrix-Studio/Glocalizer/pull/26) (접근 제어) |
 
 실사용 여부는 [production 서버](https://glocalizer-api.onrender.com/api/v1/health/ready)가 살아있는 상태에서 `GET /downloads/count`를 관리자 키와 함께 호출해 실시간으로 확인 가능함(키는 보안상 코드/리포에 노출하지 않으며 팀에 별도 요청 시 전달).
 
@@ -424,7 +424,7 @@ flowchart TB
 #    - 선택: OGQ_API_KEY(OGQ 갤러리·한국 인기 탭·유사 스티커 검색), SMTP_USER/SMTP_PASS(환영·보안 이메일),
 #      NAVER_CLIENT_ID/SECRET(네이버 로그인), 프론트 VITE_GOOGLE_CLIENT_ID(구글 로그인)
 
-git clone https://github.com/Linkshimcat/Glocalizer.git
+git clone https://github.com/Veyrix-Studio/Glocalizer.git
 cd Glocalizer
 
 # 1. 백엔드 (터미널 1, 저장소 루트에서 시작)
@@ -553,7 +553,6 @@ AI가 만든 결과는 자동 확정하지 않음. OCR·번역·이미지 정리
 | `iconsax-*.svg` 기반 아이콘 | [Iconsax](https://github.com/lusaxweb/iconsax), MIT License | AI 배지·안내 아이콘 |
 | `GlocalizerLogo.webp`, `GCFrontendUI/*`, `ServicePageLending/about-*.png`, `ProCards.png` | Glocalizer Team이 제작·편집한 Figma 및 서비스 UI 에셋 | 로고, 업로드·소개 화면 |
 | `ServicePageLending/IntroduceVideo.mp4` | Glocalizer Team 제작 서비스 소개 영상 | 서비스 소개 페이지 |
-| `LendingPage/GreenBackground-web.jpg` | [Magnific 원본](https://www.magnific.com/kr/free-vector/colorful-gradient-blur-background_16330574.htm), [라이선스 증명서](docs/licenses/GreenBackground-Magnific-license.pdf) · Free for commercial use WITH ATTRIBUTION · 저작자 `rawpixel.com - Magnific.com` · 웹 표시 문구 `designed by rawpixel.com - Magnific.com` | 결과·랜딩 배경 |
 | `frontend/src/assets/icons/payment-success.json` | [Payment Success](https://iconscout.com/lottie-animations/payment-success) · 제작자 [Babaleo](https://iconscout.com/contributors/babaleo) · [IconScout Simple License](https://iconscout.com/licenses): 디지털 제품의 상업적 사용 가능, 출처 표기는 권장(필수 아님) | TossPayments 결제 완료 화면; 화면 하단에 에셋·제작자·플랫폼 출처 표시 |
 | `github-mark.svg` | [GitHub Logos and Usage](https://github.com/logos)의 표시 지침을 따름 | 공통 푸터 |
 
@@ -618,7 +617,7 @@ OCR 오인식 및 오역을 막고자 사용자에게 '검수 및 확인 단계'
 ---
 # **[프로젝트 라이선스]**
 
-Glocalizer 소스 코드는 [Apache License 2.0](https://github.com/Linkshimcat/Glocalizer?tab=Apache-2.0-1-ov-file)으로 배포함. 라이선스 전문과 조건은 [Apache License 2.0 공식 문서](https://www.apache.org/licenses/LICENSE-2.0)에서도 확인할 수 있음.
+Glocalizer 소스 코드는 [Apache License 2.0](https://github.com/Veyrix-Studio/Glocalizer?tab=Apache-2.0-1-ov-file)으로 배포함. 라이선스 전문과 조건은 [Apache License 2.0 공식 문서](https://www.apache.org/licenses/LICENSE-2.0)에서도 확인할 수 있음.
 
 <img width="1920" height="1080" alt="7" src="https://github.com/user-attachments/assets/8a26e859-910c-4ba5-9d6a-0d7575fbfc92" />
 

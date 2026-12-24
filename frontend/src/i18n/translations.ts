@@ -69,11 +69,6 @@ export interface Dict {
   heroLine2Roll: string[]
   heroDesc: string
   heroCta: string
-  heroReplay: string
-  landingVideoTitle: string
-  landingVideoDescription: string
-  landingVideoAutoHint: string
-  landingVideoManualHint: string
   beforeAfter: string
   cardTitle: string
   beforeLabel: string
@@ -216,11 +211,6 @@ export const translations: Record<SiteLang, Dict> = {
     heroLine2Roll: ["만드세요", "현지화하세요", "검토하세요", "AI로 추천 받으세요"],
     heroDesc: "이모티콘 생성·현지화·출시 전 검토를 지원합니다.",
     heroCta: "워크스페이스 열기",
-    heroReplay: '영상 처음부터 다시 보기',
-    landingVideoTitle: "Glocalizer 사용 방법",
-    landingVideoDescription: "생성,현지화,검토 과정을 영상으로 확인하세요.",
-    landingVideoAutoHint: "화면에 들어오면 음소거로 재생됩니다. 재생 버튼과 탐색 막대로 조작할 수 있습니다.",
-    landingVideoManualHint: "재생 버튼을 눌러 시작하세요. 탐색 막대로 원하는 장면으로 이동할 수 있습니다.",
     beforeAfter: 'Before → After',
     cardTitle: '한글 밈이 현지 표현이 돼요',
     beforeLabel: 'Before · 원본',
@@ -353,11 +343,6 @@ export const translations: Record<SiteLang, Dict> = {
     heroLine2Roll: ["Create them", "Localize them", "Review them", "Get AI recommendations"],
     heroDesc: "Create stickers. Localize captions. Review before release.",
     heroCta: "Open studio",
-    heroReplay: 'Replay the video from the start',
-    landingVideoTitle: "How Glocalizer works",
-    landingVideoDescription: "Watch sticker creation and caption localization.",
-    landingVideoAutoHint: "Plays muted when in view. Use the controls to pause or seek.",
-    landingVideoManualHint: "Press play to start. Use the seek bar to choose a scene.",
     beforeAfter: 'Before → After',
     cardTitle: 'Korean memes become local expressions',
     beforeLabel: 'Before · Original',
@@ -490,11 +475,6 @@ export const translations: Record<SiteLang, Dict> = {
     heroLine2Roll: ["生成しましょう", "翻訳しましょう", "確認しましょう", "AIのおすすめを受け取る"],
     heroDesc: "スタンプ生成・ローカライズ・公開前チェックを支援します。",
     heroCta: "スタジオを開く",
-    heroReplay: '動画を最初から再生',
-    landingVideoTitle: "Glocalizerの使い方",
-    landingVideoDescription: "生成と多言語ローカライズの流れをご覧ください。",
-    landingVideoAutoHint: "画面に入るとミュートで再生します。再生ボタンとシークバーで操作できます。",
-    landingVideoManualHint: "再生ボタンで開始します。シークバーで場面を選べます。",
     beforeAfter: 'Before → After',
     cardTitle: '韓国のミームがローカル表現になります',
     beforeLabel: 'Before · 原文',
@@ -627,11 +607,6 @@ export const translations: Record<SiteLang, Dict> = {
     heroLine2Roll: ["生成", "本地化", "检查", "获取 AI 推荐"],
     heroDesc: "支持表情生成、多语言本地化和发布前检查。",
     heroCta: "打开工作室",
-    heroReplay: '从头播放视频',
-    landingVideoTitle: "Glocalizer 使用方法",
-    landingVideoDescription: "观看表情生成与多语言本地化流程。",
-    landingVideoAutoHint: "进入视野时静音播放。使用播放按钮和进度条操作。",
-    landingVideoManualHint: "点击播放开始。使用进度条选择场景。",
     beforeAfter: 'Before → After',
     cardTitle: '韩国梗变成本地表达',
     beforeLabel: 'Before · 原文',

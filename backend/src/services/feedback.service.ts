@@ -3,7 +3,7 @@ import { env } from '../config/env.js';
 import { AppError } from '../errors/app-error.js';
 import type { FeedbackInput } from '../schemas/feedback.schema.js';
 
-const FEEDBACK_REPO = 'Linkshimcat/Glocalizer';
+const FEEDBACK_REPO = 'Veyrix-Studio/Glocalizer';
 const TITLE_MAX_LENGTH = 60;
 
 const CATEGORY_LABELS: Record<FeedbackInput['category'], string> = {

@@ -9,7 +9,7 @@ export const SITE_URL = 'https://glocalizer.vercel.app'
 const SITE_NAME = 'Glocalizer'
 const HOME_TITLE = 'Glocalizer – 이모티콘 한글을 전 세계 언어로 현지화'
 const HOME_DESCRIPTION = '이모티콘 속 한글을 영어·일본어·중국어 등 자연스러운 현지 표현으로 바꿔주는 AI 이모티콘 현지화 서비스, Glocalizer.'
-const GITHUB_URL = 'https://github.com/Linkshimcat/Glocalizer'
+const GITHUB_URL = 'https://github.com/Veyrix-Studio/Glocalizer'
 const INSTAGRAM_URL = 'https://www.instagram.com/glocalizer__ogq/'
 
 type JsonLd = Record<string, unknown>

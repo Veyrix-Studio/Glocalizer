@@ -3,6 +3,7 @@ import Logo from './Logo'
 import NavMenu from './NavMenu'
 import AccountMenu from './AccountMenu'
 import LanguageSelect from './LanguageSelect'
+import NoticeBanner from './NoticeBanner'
 import { useSiteLang } from '../i18n/LanguageContext'
 import { experienceCopy } from '../i18n/experience'
 import { useAuth } from '../store/AuthContext'
@@ -14,6 +15,7 @@ export default function Header() {
   return (
     <header className="site-header">
       <a className="skip-link" href="#main-content">{experienceCopy[lang].skip}</a>
+      <NoticeBanner />
       <div className="layout-wide site-header-inner">
         <div className="site-header-logo"><Logo /></div>
         <NavMenu />

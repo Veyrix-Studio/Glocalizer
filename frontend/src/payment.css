@@ -72,7 +72,7 @@
 .payment-result-cta { width: min(100%, 360px); margin-top: 28px; }
 .payment-result-secondary-cta { margin-top: 17px; color: var(--color-sub); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .payment-result-error-state .payment-result-cta { margin-top: 24px; }
-body:has(.payment-result-page) .site-header { height: 72px; background: var(--color-card); }
+body:has(.payment-result-page) .site-header { height: calc(72px + var(--notice-height)); background: var(--color-card); }
 body:has(.payment-result-page) .site-header-inner { min-height: 68px; }
 body:has(.payment-result-page) .site-header-inner { grid-template-rows: 72px; }
 body:has(.payment-result-page) .site-nav { display: none; }

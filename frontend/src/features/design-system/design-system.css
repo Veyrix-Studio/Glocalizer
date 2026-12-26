@@ -1,0 +1,114 @@
+/* 디자인 시스템 현황 페이지 전용. 개발 서버에서만 불러온다.
+   견본이 주인공이라 페이지 자체는 무채색으로 두고, 어긋난 곳과 치수만 교정용 빨강으로 표시한다. */
+.ds-page { --ds-mark: #c0341d; display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 64px; max-width: 1280px; margin-inline: auto; padding: 48px 32px 120px; color: var(--color-ink); word-break: keep-all; overflow-wrap: anywhere; }
+.dark .ds-page { --ds-mark: #ff8f78; }
+
+.ds-contents { position: sticky; top: calc(var(--site-header-height) + 32px); align-self: start; }
+.ds-contents a { display: flex; min-height: 40px; align-items: center; color: var(--color-sub); font-size: 15px; }
+.ds-contents a:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: 4px; }
+
+.ds-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.ds-header h1 { font-size: 32px; font-weight: 700; line-height: 1.3; letter-spacing: -.03em; }
+.ds-header p { margin-top: 8px; color: var(--color-sub); }
+.ds-header button { flex-shrink: 0; }
+
+.ds-section { margin-top: 88px; scroll-margin-top: calc(var(--site-header-height) + 24px); }
+.ds-header + .ds-section { margin-top: 48px; }
+.ds-section > h2 { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+.ds-section > h3 { margin-top: 48px; font-size: 17px; font-weight: 600; }
+.ds-intro { max-width: 68ch; margin-top: 8px; color: var(--color-sub); }
+.ds-note { max-width: 68ch; margin-top: 4px; color: var(--color-sub); font-size: 14px; }
+.ds-issue { max-width: 72ch; margin-top: 16px; font-size: 15px; }
+.ds-issue b { font-weight: 600; white-space: nowrap; }
+.ds-issue > strong { margin-right: 6px; color: var(--ds-mark); font-weight: 600; }
+.ds-flag { color: var(--ds-mark); font-size: 14px; }
+
+.ds-findings { margin-top: 24px; }
+.ds-findings a { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; padding-block: 12px; }
+.ds-findings b { font-weight: 600; }
+.ds-findings a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+
+.ds-table-wrap { margin-top: 24px; overflow-x: auto; }
+.ds-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 15px; text-align: left; }
+.ds-table :is(th, td) { padding: 10px 24px 10px 0; border-bottom: 1px solid var(--color-line); vertical-align: top; font-weight: 400; }
+.ds-table thead th { color: var(--color-sub); font-size: 14px; }
+.ds-table tbody th { font-weight: 600; white-space: nowrap; }
+
+.ds-swatch { display: block; flex-shrink: 0; border: 1px solid rgb(128 128 128 / 35%); border-radius: 6px; }
+.ds-tokens { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 28px 40px; margin-top: 20px; font-size: 14px; }
+.ds-tokens > li { display: flex; gap: 16px; }
+.ds-tokens .ds-swatch { width: 88px; height: 88px; }
+.ds-tokens b { font-weight: 600; }
+.ds-token-value { font-size: 16px; font-weight: 600; }
+.ds-token-value span { margin-left: 10px; color: var(--color-sub); font-size: 13px; font-weight: 400; }
+.ds-hexes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 16px; margin-top: 20px; font-size: 13px; }
+.ds-hexes .ds-swatch { height: 44px; margin-bottom: 6px; }
+.ds-hexes b { display: block; font-size: 14px; font-weight: 600; }
+.ds-hexes li > span:last-child { color: var(--color-sub); }
+
+.ds-type { margin-top: 16px; }
+.ds-type li { display: grid; grid-template-columns: 64px 64px minmax(0, 1fr); align-items: baseline; gap: 12px; padding-block: 5px; }
+.ds-type-size { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ds-type-count { color: var(--color-sub); font-size: 14px; font-variant-numeric: tabular-nums; }
+.ds-type-sample { overflow: hidden; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+
+.ds-shapes { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 20px; font-size: 14px; }
+.ds-shapes li { width: 104px; }
+.ds-shapes li > span { display: block; width: 72px; height: 72px; margin-bottom: 8px; border: 1px solid var(--color-sub); background: var(--color-card); }
+.ds-shapes b { display: block; font-weight: 600; }
+.ds-shapes small { display: block; color: var(--color-sub); font-size: 13px; }
+.ds-shadows { gap: 32px; }
+.ds-shadows li { width: 180px; }
+.ds-shadows li > span { width: 100%; border: 0; border-radius: 8px; }
+.ds-widths { margin-top: 20px; font-size: 14px; }
+.ds-widths li { margin-bottom: 16px; }
+.ds-widths li > span { display: block; padding: 8px 12px; background: var(--color-surface); font-weight: 600; }
+.ds-widths p { margin-top: 4px; color: var(--color-sub); }
+.ds-inline { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 16px; color: var(--color-sub); font-size: 14px; }
+.ds-inline b { color: var(--color-ink); font-weight: 600; }
+
+.ds-specimen { margin-top: 48px; }
+.ds-specimen > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.ds-specimen h3 { font-size: 17px; font-weight: 600; }
+.ds-source { color: var(--color-sub); font-size: 14px; }
+.ds-bench { margin-top: 12px; padding: 32px; border: 1px solid var(--color-line); background: var(--ui-page); } /* 실제 화면과 같은 페이지 배경 */
+.ds-stack { display: grid; gap: 20px; }
+.ds-stack > * { min-width: 0; }
+.ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ds-row-end { align-items: flex-end; gap: 32px; margin-top: 12px; }
+.ds-row-label { width: 88px; color: var(--color-sub); font-size: 14px; }
+.ds-fields, .ds-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.ds-fields label { font-size: 14px; font-weight: 600; }
+.ds-fields .ui-input { margin-top: 6px; }
+.ds-columns > section { margin-top: 0; }
+
+.ds-variants { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 32px 40px; }
+.ds-variants-wide { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.ds-measured { margin: 0; }
+.ds-measured figcaption { margin-top: 8px; color: var(--color-sub); font-size: 13px; }
+.ds-measured-body { display: flex; align-items: flex-end; gap: 10px; }
+.ds-measured-body > div { min-width: 0; }
+.ds-variants-wide .ds-measured-body > div { flex: 1; }
+.ds-measured-body > div > * { margin-top: 0; }
+/* 위아래 끝선이 있는 치수선 */
+.ds-dimension { position: relative; display: flex; flex-shrink: 0; align-items: center; padding-left: 14px; color: var(--ds-mark); font-size: 13px; font-variant-numeric: tabular-nums; line-height: 1; }
+.ds-dimension::before { position: absolute; top: 0; bottom: 0; left: 0; width: 7px; border-block: 1px solid; background: linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat; content: ''; }
+.ds-pair { display: flex; align-items: stretch; gap: 8px; }
+/* 에디터 버튼은 격자 폭에 맞춰 늘어나 좌우 여백이 없다. 견본에서만 폭을 준다. */
+.ds-pad { min-width: 72px; }
+.ds-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 28px 24px; font-size: 13px; }
+.ds-cards li > div { margin-bottom: 8px; font-size: 14px; }
+.ds-cards b { font-weight: 600; }
+.ds-cards p + p { color: var(--color-sub); }
+.ds-loading { width: 120px; height: 56px; }
+.ds-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-action); }
+
+@media (max-width: 900px) {
+  .ds-page { display: block; padding: 32px 16px 80px; }
+  .ds-contents { position: static; margin-bottom: 32px; }
+  .ds-contents ul { display: flex; flex-wrap: wrap; column-gap: 20px; }
+  .ds-header { flex-direction: column; }
+  .ds-bench { margin-inline: -16px; padding: 24px 16px; }
+  .ds-section { margin-top: 64px; }
+  .ds-findings a { grid-template-columns: 84px minmax(0, 1fr); }
+}

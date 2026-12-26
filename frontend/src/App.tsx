@@ -50,6 +50,8 @@ const Support = lazyPage(() => import('./pages/Support'))
 // 본선 대응 기능(docs/finals) — 라우트만 미리 등록해 두고 각 담당자는 자기 페이지 파일만 수정한다.
 const QaBoardPage = lazyPage(() => import('./features/qa/QaBoardPage'))
 const ProofPage = lazyPage(() => import('./features/proof/ProofPage'))
+// 개발 서버에서만 여는 디자인 시스템 현황 페이지. 운영 빌드에서는 조건이 false라 코드가 함께 빠진다.
+const DesignSystemPage = import.meta.env.DEV ? lazyPage(() => import('./features/design-system/DesignSystemPage')) : null
 
 /** Public pages rendered to static HTML at build time (see scripts/prerender.mjs). */
 // oxlint-disable-next-line react/only-export-components -- read once by main.tsx before the first render
@@ -193,6 +195,7 @@ export function AppRoutes() {
                       <Route path="/review" element={<Review />} />
                       <Route path="/qa" element={<QaBoardPage />} />
                       <Route path="/proof" element={<ProofPage />} />
+                      {DesignSystemPage && <Route path="/design-system" element={<DesignSystemPage />} />}
                       <Route path="*" element={<NotFound />} />
                     </Routes>
                   </Suspense>

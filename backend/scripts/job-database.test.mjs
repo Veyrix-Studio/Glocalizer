@@ -62,6 +62,49 @@ test('backend invariants on an isolated PostgreSQL cluster', { timeout: 60000 },
    }
   });
   let job, oldLease, f;
+  await t.test('notice, maintenance scope and blocks are saved with a record and stay private', async()=>{
+   const admin=randomUUID(), user=await scalar("insert into users(email,signup_method) values('block@example.test','google') returning id");
+   await pool.query('delete from admin_audit_log');
+   const client=await pool.connect();
+   const call=async(sql,args)=>Object.values((await client.query(sql,args)).rows[0])[0];
+   try {
+    await client.query('set role service_role');
+    const seeded=(await client.query('select notice_enabled,notice_text,notice_version,maintenance_scope from site_settings')).rows[0];
+    assert.equal(seeded.notice_enabled,true);assert.equal(seeded.notice_version,1);assert.equal(seeded.maintenance_scope,'features');
+    // 같은 문구를 다시 저장하거나 끌 때는 그대로, 문구를 바꾸거나 다시 켤 때만 새 공지로 본다.
+    const versions=[];
+    for (const [on,text] of [[true,seeded.notice_text],[true,'새 공지'],[false,'새 공지'],[true,'새 공지']]) versions.push((await call('select set_site_notice($1,$2,$3)',[admin,on,text])).notice_version);
+    assert.deepEqual(versions,[1,2,2,3]);
+    await assert.rejects(call("select set_site_notice($1,true,'')",[admin]));
+    await assert.rejects(call('select set_site_notice($1,true,$2)',[admin,'x'.repeat(101)]));
+    assert.equal((await call("select set_site_maintenance($1,true,'',$2)",[admin,'all'])).maintenance_scope,'all');
+    await assert.rejects(call("select set_site_maintenance($1,true,'','x')",[admin]));
+    assert.equal((await call("select set_site_maintenance($1,false,'',$2)",[admin,'features'])).maintenance,false);
+
+    const week=await call("select set_user_block($1,$2,true,7,'스팸')",[admin,user]);
+    assert.equal(Math.round((new Date(week.blocked_until)-new Date(week.blocked_at))/86400000),7);
+    assert.equal((await call("select set_user_block($1,$2,true,null,'')",[admin,user])).blocked_until,null);
+    await assert.rejects(call("select set_user_block($1,$2,true,3,'')",[admin,user]));
+    assert.deepEqual(await call('select set_user_block($1,$2,false,null,null)',[admin,user]),{blocked_at:null,blocked_until:null});
+    assert.equal(await call("select set_user_block($1,$2,true,7,'')",[admin,randomUUID()]),null);
+   } finally { await client.query('reset role');client.release(); }
+   assert.deepEqual((await pool.query('select action from admin_audit_log order by id')).rows.map(r=>r.action),['notice','notice','notice','notice','maintenance','maintenance','block','block','unblock']);
+   for (const role of ['anon','authenticated']) for (const fn of ['set_site_maintenance(uuid,boolean,text,text)','set_site_notice(uuid,boolean,text)','set_user_block(uuid,uuid,boolean,integer,text)','admin_ai_usage(integer)'])
+    assert.equal(await scalar("select has_function_privilege($1,$2,'EXECUTE')",[role,fn]),false);
+   await pool.query('delete from users where id=$1',[user]);
+  });
+  await t.test('AI usage adds up images, cost and localizations per user and period', async()=>{
+   const [heavy,light]=[await scalar("insert into users(email,signup_method) values('heavy@example.test','google') returning id"),await scalar("insert into users(email,signup_method) values('light@example.test','google') returning id")];
+   const generation=await scalar("insert into generation_projects(owner_id,prompt) values($1,'x') returning id",[heavy]);
+   await pool.query("insert into generation_images(project_id,slot,prompt,status,cost_usd,reserve_usd,created_at) values($1,0,'x','completed',0.02,0.05,now()),($1,1,'x','failed',null,0.05,now()),($1,2,'x','completed',0.03,0.05,now()-interval '60 days')",[generation]);
+   const {project}=await fixture(light);
+   await pool.query("insert into jobs(project_id,status) values($1,'completed')",[project]);
+   const all=await scalar('select admin_ai_usage(null)'), month=await scalar('select admin_ai_usage(30)');
+   assert.deepEqual(all.totals,{users:2,images:2,failedImages:1,costUsd:0.05,localizations:1});
+   assert.deepEqual(all.users.map(u=>[u.email,u.images,u.localizations]),[['heavy@example.test',2,0],['light@example.test',0,1]]);
+   assert.equal(month.totals.images,1);assert.equal(month.totals.costUsd,0.02);
+   await pool.query('delete from users where id=any($1)',[[heavy,light]]);
+  });
   await t.test('concurrent claims have a single winner and fresh leases even for the same worker ID', async()=>{
    f=await fixture();job=await scalar("select enqueue_localization_job($1,array['uploaded'])",[f.project]);
    assert.equal(job.status,'queued');

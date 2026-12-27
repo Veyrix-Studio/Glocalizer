@@ -1,10 +1,8 @@
 import { useState } from 'react'
 import { fetchUsers, type AdminUser } from './adminApi'
-import { formatDate, formatDateTime, number, planName } from './format'
+import { formatDate, formatDateTime, number, planName, SIGNUP_METHODS } from './format'
 import { DataState, Pager } from './parts'
 import { useAdminData } from './useAdminData'
-
-const METHODS: Record<string, string> = { email: '이메일', google: '구글', naver: '네이버', kakao: '카카오' }
 
 function planLabel({ plan, planExpiresAt }: AdminUser) {
   if (!plan) return '없음'
@@ -27,12 +25,12 @@ export default function UsersTab() {
                 {data.users.map(user => (
                   <tr key={user.id}>
                     <td>
-                      <strong>{user.name ?? '이름 없음'}</strong>{user.deleting && ' (탈퇴 처리 중)'}
+                      <strong>{user.name ?? '이름 없음'}</strong>{user.deleting && ' (탈퇴 처리 중)'}{user.blocked && ' (차단됨)'}
                       <span>{user.email ?? '이메일 없음'}</span>
                       <code>{user.id}</code>
                     </td>
                     <td>{formatDateTime(user.createdAt)}</td>
-                    <td>{METHODS[user.signupMethod] ?? user.signupMethod}</td>
+                    <td>{SIGNUP_METHODS[user.signupMethod] ?? user.signupMethod}</td>
                     <td>{planLabel(user)}</td>
                     <td className="adm-num">{number.format(user.projectCount)}</td>
                   </tr>

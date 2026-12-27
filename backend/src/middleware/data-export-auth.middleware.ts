@@ -7,6 +7,7 @@ import { authMiddleware } from './auth.middleware.js';
 /**
  * 내 데이터 받기 ZIP은 로그인 토큰 또는 메일 링크의 ?token= 으로 받을 수 있다.
  * 링크 토큰은 발급 때의 session_version과 같아야 하므로, 비밀번호 변경·다른 기기 로그아웃·탈퇴 뒤에는 쓸 수 없다.
+ * 차단된 계정도 차단 전에 받은 링크로는 자기 데이터를 받을 수 있게 둔다(링크는 24시간 뒤 만료된다).
  */
 export async function dataExportAuthMiddleware(req: Request, res: Response, next: NextFunction) {
   const token = typeof req.query.token === 'string' ? req.query.token : undefined;

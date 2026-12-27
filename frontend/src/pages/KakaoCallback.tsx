@@ -1,3 +1,4 @@
+import { requestErrorMessage } from '../lib/requestError'
 import { AlertTriangle, Loader2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -38,7 +39,7 @@ export default function KakaoCallback() {
         navigate(consumeLoginReturn(), { replace: true })
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : t.loginKakaoFailed)
+        setError(requestErrorMessage(err, lang, t.loginKakaoFailed))
       })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

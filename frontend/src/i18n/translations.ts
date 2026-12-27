@@ -149,7 +149,6 @@ export interface Dict {
   // 로그인 / 회원가입
   navLogin: string
   noticeLabel: string
-  noticeDevPeriod: string
   noticeClose: string
   navLogout: string
 }
@@ -286,7 +285,6 @@ export const translations: Record<SiteLang, Dict> = {
     nfHome: '홈으로 돌아가기',
     navLogin: '로그인',
     noticeLabel: '공지',
-    noticeDevPeriod: '4개월 동안의 개발 기간이라 서비스가 불안정할 수 있어요.',
     noticeClose: '공지 닫기',
     navLogout: '로그아웃',
   },
@@ -421,7 +419,6 @@ export const translations: Record<SiteLang, Dict> = {
     nfHome: 'Back to home',
     navLogin: 'Log in',
     noticeLabel: 'Notice',
-    noticeDevPeriod: 'We\'re in a 4-month development period, so the service may be unstable.',
     noticeClose: 'Close notice',
     navLogout: 'Log out',
   },
@@ -556,7 +553,6 @@ export const translations: Record<SiteLang, Dict> = {
     nfHome: 'ホームに戻る',
     navLogin: 'ログイン',
     noticeLabel: 'お知らせ',
-    noticeDevPeriod: '4か月間の開発期間中のため、サービスが不安定になることがあります。',
     noticeClose: 'お知らせを閉じる',
     navLogout: 'ログアウト',
   },
@@ -691,7 +687,6 @@ export const translations: Record<SiteLang, Dict> = {
     nfHome: '返回首页',
     navLogin: '登录',
     noticeLabel: '公告',
-    noticeDevPeriod: '目前处于为期4个月的开发阶段，服务可能不稳定。',
     noticeClose: '关闭公告',
     navLogout: '退出登录',
   },

@@ -30,8 +30,8 @@ interface AuthResult {
 }
 
 export class AuthApiError extends RequestError {
-  constructor(message: string, status = 0, code?: string, retryAfterSeconds?: number) {
-    super(message, status, code, retryAfterSeconds)
+  constructor(message: string, status = 0, code?: string, retryAfterSeconds?: number, details?: Record<string, unknown>) {
+    super(message, status, code, retryAfterSeconds, details)
     this.name = 'AuthApiError'
   }
 }
@@ -46,7 +46,7 @@ async function authRequest<T>(path: string, init: RequestInit = {}): Promise<T> 
   })
   if (!response.ok) {
     const error = await responseFailure(response, '요청에 실패했어요.')
-    throw new AuthApiError(error.message, error.status, error.code, error.retryAfterSeconds)
+    throw new AuthApiError(error.message, error.status, error.code, error.retryAfterSeconds, error.details)
   }
   return response.json() as Promise<T>
 }

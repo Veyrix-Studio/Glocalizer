@@ -310,7 +310,7 @@ const DESCRIPTION: Record<string, string> = {
   LoginHistoryCard: '최근 로그인 기록',
   NavMenu: '헤더 메뉴',
   NaverIcon: '네이버 로고',
-  NoticeBanner: '개발 기간 공지',
+  NoticeBanner: '공지·점검 배너',
   OgqSamplePicker: 'OGQ 예시 이미지 고르기',
   OgqSpecChecker: 'OGQ 규격 검사',
   OgqStickerGallery: '랜딩의 스티커 모음',

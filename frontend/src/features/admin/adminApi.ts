@@ -15,6 +15,7 @@ export interface AdminUser {
   planExpiresAt: string | null
   createdAt: string
   deleting: boolean
+  blocked: boolean
   projectCount: number
 }
 
@@ -30,13 +31,34 @@ export interface AdminPayment {
   createdAt: string
 }
 
-export interface Maintenance { maintenance: boolean; message: string; updatedAt: string | null }
+export type MaintenanceScope = 'features' | 'all'
+export interface Maintenance { maintenance: boolean; scope: MaintenanceScope; message: string; updatedAt: string | null }
+export interface Notice { enabled: boolean; text: string; version: number; updatedAt: string | null }
+
+/** 차단할 사용자를 고르는 목록의 한 줄. */
+export interface UserOption {
+  id: string
+  email: string | null
+  name: string | null
+  signupMethod: string
+  activePlan: string | null
+  blocked: boolean
+  admin: boolean
+}
+
+export interface Block { id: string; email: string | null; name: string | null; blockedAt: string; blockedUntil: string | null; reason: string | null }
+export type BlockDays = 1 | 7 | 30 | null
+
+export interface AiUsage {
+  totals: { users: number; images: number; failedImages: number; costUsd: number; localizations: number }
+  users: Array<{ id: string; name: string | null; email: string | null; images: number; failedImages: number; costUsd: number; localizations: number; lastAt: string }>
+}
 
 export interface Paged { page: number; pageSize: number; total: number }
 
-async function adminRequest<T>(path: string, token: string, signal?: AbortSignal, body?: object): Promise<T> {
+async function adminRequest<T>(path: string, token: string, signal?: AbortSignal, body?: object, method = 'PUT'): Promise<T> {
   const response = await apiFetch(`${API_BASE_URL}/admin${path}`, {
-    ...(body ? { method: 'PUT', body: JSON.stringify(body) } : {}),
+    ...(body ? { method, body: JSON.stringify(body) } : {}),
     headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
     signal,
   }, 30_000)
@@ -60,5 +82,21 @@ export const fetchPayments = (page: number, token: string, signal?: AbortSignal)
   adminRequest<Paged & { payments: AdminPayment[] }>(`/payments?page=${page}`, token, signal)
 export const fetchMaintenance = (_key: number, token: string, signal?: AbortSignal) =>
   adminRequest<Maintenance>('/maintenance', token, signal)
-export const saveMaintenance = (next: { maintenance: boolean; message: string }, token: string) =>
+export const saveMaintenance = (next: { maintenance: boolean; scope: MaintenanceScope; message: string }, token: string) =>
   adminRequest<Maintenance>('/maintenance', token, undefined, next)
+export const fetchNotice = (_key: number, token: string, signal?: AbortSignal) =>
+  adminRequest<Notice>('/notice', token, signal)
+export const saveNotice = (next: { enabled: boolean; text: string }, token: string) =>
+  adminRequest<Notice>('/notice', token, undefined, next)
+/** 이메일이 주소와 서버 로그에 남지 않도록 검색어를 본문으로 보낸다. */
+export const searchUsers = async (query: string, token: string, signal?: AbortSignal) =>
+  (await adminRequest<{ users: UserOption[] }>('/users/search', token, signal, { query }, 'POST')).users
+export const fetchBlocks = (_key: number, token: string, signal?: AbortSignal) =>
+  adminRequest<{ total: number; blocks: Block[] }>('/blocks', token, signal)
+export const blockUser = (userId: string, block: { days: BlockDays; reason: string }, token: string) =>
+  adminRequest<unknown>(`/users/${userId}/block`, token, undefined, { blocked: true, ...block })
+export const unblockUser = (userId: string, token: string) =>
+  adminRequest<unknown>(`/users/${userId}/block`, token, undefined, { blocked: false })
+/** days가 0이면 전체 기간. */
+export const fetchAiUsage = (days: number, token: string, signal?: AbortSignal) =>
+  adminRequest<AiUsage>(`/ai-usage${days ? `?days=${days}` : ''}`, token, signal)

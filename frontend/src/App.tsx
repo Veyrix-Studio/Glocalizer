@@ -3,7 +3,8 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import { Analytics } from '@vercel/analytics/react'
 import { AppErrorBoundary } from './components/AppErrorBoundary'
-import MaintenanceGate from './components/MaintenanceGate'
+import BlockedAccountDialog from './components/BlockedAccountDialog'
+import MaintenanceGate, { ClosedSite } from './components/MaintenanceGate'
 import { ToastProvider } from './components/Toast'
 import { SiteLangProvider } from './i18n/LanguageContext'
 import LandingRemake from './pages/LandingRemake'
@@ -169,6 +170,7 @@ export function AppRoutes() {
                 <SiteStatusProvider>
                 <AccountExportProvider>
                 <UploadProvider>
+                  <ClosedSite>
                   <Header />
                   <Suspense fallback={<RouteFallback />}>
                     <Routes>
@@ -205,6 +207,8 @@ export function AppRoutes() {
                       <Route path="*" element={<NotFound />} />
                     </Routes>
                   </Suspense>
+                  </ClosedSite>
+                  <BlockedAccountDialog />
                 </UploadProvider>
                 </AccountExportProvider>
                 </SiteStatusProvider>

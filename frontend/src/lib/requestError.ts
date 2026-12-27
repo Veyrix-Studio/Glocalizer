@@ -18,9 +18,13 @@ export class RequestError extends Error {
   }
 }
 
+/** 서버가 점검 중이라 요청을 거절했을 때 window에 보내는 이벤트. SiteStatusContext가 받아 안내를 켠다. */
+export const MAINTENANCE_EVENT = 'glocalizer:maintenance'
+
 export function requestErrorMessage(error: unknown, lang: SiteLang, fallback: string): string {
   const copy = experienceCopy[lang]
   if (error instanceof RequestError) {
+    if (error.code === 'MAINTENANCE') return maintenanceCopy[lang].requestBlocked
     if (error.code === 'REQUEST_TIMEOUT') return copy.requestTimeout
     if (error.status === 0) return copy.unavailable
     if (error.status === 429) return copy.rateLimited
@@ -32,6 +36,7 @@ export function requestErrorMessage(error: unknown, lang: SiteLang, fallback: st
 export async function responseFailure(response: Response, fallback: string) {
   const parsed: unknown = await response.json().catch(() => undefined)
   const body = parsed && typeof parsed === 'object' ? parsed as FailurePayload : {}
+  if (body.error?.code === 'MAINTENANCE') window.dispatchEvent(new Event(MAINTENANCE_EVENT))
   const value = response.headers.get('retry-after')?.trim() ?? null
   const delay = value === null ? NaN : /^\d+(?:\.\d+)?$/.test(value)
     ? Number(value)
@@ -66,4 +71,5 @@ export async function apiFetch(input: string, init?: RequestInit, timeoutMs = 12
   }
 }
 import { experienceCopy } from '../i18n/experience'
+import { maintenanceCopy } from '../i18n/maintenance'
 import type { SiteLang } from '../i18n/translations'

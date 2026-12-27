@@ -3,11 +3,13 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import { Analytics } from '@vercel/analytics/react'
 import { AppErrorBoundary } from './components/AppErrorBoundary'
+import MaintenanceGate from './components/MaintenanceGate'
 import { ToastProvider } from './components/Toast'
 import { SiteLangProvider } from './i18n/LanguageContext'
 import LandingRemake from './pages/LandingRemake'
 import { AccountExportProvider } from './store/AccountExportContext'
 import { AuthProvider, useAuth } from './store/AuthContext'
+import { SiteStatusProvider } from './store/SiteStatusContext'
 import { ThemeProvider } from './store/ThemeContext'
 import { UploadProvider } from './store/uploads'
 import Header from './components/Header'
@@ -164,6 +166,7 @@ export function AppRoutes() {
           <AppErrorBoundary>
             <ToastProvider>
               <AuthProvider>
+                <SiteStatusProvider>
                 <AccountExportProvider>
                 <UploadProvider>
                   <Header />
@@ -185,16 +188,16 @@ export function AppRoutes() {
                       <Route path="/support" element={<Support />} />
                       <Route path="/auth/naver/callback" element={<NaverCallback />} />
                       <Route path="/auth/kakao/callback" element={<KakaoCallback />} />
-                      <Route path="/dashboard" element={<Dashboard />} />
-                      <Route path="/generate" element={<Generate />} />
-                      <Route path="/localize" element={<Localize />} />
-                      <Route path="/caption-suggest" element={<CaptionSuggest />} />
+                      <Route path="/dashboard" element={<MaintenanceGate key="dashboard"><Dashboard /></MaintenanceGate>} />
+                      <Route path="/generate" element={<MaintenanceGate key="generate"><Generate /></MaintenanceGate>} />
+                      <Route path="/localize" element={<MaintenanceGate key="localize"><Localize /></MaintenanceGate>} />
+                      <Route path="/caption-suggest" element={<MaintenanceGate key="caption-suggest"><CaptionSuggest /></MaintenanceGate>} />
                       <Route path="/account" element={<Account />} />
                       <Route path="/archive" element={<Archive />} />
-                      <Route path="/editor" element={<Editor />} />
+                      <Route path="/editor" element={<MaintenanceGate key="editor"><Editor /></MaintenanceGate>} />
                       <Route path="/result" element={<Result />} />
                       <Route path="/share/:token" element={<SharedResult />} />
-                      <Route path="/review" element={<Review />} />
+                      <Route path="/review" element={<MaintenanceGate key="review"><Review /></MaintenanceGate>} />
                       <Route path="/qa" element={<QaBoardPage />} />
                       <Route path="/proof" element={<ProofPage />} />
                       <Route path="/admin" element={<AdminPage />} />
@@ -204,6 +207,7 @@ export function AppRoutes() {
                   </Suspense>
                 </UploadProvider>
                 </AccountExportProvider>
+                </SiteStatusProvider>
               </AuthProvider>
             </ToastProvider>
           </AppErrorBoundary>

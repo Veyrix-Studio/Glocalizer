@@ -42,6 +42,25 @@ test('backend invariants on an isolated PostgreSQL cluster', { timeout: 60000 },
    assert.equal(await scalar("select has_function_privilege('service_role','admin_usage_stats(integer)','EXECUTE')"),true);
    await pool.query('delete from analytics_events');await pool.query('delete from users where id=$1',[user]);
   });
+  await t.test('maintenance switch keeps one private row and records who changed it', async()=>{
+   assert.deepEqual((await pool.query('select maintenance,message from site_settings')).rows,[{maintenance:false,message:''}]);
+   await assert.rejects(pool.query('insert into site_settings(id) values(false)'));
+   await assert.rejects(pool.query('insert into site_settings default values'));
+   const admin=randomUUID(), client=await pool.connect();
+   try {
+    await client.query('set role service_role');
+    const saved=(await client.query("select set_site_maintenance($1,true,'곧 끝나요') as v",[admin])).rows[0].v;
+    assert.equal(saved.maintenance,true);assert.equal(saved.message,'곧 끝나요');assert.ok(saved.updated_at);
+    await assert.rejects(client.query('select set_site_maintenance($1,false,$2)',[admin,'x'.repeat(201)]));
+    await client.query("select set_site_maintenance($1,false,'')",[admin]);
+   } finally { await client.query('reset role');client.release(); }
+   assert.deepEqual((await pool.query('select admin_id,action,details from admin_audit_log order by id')).rows,[
+    {admin_id:admin,action:'maintenance',details:{enabled:true,message:'곧 끝나요'}},{admin_id:admin,action:'maintenance',details:{enabled:false,message:''}}]);
+   for (const role of ['anon','authenticated']) {
+    for (const table of ['site_settings','admin_audit_log']) for (const right of ['SELECT','INSERT','UPDATE','DELETE']) assert.equal(await scalar('select has_table_privilege($1,$2,$3)',[role,table,right]),false);
+    assert.equal(await scalar("select has_function_privilege($1,'set_site_maintenance(uuid,boolean,text)','EXECUTE')",[role]),false);
+   }
+  });
   let job, oldLease, f;
   await t.test('concurrent claims have a single winner and fresh leases even for the same worker ID', async()=>{
    f=await fixture();job=await scalar("select enqueue_localization_job($1,array['uploaded'])",[f.project]);

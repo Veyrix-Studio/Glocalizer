@@ -1,6 +1,7 @@
 import { ArrowRight, Check, ChevronDown, Info, MessageCircle, Sparkles } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import PaymentPreview from './PaymentPreview'
+import MaintenanceGate from '../components/MaintenanceGate'
 import Footer from '../components/Footer'
 import { useSiteLang } from '../i18n/LanguageContext'
 import { pricingCopy } from '../i18n/pricing'
@@ -13,7 +14,7 @@ export default function Pricing() {
   const copy = pricingCopy[lang]
   useDocumentMeta({ ko: '멤버십 가격', en: 'Membership pricing', ja: 'メンバーシップ料金', zh: '会员价格' }[lang], copy.intro)
 
-  if (searchParams.get('checkout') === 'creator') return <PaymentPreview />
+  if (searchParams.get('checkout') === 'creator') return <MaintenanceGate><PaymentPreview /></MaintenanceGate>
 
   return (
     <div className="pricing-page flex min-h-svh flex-col bg-white">

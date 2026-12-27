@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import { httpLoggerOptions } from './config/http-logger.js';
 import { logger } from './config/logger.js';
 import { errorMiddleware, notFoundHandler } from './middleware/error.middleware.js';
+import { maintenanceMiddleware } from './middleware/maintenance.middleware.js';
 import { rateLimitMiddleware } from './middleware/rate-limit.middleware.js';
 import { requestIdMiddleware } from './middleware/request-id.middleware.js';
 import { securityHeadersMiddleware } from './middleware/security-headers.middleware.js';
@@ -35,7 +36,7 @@ export function createApp() {
   );
   app.use(express.json({ limit: '1mb' }));
 
-  app.use('/api/v1', rateLimitMiddleware, apiRouter);
+  app.use('/api/v1', rateLimitMiddleware, maintenanceMiddleware, apiRouter);
 
   app.use(notFoundHandler);
   app.use(errorMiddleware);

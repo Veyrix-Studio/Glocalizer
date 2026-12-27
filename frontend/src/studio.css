@@ -9,6 +9,7 @@
 :root[data-notice] .site-notice { display: flex; }
 .dark .site-notice { border-bottom-color: #4a3b14; background: #33290f; color: #fcd34d; }
 .site-notice-message { display: flex; min-width: 0; flex: 1; align-items: center; justify-content: center; gap: 8px; padding-left: 12px; font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; word-break: keep-all; }
+.site-notice-message[data-maintenance] { padding-inline: 12px; }
 .site-notice-message svg { width: 16px; height: 16px; flex: 0 0 auto; }
 .site-notice-close { display: inline-flex; width: 44px; flex: 0 0 auto; align-items: center; justify-content: center; border: 0; background: transparent; color: inherit; cursor: pointer; }
 .site-notice-close:hover { background: rgb(107 74 0 / 8%); }

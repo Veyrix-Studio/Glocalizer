@@ -55,6 +55,7 @@ export const ERROR_CODES = {
   VERIFICATION_CODE_REQUIRED: { status: 400, message: '이메일로 받은 인증코드를 입력해주세요.' },
   VERIFICATION_CODE_INVALID: { status: 400, message: '인증코드가 올바르지 않습니다.' },
   VERIFICATION_CODE_EXPIRED: { status: 400, message: '인증코드가 만료되었습니다. 새 코드를 받아주세요.' },
+  MAINTENANCE: { status: 503, message: '지금은 점검 중이에요. 점검이 끝난 뒤 다시 시도해주세요.' },
   INTERNAL_ERROR: { status: 500, message: '내부 서버 오류가 발생했습니다.' },
 } as const;
 

@@ -7,6 +7,7 @@ import { RequestError, requestErrorMessage } from '../../lib/requestError'
 import NotFound from '../../pages/NotFound'
 import { useAuth } from '../../store/AuthContext'
 import { checkAdmin } from './adminApi'
+import MaintenanceTab from './MaintenanceTab'
 import OverviewTab from './OverviewTab'
 import PaymentsTab from './PaymentsTab'
 import UsersTab from './UsersTab'
@@ -16,6 +17,7 @@ const TABS = [
   { id: 'overview', label: '현황', Content: OverviewTab },
   { id: 'users', label: '사용자', Content: UsersTab },
   { id: 'payments', label: '결제', Content: PaymentsTab },
+  { id: 'maintenance', label: '점검 모드', Content: MaintenanceTab },
 ]
 
 type Access = { status: 'checking' } | { status: 'allowed' } | { status: 'denied' } | { status: 'failed'; message: string }

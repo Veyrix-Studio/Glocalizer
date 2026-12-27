@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { vi } from 'vitest';
 
 // 테스트 중에는 pino 로그가 매 요청마다 콘솔을 채우는 걸 막는다.
 process.env.LOG_LEVEL = 'silent';
@@ -19,3 +20,9 @@ process.env.PASSWORD_RATE_LIMIT_MAX_REQUESTS ??= '1000';
 // backend/.venv가 있으면 그걸 쓰고, 없으면(CI 등) 시스템 python3로 둔다.
 const venvPython = fileURLToPath(new URL('../.venv/bin/python', import.meta.url));
 if (existsSync(venvPython)) process.env.OCR_PYTHON_EXECUTABLE ??= venvPython;
+
+// 모든 쓰기 요청이 점검 여부를 먼저 읽으므로, 각 테스트가 실제 DB 조회나 fetch 모의 호출에 영향을 받지 않게 꺼짐으로 둔다.
+vi.mock('../src/repositories/site-settings.repository.js', () => ({
+  fetchSiteSettings: vi.fn(async () => ({ maintenance: false, message: '', updated_at: '2026-01-01T00:00:00.000Z' })),
+  saveMaintenance: vi.fn(),
+}));

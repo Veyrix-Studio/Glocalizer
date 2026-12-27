@@ -11,15 +11,16 @@ function isAdmin(account: AuthUserRow): boolean {
   return Boolean(account.email) && EMAIL_ADMIN_METHODS.has(account.signup_method) && env.ADMIN_EMAILS.includes(account.email!.toLowerCase());
 }
 
+/** sid가 없는 옛 토큰은 기기별 로그아웃으로 끊을 수 없으므로 관리자 계정이어도 인정하지 않는다. */
+export function hasAdminAccess(account: AuthUserRow | undefined, sid: string | undefined): boolean {
+  return Boolean(account && sid && !account.deleting_at && isAdmin(account));
+}
+
 /**
  * authMiddleware 뒤에서 관리자 계정만 통과시킨다. 나머지는 없는 주소와 똑같이 응답한다.
- * sid가 없는 옛 토큰은 기기별 로그아웃으로 끊을 수 없으므로 관리자 계정이어도 거절한다.
  */
 export function adminMiddleware(req: Request, res: Response, next: NextFunction) {
-  const { account, sid } = req;
-  if (!account || !sid || account.deleting_at || !isAdmin(account)) {
-    return notFoundHandler(req, res);
-  }
+  if (!hasAdminAccess(req.account, req.sid)) return notFoundHandler(req, res);
   res.setHeader('Cache-Control', 'no-store');
   next();
 }

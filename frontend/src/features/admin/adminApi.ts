@@ -30,10 +30,16 @@ export interface AdminPayment {
   createdAt: string
 }
 
+export interface Maintenance { maintenance: boolean; message: string; updatedAt: string | null }
+
 export interface Paged { page: number; pageSize: number; total: number }
 
-async function adminRequest<T>(path: string, token: string, signal?: AbortSignal): Promise<T> {
-  const response = await apiFetch(`${API_BASE_URL}/admin${path}`, { headers: { Authorization: `Bearer ${token}` }, signal }, 30_000)
+async function adminRequest<T>(path: string, token: string, signal?: AbortSignal, body?: object): Promise<T> {
+  const response = await apiFetch(`${API_BASE_URL}/admin${path}`, {
+    ...(body ? { method: 'PUT', body: JSON.stringify(body) } : {}),
+    headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    signal,
+  }, 30_000)
   if (!response.ok) {
     const error = await responseFailure(response, '관리자 정보를 불러오지 못했어요.')
     throw new RequestError(error.message, error.status, error.code, error.retryAfterSeconds)
@@ -52,3 +58,7 @@ export const fetchUsers = (page: number, token: string, signal?: AbortSignal) =>
   adminRequest<Paged & { users: AdminUser[] }>(`/users?page=${page}`, token, signal)
 export const fetchPayments = (page: number, token: string, signal?: AbortSignal) =>
   adminRequest<Paged & { payments: AdminPayment[] }>(`/payments?page=${page}`, token, signal)
+export const fetchMaintenance = (_key: number, token: string, signal?: AbortSignal) =>
+  adminRequest<Maintenance>('/maintenance', token, signal)
+export const saveMaintenance = (next: { maintenance: boolean; message: string }, token: string) =>
+  adminRequest<Maintenance>('/maintenance', token, undefined, next)

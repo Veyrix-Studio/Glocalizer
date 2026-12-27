@@ -19,11 +19,13 @@ import { qaRouter } from './qa.routes.js';
 import { resultRouter } from './result.routes.js';
 import { uploadRouter } from './upload.routes.js';
 import { showcaseRouter } from './showcase.routes.js';
+import { siteStatusRouter } from './site-status.routes.js';
 import { shareRouter } from './share.routes.js';
 
 export const apiRouter = Router();
 
 apiRouter.use(healthRouter);
+apiRouter.use(siteStatusRouter);
 apiRouter.use(authRouter);
 apiRouter.use(accountRouter);
 apiRouter.use(adminRouter);

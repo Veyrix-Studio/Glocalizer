@@ -32,6 +32,9 @@ services:
       # 값은 Render 대시보드 → glocalizer-api → Environment에서 확인.
       - key: DOWNLOAD_STATS_API_KEY
         generateValue: true
+      # 관리자 페이지(/admin)에 들어갈 계정의 사용자 ID(쉼표 구분). 비우면 아무도 들어갈 수 없다. 값은 대시보드에서 넣는다.
+      - key: ADMIN_USER_IDS
+        sync: false
       # 이메일/네이버 로그인 세션 토큰 서명 키.
       - key: JWT_SECRET
         generateValue: true

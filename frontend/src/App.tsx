@@ -50,6 +50,8 @@ const Support = lazyPage(() => import('./pages/Support'))
 // 본선 대응 기능(docs/finals) — 라우트만 미리 등록해 두고 각 담당자는 자기 페이지 파일만 수정한다.
 const QaBoardPage = lazyPage(() => import('./features/qa/QaBoardPage'))
 const ProofPage = lazyPage(() => import('./features/proof/ProofPage'))
+// 관리자 페이지. 접근 여부는 서버(/admin API)가 판단하고, 관리자가 아니면 404 화면을 보여준다.
+const AdminPage = lazyPage(() => import('./features/admin/AdminPage'))
 // 개발 서버에서만 여는 디자인 시스템 현황 페이지. 운영 빌드에서는 조건이 false라 코드가 함께 빠진다.
 const DesignSystemPage = import.meta.env.DEV ? lazyPage(() => import('./features/design-system/DesignSystemPage')) : null
 
@@ -195,6 +197,7 @@ export function AppRoutes() {
                       <Route path="/review" element={<Review />} />
                       <Route path="/qa" element={<QaBoardPage />} />
                       <Route path="/proof" element={<ProofPage />} />
+                      <Route path="/admin" element={<AdminPage />} />
                       {DesignSystemPage && <Route path="/design-system" element={<DesignSystemPage />} />}
                       <Route path="*" element={<NotFound />} />
                     </Routes>

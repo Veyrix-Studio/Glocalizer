@@ -23,9 +23,10 @@ if (existsSync(venvPython)) process.env.OCR_PYTHON_EXECUTABLE ??= venvPython;
 
 // 거의 모든 요청이 점검 여부를 먼저 읽으므로, 각 테스트가 실제 DB 조회나 fetch 모의 호출에 영향을 받지 않게 꺼짐으로 둔다.
 vi.mock('../src/repositories/site-settings.repository.js', () => ({
+  NOTICE_CATEGORIES: ['info', 'update', 'event', 'caution'],
   fetchSiteSettings: vi.fn(async () => ({
     maintenance: false, maintenance_scope: 'features', message: '', updated_at: '2026-01-01T00:00:00.000Z',
-    notice_enabled: false, notice_text: '', notice_version: 1, notice_updated_at: null,
+    notice_enabled: false, notice_text: '', notice_category: 'caution', notice_version: 1, notice_updated_at: null,
   })),
   saveMaintenance: vi.fn(),
   saveNotice: vi.fn(),

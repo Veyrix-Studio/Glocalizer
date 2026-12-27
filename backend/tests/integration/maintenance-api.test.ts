@@ -21,7 +21,7 @@ const id = '00000000-0000-4000-8000-0000000000bb';
 const bearer = (sub: string, withSid = true) => `Bearer ${signAuthToken({ sub, ver: 0, ...(withSid ? { sid } : {}) })}`;
 const savedAt = '2026-12-28T00:00:00.000Z';
 const row = (maintenance: boolean, message = '', scope: 'features' | 'all' = 'features') => ({
-  maintenance, maintenance_scope: scope, message, updated_at: savedAt, notice_enabled: false, notice_text: '초안', notice_version: 3, notice_updated_at: savedAt,
+  maintenance, maintenance_scope: scope, message, updated_at: savedAt, notice_enabled: false, notice_text: '초안', notice_category: 'caution' as const, notice_version: 3, notice_updated_at: savedAt,
 });
 
 function signedIn(userId: string, sessionPatch: object = {}) {
@@ -150,7 +150,7 @@ describe('GET /site-status', () => {
 
   it('shows a notice only while it is on', async () => {
     vi.mocked(settings.fetchSiteSettings).mockResolvedValue({ ...row(false), notice_enabled: true });
-    expect((await send('GET', '/site-status')).body.notice).toEqual({ version: 3, text: '초안' });
+    expect((await send('GET', '/site-status')).body.notice).toEqual({ version: 3, text: '초안', category: 'caution' });
   });
 });
 
@@ -219,18 +219,18 @@ describe('/admin/maintenance', () => {
 describe('/admin/notice', () => {
   it('saves the text and shows it at once', async () => {
     signedIn(admin);
-    vi.mocked(settings.saveNotice).mockResolvedValue({ ...row(false), notice_enabled: true, notice_text: '새 공지', notice_version: 4 });
-    const res = await send('PUT', '/admin/notice', bearer(admin)).send({ enabled: true, text: ' 새 공지 ' });
-    expect(res.body).toEqual({ enabled: true, text: '새 공지', version: 4, updatedAt: savedAt });
-    expect(settings.saveNotice).toHaveBeenCalledWith(admin, { enabled: true, text: '새 공지' });
-    expect((await send('GET', '/site-status')).body.notice).toEqual({ version: 4, text: '새 공지' });
+    vi.mocked(settings.saveNotice).mockResolvedValue({ ...row(false), notice_enabled: true, notice_text: '새 공지', notice_category: 'event', notice_version: 4 });
+    const res = await send('PUT', '/admin/notice', bearer(admin)).send({ enabled: true, text: ' 새 공지 ', category: 'event' });
+    expect(res.body).toEqual({ enabled: true, text: '새 공지', category: 'event', version: 4, updatedAt: savedAt });
+    expect(settings.saveNotice).toHaveBeenCalledWith(admin, { enabled: true, text: '새 공지', category: 'event' });
+    expect((await send('GET', '/site-status')).body.notice).toEqual({ version: 4, text: '새 공지', category: 'event' });
   });
 
-  it('refuses members, empty notices and long text', async () => {
+  it('refuses members, empty notices, long text and unknown categories', async () => {
     signedIn(member);
     expect((await send('PUT', '/admin/notice', bearer(member)).send({ enabled: false, text: '' })).status).toBe(404);
     signedIn(admin);
-    for (const body of [{ enabled: true, text: '  ' }, { enabled: true, text: 'x'.repeat(101) }, { text: 'x' }]) {
+    for (const body of [{ enabled: true, text: '  ' }, { enabled: true, text: 'x'.repeat(101) }, { text: 'x' }, { enabled: true, text: 'x', category: 'ad' }]) {
       expect((await send('PUT', '/admin/notice', bearer(admin)).send(body)).status).toBe(400);
     }
     expect(settings.saveNotice).not.toHaveBeenCalled();

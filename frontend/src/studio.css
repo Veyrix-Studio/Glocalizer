@@ -12,10 +12,17 @@
 .site-notice-message[data-maintenance] { padding-inline: 12px; }
 .site-notice-message svg { width: 16px; height: 16px; flex: 0 0 auto; }
 .site-notice-close { display: inline-flex; width: 44px; flex: 0 0 auto; align-items: center; justify-content: center; border: 0; background: transparent; color: inherit; cursor: pointer; }
-.site-notice-close:hover { background: rgb(107 74 0 / 8%); }
-.dark .site-notice-close:hover { background: rgb(252 211 77 / 12%); }
+.site-notice-close:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 .site-notice-close:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 .site-notice-close svg { width: 16px; height: 16px; }
+/* 공지 종류. 주의(caution)와 점검 안내는 위의 노란색을 그대로 쓴다. */
+.site-notice[data-category='info'] { border-bottom-color: #cfdcf3; background: #e8effb; color: #1e3f78; }
+.site-notice[data-category='update'] { border-bottom-color: #c6e2cd; background: #e4f3e8; color: #1c5230; }
+.site-notice[data-category='event'] { border-bottom-color: #ecd0e1; background: #fbe9f3; color: #7a2456; }
+.dark .site-notice[data-category='info'] { border-bottom-color: #26395c; background: #15223a; color: #a9c5f5; }
+.dark .site-notice[data-category='update'] { border-bottom-color: #21452e; background: #12291a; color: #9adbae; }
+.dark .site-notice[data-category='event'] { border-bottom-color: #552540; background: #331627; color: #f3b3d5; }
+.site-notice-category { margin-right: 6px; font-weight: 800; }
 @media (min-width: 640px) { :root[data-notice] { --notice-height: 40px; } .site-notice-message { padding-left: 44px; } }
 body { line-height: 1.6; }
 button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }

@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
-import { TriangleAlert, X } from 'lucide-react'
+import { Info, PartyPopper, Sparkles, TriangleAlert, X } from 'lucide-react'
 import { useSiteLang } from '../i18n/LanguageContext'
 import { maintenanceCopy } from '../i18n/maintenance'
-import { useSiteStatus } from '../store/SiteStatusContext'
+import { NOTICE_CATEGORY_LABELS } from '../i18n/noticeCategory'
+import { useSiteStatus, type NoticeCategory } from '../store/SiteStatusContext'
 
 // 닫은 공지의 번호. 예전 고정 공지를 닫으면 '1'이 저장됐고 그 공지가 1번이라 키를 그대로 쓴다. index.html도 같은 키를 읽는다.
 const DISMISSED_KEY = 'glocalizer:notice:dev-period'
+
+const ICONS: Record<NoticeCategory, typeof Info> = { info: Info, update: Sparkles, event: PartyPopper, caution: TriangleAlert }
 
 function loadDismissed(): string | null {
   try { return localStorage.getItem(DISMISSED_KEY) } catch { return null }
@@ -28,6 +31,8 @@ export default function NoticeBanner() {
     document.documentElement.toggleAttribute('data-notice', visible && window.self === window.top)
   }, [visible])
 
+  const Icon = ICONS[notice?.category ?? 'caution']
+
   const dismiss = () => {
     if (!notice) return
     setDismissed(String(notice.version))
@@ -35,7 +40,7 @@ export default function NoticeBanner() {
   }
 
   return (
-    <div className="site-notice" role="region" aria-label={t.noticeLabel}>
+    <div className="site-notice" data-category={maintenance ? 'caution' : notice?.category} role="region" aria-label={t.noticeLabel}>
       {maintenance ? (
         <p className="site-notice-message" data-maintenance>
           <TriangleAlert aria-hidden="true" />
@@ -44,8 +49,8 @@ export default function NoticeBanner() {
       ) : notice && (
         <>
           <p className="site-notice-message">
-            <TriangleAlert aria-hidden="true" />
-            <span lang="ko">{notice.text}</span>
+            <Icon aria-hidden="true" />
+            <span lang="ko"><strong className="site-notice-category">{NOTICE_CATEGORY_LABELS[notice.category]}</strong>{notice.text}</span>
           </p>
           <button type="button" className="site-notice-close" aria-label={t.noticeClose} onClick={dismiss}>
             <X aria-hidden="true" />

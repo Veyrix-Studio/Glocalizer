@@ -12,6 +12,7 @@ const render = () => createRoot(container).render(
 )
 
 // A prerendered page stays on screen until its route code is ready, then React swaps it in one commit.
-const page = container.hasChildNodes() ? PRERENDERED_PAGES[window.location.pathname.replace(/\/$/, '') || '/'] : undefined
+// A closed site shows only the maintenance screen, so there is nothing to wait for.
+const page = container.hasChildNodes() && !document.documentElement.hasAttribute('data-site-closed') ? PRERENDERED_PAGES[window.location.pathname.replace(/\/$/, '') || '/'] : undefined
 if (page) page.preload().then(render, render)
 else render()

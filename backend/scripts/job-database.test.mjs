@@ -28,6 +28,20 @@ test('backend invariants on an isolated PostgreSQL cluster', { timeout: 60000 },
    await pool.query("insert into assets(id,project_id,original_name,mime_type,byte_size,original_path,status,width,height) values($1,$2,'test.png','image/png',100,$3,'uploaded',100,100)",[asset,project,`projects/${project}/original/${asset}.png`]);
    return {project,asset};
   }
+  await t.test('admin usage stats count external use by Korean date and stay private', async()=>{
+   const user=await scalar("insert into users(email,signup_method,created_at) values('stats@example.test','google',(date_trunc('day',now() at time zone 'Asia/Seoul')+interval '30 minutes') at time zone 'Asia/Seoul') returning id");
+   await pool.query("insert into payments(order_id,user_id,plan_id,amount,status,approved_at) values('s1',$1,'creator',9900,'done',now()),('s2',$1,'creator',9900,'pending',null)",[user]);
+   for (const [name,group] of [['localization_completed','external'],['localization_completed','internal'],['export_succeeded','external'],['export_succeeded','demo']])
+    await pool.query("insert into analytics_events(event_name,client_event_id,occurred_at,anonymous_session_id,experiment_group) values($1,gen_random_uuid(),now(),'stats-session',$2)",[name,group]);
+   const stats=await scalar('select admin_usage_stats(7)');
+   assert.deepEqual(stats.totals,{users:1,localizations:1,downloads:1,paidCount:1,paidAmount:9900});
+   assert.equal(stats.daily.length,7);
+   const today=await scalar("select to_char(now() at time zone 'Asia/Seoul','YYYY-MM-DD')");
+   assert.deepEqual(stats.daily.at(-1),{date:today,signups:1,localizations:1,downloads:1,paidCount:1,paidAmount:9900});
+   for (const role of ['anon','authenticated']) assert.equal(await scalar("select has_function_privilege($1,'admin_usage_stats(integer)','EXECUTE')",[role]),false);
+   assert.equal(await scalar("select has_function_privilege('service_role','admin_usage_stats(integer)','EXECUTE')"),true);
+   await pool.query('delete from analytics_events');await pool.query('delete from users where id=$1',[user]);
+  });
   let job, oldLease, f;
   await t.test('concurrent claims have a single winner and fresh leases even for the same worker ID', async()=>{
    f=await fixture();job=await scalar("select enqueue_localization_job($1,array['uploaded'])",[f.project]);

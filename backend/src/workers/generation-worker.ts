@@ -21,8 +21,6 @@ export async function stopGenerationWorker() {
 async function loop() {
   while (!stopped) {
     try {
-      unwrapRow<number>(await supabase.rpc('recover_generation_jobs', { p_stale_ms: env.JOB_STALE_AFTER_MS }), '중단된 생성 복구 실패');
-      if (stopped) break;
       const job = unwrapNullableRow<GenerationImage>(await supabase.rpc('claim_generation_job', { p_worker: runtime.workerId }), '생성 큐 점유 실패');
       if (job?.lease_token) {
         const controller = new AbortController();

@@ -211,7 +211,7 @@ export const envSchema = z.object({
   PUBLIC_API_ORIGIN: z.preprocess((value) => value || undefined, z.string().url().optional()),
 
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
-  RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(60),
+  RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(300),
 }).refine(values => values.JOB_HEARTBEAT_INTERVAL_MS < values.JOB_STALE_AFTER_MS, { message: 'JOB_HEARTBEAT_INTERVAL_MS must be less than JOB_STALE_AFTER_MS', path: ['JOB_HEARTBEAT_INTERVAL_MS'] })
   .refine(values => Boolean(values.TOSS_CLIENT_KEY) === Boolean(values.TOSS_SECRET_KEY), { message: 'Toss test client and secret keys must be configured together.', path: ['TOSS_SECRET_KEY'] });
 

@@ -21,8 +21,12 @@ process.env.PASSWORD_RATE_LIMIT_MAX_REQUESTS ??= '1000';
 const venvPython = fileURLToPath(new URL('../.venv/bin/python', import.meta.url));
 if (existsSync(venvPython)) process.env.OCR_PYTHON_EXECUTABLE ??= venvPython;
 
-// 모든 쓰기 요청이 점검 여부를 먼저 읽으므로, 각 테스트가 실제 DB 조회나 fetch 모의 호출에 영향을 받지 않게 꺼짐으로 둔다.
+// 거의 모든 요청이 점검 여부를 먼저 읽으므로, 각 테스트가 실제 DB 조회나 fetch 모의 호출에 영향을 받지 않게 꺼짐으로 둔다.
 vi.mock('../src/repositories/site-settings.repository.js', () => ({
-  fetchSiteSettings: vi.fn(async () => ({ maintenance: false, message: '', updated_at: '2026-01-01T00:00:00.000Z' })),
+  fetchSiteSettings: vi.fn(async () => ({
+    maintenance: false, maintenance_scope: 'features', message: '', updated_at: '2026-01-01T00:00:00.000Z',
+    notice_enabled: false, notice_text: '', notice_version: 1, notice_updated_at: null,
+  })),
   saveMaintenance: vi.fn(),
+  saveNotice: vi.fn(),
 }));

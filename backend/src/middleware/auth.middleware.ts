@@ -3,6 +3,7 @@ import { AppError } from '../errors/app-error.js';
 import { verifyAuthToken } from '../utils/jwt.js';
 import { findSessionById, touchSessionIfStale } from '../repositories/session.repository.js';
 import { findUserById } from '../repositories/user.repository.js';
+import { assertNotBlocked } from '../utils/account-block.js';
 
 export async function authenticateSession(header: string | undefined) {
   const payload = header?.startsWith('Bearer ') ? verifyAuthToken(header.slice(7)) : null;
@@ -23,6 +24,8 @@ export async function authenticateSession(header: string | undefined) {
       try { await touchSessionIfStale(session); } catch { /* 다음 요청에서 다시 시도한다 */ }
     })();
   }
+  // 토큰과 세션을 확인한 뒤에 본다. 끊긴 로그인에는 차단 여부를 알려주지 않는다.
+  assertNotBlocked(user);
   return { user, sid: payload.sid };
 }
 

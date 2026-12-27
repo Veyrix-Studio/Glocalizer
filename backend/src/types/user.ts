@@ -12,6 +12,9 @@ export interface UserRow {
   avatar_url: string | null;
   name_customized: boolean;
   avatar_customized: boolean;
+  /** 관리자가 차단한 시각과 풀리는 시각. blocked_until이 null이면 해제할 때까지다. 사유는 관리자만 보므로 응답에 넣지 않는다. */
+  blocked_at?: string | null;
+  blocked_until?: string | null;
   membership_plan: string | null;
   membership_expires_at: string | null;
   security_email_notifications: boolean;

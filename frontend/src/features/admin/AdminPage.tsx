@@ -7,7 +7,10 @@ import { RequestError, requestErrorMessage } from '../../lib/requestError'
 import NotFound from '../../pages/NotFound'
 import { useAuth } from '../../store/AuthContext'
 import { checkAdmin } from './adminApi'
+import AiUsageTab from './AiUsageTab'
+import BlocksTab from './BlocksTab'
 import MaintenanceTab from './MaintenanceTab'
+import NoticeTab from './NoticeTab'
 import OverviewTab from './OverviewTab'
 import PaymentsTab from './PaymentsTab'
 import UsersTab from './UsersTab'
@@ -16,7 +19,10 @@ import './admin.css'
 const TABS = [
   { id: 'overview', label: '현황', Content: OverviewTab },
   { id: 'users', label: '사용자', Content: UsersTab },
+  { id: 'blocks', label: '차단', Content: BlocksTab },
   { id: 'payments', label: '결제', Content: PaymentsTab },
+  { id: 'ai-usage', label: 'AI 사용량', Content: AiUsageTab },
+  { id: 'notice', label: '공지', Content: NoticeTab },
   { id: 'maintenance', label: '점검 모드', Content: MaintenanceTab },
 ]
 

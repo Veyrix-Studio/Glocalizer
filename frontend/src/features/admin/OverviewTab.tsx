@@ -1,7 +1,7 @@
 import { useState, type PointerEvent } from 'react'
 import { fetchOverview, type DailyUsage, type Overview } from './adminApi'
 import { dayLabel, number, won } from './format'
-import { DataState } from './parts'
+import { DataState, Periods } from './parts'
 import { useAdminData } from './useAdminData'
 
 const PERIODS = [7, 30, 90]
@@ -56,15 +56,7 @@ export default function OverviewTab() {
 
   return (
     <>
-      <fieldset className="adm-periods">
-        <legend className="sr-only">기간</legend>
-        {PERIODS.map(value => (
-          <label key={value}>
-            <input type="radio" name="admin-period" checked={days === value} onChange={() => setDays(value)} />
-            {value}일
-          </label>
-        ))}
-      </fieldset>
+      <Periods options={PERIODS} value={days} onChange={setDays} />
       <DataState loading={loading} error={error} hasData={Boolean(data)} onRetry={reload}>
         {data && data.daily.length > 0 && (
           <>

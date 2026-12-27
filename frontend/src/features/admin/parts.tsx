@@ -22,3 +22,18 @@ export function Pager({ page, pageSize, total, disabled, onPage }: Paged & { dis
     </nav>
   )
 }
+
+/** 기간 고르기. 0은 전체 기간. */
+export function Periods({ options, value, onChange }: { options: number[]; value: number; onChange: (days: number) => void }) {
+  return (
+    <fieldset className="adm-periods">
+      <legend className="sr-only">기간</legend>
+      {options.map(days => (
+        <label key={days}>
+          <input type="radio" name="admin-period" checked={value === days} onChange={() => onChange(days)} />
+          {days ? `${days}일` : '전체'}
+        </label>
+      ))}
+    </fieldset>
+  )
+}

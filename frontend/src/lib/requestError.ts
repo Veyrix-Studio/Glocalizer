@@ -1,5 +1,5 @@
 export interface FailurePayload {
-  error?: { code?: string; message?: string }
+  error?: { code?: string; message?: string; details?: Record<string, unknown> }
   message?: string
 }
 
@@ -8,23 +8,33 @@ export class RequestError extends Error {
   readonly status: number
   readonly code?: string
   readonly retryAfterSeconds?: number
+  readonly details?: Record<string, unknown>
 
-  constructor(message: string, status = 0, code?: string, retryAfterSeconds?: number) {
+  constructor(message: string, status = 0, code?: string, retryAfterSeconds?: number, details?: Record<string, unknown>) {
     super(message)
     this.name = 'RequestError'
     this.status = status
     this.code = code
     this.retryAfterSeconds = retryAfterSeconds
+    this.details = details
   }
 }
 
 /** 서버가 점검 중이라 요청을 거절했을 때 window에 보내는 이벤트. SiteStatusContext가 받아 안내를 켠다. */
 export const MAINTENANCE_EVENT = 'glocalizer:maintenance'
+/** 차단된 계정이라 요청이 거절됐을 때 보내는 이벤트. AuthContext가 받아 로그인 상태를 다시 확인한다. */
+export const BLOCKED_EVENT = 'glocalizer:account-blocked'
+
+/** 차단이 풀리는 시각. 서버가 알려주지 않았거나 해제할 때까지면 null. */
+export function blockedUntil(error: RequestError): string | null {
+  return typeof error.details?.blockedUntil === 'string' ? error.details.blockedUntil : null
+}
 
 export function requestErrorMessage(error: unknown, lang: SiteLang, fallback: string): string {
   const copy = experienceCopy[lang]
   if (error instanceof RequestError) {
     if (error.code === 'MAINTENANCE') return maintenanceCopy[lang].requestBlocked
+    if (error.code === 'ACCOUNT_BLOCKED') return accountBlockedMessage(lang, blockedUntil(error))
     if (error.code === 'REQUEST_TIMEOUT') return copy.requestTimeout
     if (error.status === 0) return copy.unavailable
     if (error.status === 429) return copy.rateLimited
@@ -37,6 +47,7 @@ export async function responseFailure(response: Response, fallback: string) {
   const parsed: unknown = await response.json().catch(() => undefined)
   const body = parsed && typeof parsed === 'object' ? parsed as FailurePayload : {}
   if (body.error?.code === 'MAINTENANCE') window.dispatchEvent(new Event(MAINTENANCE_EVENT))
+  if (body.error?.code === 'ACCOUNT_BLOCKED') window.dispatchEvent(new Event(BLOCKED_EVENT))
   const value = response.headers.get('retry-after')?.trim() ?? null
   const delay = value === null ? NaN : /^\d+(?:\.\d+)?$/.test(value)
     ? Number(value)
@@ -46,6 +57,7 @@ export async function responseFailure(response: Response, fallback: string) {
     status: response.status,
     code: typeof body.error?.code === 'string' ? body.error.code : undefined,
     retryAfterSeconds: Number.isFinite(delay) ? Math.max(0, Math.ceil(delay)) : undefined,
+    ...(body.error?.details ? { details: body.error.details } : {}),
   }
 }
 
@@ -71,5 +83,6 @@ export async function apiFetch(input: string, init?: RequestInit, timeoutMs = 12
   }
 }
 import { experienceCopy } from '../i18n/experience'
+import { accountBlockedMessage } from '../i18n/accountBlocked'
 import { maintenanceCopy } from '../i18n/maintenance'
 import type { SiteLang } from '../i18n/translations'

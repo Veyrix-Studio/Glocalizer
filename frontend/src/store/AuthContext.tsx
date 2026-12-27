@@ -1,5 +1,6 @@
 import { setApiAccountToken } from '../lib/api'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { BLOCKED_EVENT, blockedUntil } from '../lib/requestError'
 import {
   AuthApiError,
   changePassword as apiChangePassword,
@@ -67,6 +68,9 @@ interface AuthState {
   isAuthenticated: boolean
   checkingSession: boolean
   sessionError: boolean
+  /** 쓰던 중에 차단돼 로그아웃됐을 때의 안내. 풀리는 시각이 없으면 until은 null. */
+  blocked: { until: string | null } | null
+  dismissBlocked: () => void
   loginWithEmail: (email: string, password: string) => Promise<void>
   signupWithEmail: (email: string, password: string, name?: string) => Promise<void>
   completeNaverLogin: (code: string, state: string) => Promise<void>
@@ -95,6 +99,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const [checkingSession, setCheckingSession] = useState(() => Boolean(loadStoredToken()))
   const [sessionError, setSessionError] = useState(false)
+  const [blocked, setBlocked] = useState<AuthState['blocked']>(null)
+  const dismissBlocked = useCallback(() => setBlocked(null), [])
   const tokenRef = useRef(token)
   tokenRef.current = token
   const refreshInFlight = useRef<{ token: string; promise: Promise<void> } | null>(null)
@@ -106,6 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokenRef.current = nextToken
     setCheckingSession(false)
     setSessionError(false)
+    setBlocked(null)
     setToken(nextToken)
     setUser(nextUser)
     persistSession(nextToken, nextUser)
@@ -168,6 +175,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (tokenRef.current !== token) return
         if (error instanceof AuthApiError && error.status === 401) {
           clearSession()
+        } else if (error instanceof AuthApiError && error.code === 'ACCOUNT_BLOCKED') {
+          clearSession()
+          setBlocked({ until: blockedUntil(error) })
         } else {
           // A temporary server/network failure must not erase a valid stored session.
           setSessionError(true)
@@ -190,9 +200,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     window.addEventListener('focus', refreshOnFocus)
+    window.addEventListener(BLOCKED_EVENT, refreshOnFocus)
     document.addEventListener('visibilitychange', refreshWhenVisible)
     return () => {
       window.removeEventListener('focus', refreshOnFocus)
+      window.removeEventListener(BLOCKED_EVENT, refreshOnFocus)
       document.removeEventListener('visibilitychange', refreshWhenVisible)
     }
   }, [token, refreshUser])
@@ -256,6 +268,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isAuthenticated: Boolean(token && user),
     checkingSession,
     sessionError,
+    blocked,
+    dismissBlocked,
     loginWithEmail,
     signupWithEmail,
     completeNaverLogin,
@@ -271,7 +285,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     listSessions,
     revokeSession,
     revokeOtherSessions,
-  }), [user, token, checkingSession, sessionError, loginWithEmail, signupWithEmail, completeNaverLogin, completeKakaoLogin, completeGoogleLogin, logout, refreshUser, updateProfile, updateEmailPreferences, changePassword, deleteAccount, requestVerificationCode, listSessions, revokeSession, revokeOtherSessions])
+  }), [user, token, checkingSession, sessionError, blocked, dismissBlocked, loginWithEmail, signupWithEmail, completeNaverLogin, completeKakaoLogin, completeGoogleLogin, logout, refreshUser, updateProfile, updateEmailPreferences, changePassword, deleteAccount, requestVerificationCode, listSessions, revokeSession, revokeOtherSessions])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

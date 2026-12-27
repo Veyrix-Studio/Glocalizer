@@ -29,6 +29,7 @@ import type { LoginMethod, PublicSession, SessionContext } from '../types/sessio
 import type { PublicUser, UserRow } from '../types/user.js';
 import { parseDeviceLabel, maskIp } from '../utils/device-info.js';
 import { AUTH_TOKEN_TTL_SECONDS, signAuthToken } from '../utils/jwt.js';
+import { assertNotBlocked } from '../utils/account-block.js';
 import { hashPassword, verifyPassword } from '../utils/password.js';
 import { sendEmail, sendNewDeviceLoginEmail, sendOtherSessionsSignedOutEmail, sendPasswordChangedEmail, sendWelcomeEmail } from './email.service.js';
 import { renderVerificationCodeEmail } from '../emails/verification-code-email.js';
@@ -89,6 +90,7 @@ function sessionDevice(context: SessionContext) {
 async function issueSession(user: UserRow, loginMethod: LoginMethod, context: SessionContext, notifyNewDevice: boolean): Promise<AuthResult> {
   // 탈퇴가 아직 끝나지 않은 계정. 이유 없는 401만 돌려주면 화면에서 "다시 로그인하세요"만 반복돼 원인을 알 수 없다.
   if (user.deleting_at) throw new AppError('ACCOUNT_DELETING');
+  assertNotBlocked(user);
   const isNewDevice = context.deviceId ? await rememberDevice(user.id, context.deviceId) : false;
   const session = await insertSession({ userId: user.id, loginMethod, expiresAt: sessionExpiry(), ...sessionDevice(context) });
   if (notifyNewDevice && isNewDevice) {

@@ -11,30 +11,62 @@ const CHECK_TIMEOUT_MS = 5000
 
 export interface SiteStatus {
   maintenance: boolean
+  /** all이면 점검 화면만 보여준다. */
+  scope: 'features' | 'all'
   message: string
   isAdmin: boolean
   checkedAt: number
 }
+export interface SiteNotice { version: number; text: string }
 
 interface SiteStatusState {
   /** 이 로그인 상태로 아직 확인하지 못했으면 null. */
   status: SiteStatus | null
+  /** 헤더 위 공지. 로그인과 상관없고, 확인하기 전에는 지난번에 받은 공지다. */
+  notice: SiteNotice | null
+  /** 사이트 전체를 닫았고 이 사람이 관리자로 확인되지 않았다. */
+  closed: boolean
   check: (force?: boolean) => Promise<void>
 }
 
 const SiteStatusContext = createContext<SiteStatusState | null>(null)
 
-async function fetchSiteStatus(): Promise<{ maintenance: boolean; message: string }> {
-  const response = await apiFetch(`${API_BASE_URL}/site-status`, {}, CHECK_TIMEOUT_MS)
-  if (!response.ok) throw new Error('Site status unavailable')
-  const body = await response.json() as { maintenance?: unknown; message?: unknown }
-  return { maintenance: body.maintenance === true, message: typeof body.message === 'string' ? body.message : '' }
+// 다음 방문 때 배너 자리를 미리 잡아 화면이 밀리지 않게 한다. index.html의 인라인 스크립트가 같은 키를 읽는다.
+const NOTICE_KEY = 'glocalizer:notice'
+
+function toNotice(value: unknown): SiteNotice | null {
+  const { version, text } = (value ?? {}) as Partial<SiteNotice>
+  return typeof version === 'number' && typeof text === 'string' && text ? { version, text } : null
 }
 
-/** 점검 여부를 화면에 알려준다. 안내용이고 실제 차단은 서버가 하므로, 확인에 실패하면 막지 않는다. */
+function loadNotice(): SiteNotice | null {
+  try { return toNotice(JSON.parse(localStorage.getItem(NOTICE_KEY) ?? 'null')) } catch { return null }
+}
+
+function rememberNotice(notice: SiteNotice | null) {
+  try {
+    if (notice) localStorage.setItem(NOTICE_KEY, JSON.stringify(notice))
+    else localStorage.removeItem(NOTICE_KEY)
+  } catch { /* 저장이 막혀 있으면 다음 방문에서 다시 받는다 */ }
+}
+
+async function fetchSiteStatus() {
+  const response = await apiFetch(`${API_BASE_URL}/site-status`, {}, CHECK_TIMEOUT_MS)
+  if (!response.ok) throw new Error('Site status unavailable')
+  const body = await response.json() as { maintenance?: unknown; scope?: unknown; message?: unknown; notice?: unknown }
+  return {
+    maintenance: body.maintenance === true,
+    scope: body.scope === 'all' ? 'all' as const : 'features' as const,
+    message: typeof body.message === 'string' ? body.message : '',
+    notice: toNotice(body.notice),
+  }
+}
+
+/** 점검 여부와 공지를 화면에 알려준다. 안내용이고 실제 차단은 서버가 하므로, 확인에 실패하면 막지 않는다. */
 export function SiteStatusProvider({ children }: { children: ReactNode }) {
   const { token } = useAuth()
   const [known, setKnown] = useState<{ token: string | null; status: SiteStatus } | null>(null)
+  const [notice, setNotice] = useState(loadNotice)
   const latest = useRef(known)
   const running = useRef<{ token: string | null; promise: Promise<void> } | null>(null)
   const sequence = useRef(0)
@@ -48,13 +80,18 @@ export function SiteStatusProvider({ children }: { children: ReactNode }) {
     const promise = (async () => {
       let next: Omit<SiteStatus, 'checkedAt'>
       try {
-        const site = await fetchSiteStatus()
+        const { notice: nextNotice, ...site } = await fetchSiteStatus()
+        if (sequence.current === current) {
+          rememberNotice(nextNotice)
+          setNotice(previous => (previous?.version === nextNotice?.version && previous?.text === nextNotice?.text ? previous : nextNotice))
+        }
         // 관리자인지는 점검 중일 때만 묻는다. 두 답을 함께 반영해 관리자에게 안내 화면이 스치지 않게 한다.
         const isAdmin = site.maintenance && token ? await checkAdmin(token, AbortSignal.timeout(CHECK_TIMEOUT_MS)).then(() => true, () => false) : false
         next = { ...site, isAdmin }
       } catch {
-        const last = latest.current?.token === token ? latest.current?.status : undefined
-        next = last ?? { maintenance: false, message: '', isAdmin: false }
+        // 점검 여부는 누구에게나 같으므로 마지막 값을 쓰고, 관리자 여부는 같은 로그인일 때만 이어 쓴다.
+        const last = latest.current
+        next = last ? { ...last.status, isAdmin: last.token === token && last.status.isAdmin } : { maintenance: false, scope: 'features', message: '', isAdmin: false }
       }
       if (sequence.current !== current) return // 더 새로운 확인이 시작됐다
       running.current = null
@@ -68,7 +105,8 @@ export function SiteStatusProvider({ children }: { children: ReactNode }) {
   const maintenance = known?.status.maintenance ?? false
   useEffect(() => {
     void check()
-    const onBlocked = () => { void check(true) }
+    // 이미 점검 중인 것을 알면 거절될 때마다 다시 묻지 않는다. 전체 점검에서는 조회도 모두 거절되기 때문이다.
+    const onBlocked = () => { void check(!latest.current?.status.maintenance) }
     const onVisible = () => { if (document.visibilityState === 'visible') void check() }
     window.addEventListener(MAINTENANCE_EVENT, onBlocked)
     document.addEventListener('visibilitychange', onVisible)
@@ -84,7 +122,11 @@ export function SiteStatusProvider({ children }: { children: ReactNode }) {
     return pollWhileVisible(check)
   }, [maintenance, check])
 
-  const value = useMemo(() => ({ status: known && known.token === token ? known.status : null, check }), [known, token, check])
+  const value = useMemo(() => {
+    const status = known && known.token === token ? known.status : null
+    // 로그인이 바뀌어 다시 확인하는 동안에도 닫힌 상태를 유지한다.
+    return { status, notice, closed: Boolean(known?.status.maintenance && known.status.scope === 'all' && !status?.isAdmin), check }
+  }, [known, token, notice, check])
   return <SiteStatusContext.Provider value={value}>{children}</SiteStatusContext.Provider>
 }
 

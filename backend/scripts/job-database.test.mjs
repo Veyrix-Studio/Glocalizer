@@ -272,6 +272,7 @@ test('backend invariants on an isolated PostgreSQL cluster', { timeout: 60000 },
    const mark=()=>scalar('select mark_orphan_artifacts($1)',[[path,failed]]);
    const hourPasses=async()=>{await pool.query("update job_artifacts set removed_at=removed_at-interval '61 minutes' where path=$1",[path]);await pool.query("update generation_images set artifact_removed_at=artifact_removed_at-interval '61 minutes' where id=$1",[image])};
    assert.deepEqual(await due(),[true,true]);await mark();assert.deepEqual(await due(),[false,false]);
+   await mark(); // 배포 중에는 서버 두 대가 같은 목록을 받아 거의 동시에 기록할 수 있다.
    await hourPasses();assert.deepEqual(await due(),[true,true]);await mark();
    await hourPasses();assert.deepEqual(await due(),[false,false]);
   });

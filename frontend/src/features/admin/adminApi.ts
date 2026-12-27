@@ -1,4 +1,5 @@
 import { apiFetch, RequestError, responseFailure } from '../../lib/requestError'
+import type { NoticeCategory } from '../../store/SiteStatusContext'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000/api/v1'
 
@@ -33,7 +34,7 @@ export interface AdminPayment {
 
 export type MaintenanceScope = 'features' | 'all'
 export interface Maintenance { maintenance: boolean; scope: MaintenanceScope; message: string; updatedAt: string | null }
-export interface Notice { enabled: boolean; text: string; version: number; updatedAt: string | null }
+export interface Notice { enabled: boolean; text: string; category: NoticeCategory; version: number; updatedAt: string | null }
 
 /** 차단할 사용자를 고르는 목록의 한 줄. */
 export interface UserOption {
@@ -86,7 +87,7 @@ export const saveMaintenance = (next: { maintenance: boolean; scope: Maintenance
   adminRequest<Maintenance>('/maintenance', token, undefined, next)
 export const fetchNotice = (_key: number, token: string, signal?: AbortSignal) =>
   adminRequest<Notice>('/notice', token, signal)
-export const saveNotice = (next: { enabled: boolean; text: string }, token: string) =>
+export const saveNotice = (next: { enabled: boolean; text: string; category: NoticeCategory }, token: string) =>
   adminRequest<Notice>('/notice', token, undefined, next)
 /** 이메일이 주소와 서버 로그에 남지 않도록 검색어를 본문으로 보낸다. */
 export const searchUsers = async (query: string, token: string, signal?: AbortSignal) =>

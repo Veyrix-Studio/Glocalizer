@@ -1,16 +1,16 @@
 import { logger } from '../config/logger.js';
-import { fetchSiteSettings, saveMaintenance, saveNotice, type MaintenanceScope, type SiteSettingsRow } from '../repositories/site-settings.repository.js';
+import { fetchSiteSettings, saveMaintenance, saveNotice, type MaintenanceScope, type NoticeCategory, type SiteSettingsRow } from '../repositories/site-settings.repository.js';
 
 export interface SiteStatus {
   maintenance: boolean;
   scope: MaintenanceScope;
   message: string;
   updatedAt: string | null;
-  notice: { enabled: boolean; text: string; version: number; updatedAt: string | null };
+  notice: { enabled: boolean; text: string; category: NoticeCategory; version: number; updatedAt: string | null };
 }
 
 const CACHE_MS = 10_000;
-const OFF: SiteStatus = { maintenance: false, scope: 'features', message: '', updatedAt: null, notice: { enabled: false, text: '', version: 0, updatedAt: null } };
+const OFF: SiteStatus = { maintenance: false, scope: 'features', message: '', updatedAt: null, notice: { enabled: false, text: '', category: 'caution', version: 0, updatedAt: null } };
 
 let known = OFF;
 let checkedAt = -Infinity;
@@ -23,7 +23,7 @@ const toStatus = (row: SiteSettingsRow): SiteStatus => ({
   scope: row.maintenance_scope,
   message: row.message,
   updatedAt: row.updated_at,
-  notice: { enabled: row.notice_enabled, text: row.notice_text, version: row.notice_version, updatedAt: row.notice_updated_at },
+  notice: { enabled: row.notice_enabled, text: row.notice_text, category: row.notice_category, version: row.notice_version, updatedAt: row.notice_updated_at },
 });
 
 function remember(status: SiteStatus) {

@@ -75,6 +75,9 @@ test('backend invariants on an isolated PostgreSQL cluster', { timeout: 60000 },
     const versions=[];
     for (const [on,text] of [[true,seeded.notice_text],[true,'새 공지'],[false,'새 공지'],[true,'새 공지']]) versions.push((await call('select set_site_notice($1,$2,$3)',[admin,on,text])).notice_version);
     assert.deepEqual(versions,[1,2,2,3]);
+    // 종류만 바꾸면 닫은 사람에게 다시 띄우지 않는다.
+    const sorted=await call("select set_site_notice($1,true,'새 공지','event')",[admin]);assert.equal(sorted.notice_category,'event');assert.equal(sorted.notice_version,3);
+    await assert.rejects(call("select set_site_notice($1,true,'새 공지','ad')",[admin]));
     await assert.rejects(call("select set_site_notice($1,true,'')",[admin]));
     await assert.rejects(call('select set_site_notice($1,true,$2)',[admin,'x'.repeat(101)]));
     assert.equal((await call("select set_site_maintenance($1,true,'',$2)",[admin,'all'])).maintenance_scope,'all');
@@ -88,8 +91,8 @@ test('backend invariants on an isolated PostgreSQL cluster', { timeout: 60000 },
     assert.deepEqual(await call('select set_user_block($1,$2,false,null,null)',[admin,user]),{blocked_at:null,blocked_until:null});
     assert.equal(await call("select set_user_block($1,$2,true,7,'')",[admin,randomUUID()]),null);
    } finally { await client.query('reset role');client.release(); }
-   assert.deepEqual((await pool.query('select action from admin_audit_log order by id')).rows.map(r=>r.action),['notice','notice','notice','notice','maintenance','maintenance','block','block','unblock']);
-   for (const role of ['anon','authenticated']) for (const fn of ['set_site_maintenance(uuid,boolean,text,text)','set_site_notice(uuid,boolean,text)','set_user_block(uuid,uuid,boolean,integer,text)','admin_ai_usage(integer)'])
+   assert.deepEqual((await pool.query('select action from admin_audit_log order by id')).rows.map(r=>r.action),['notice','notice','notice','notice','notice','maintenance','maintenance','block','block','unblock']);
+   for (const role of ['anon','authenticated']) for (const fn of ['set_site_maintenance(uuid,boolean,text,text)','set_site_notice(uuid,boolean,text)','set_site_notice(uuid,boolean,text,text)','set_user_block(uuid,uuid,boolean,integer,text)','admin_ai_usage(integer)'])
     assert.equal(await scalar("select has_function_privilege($1,$2,'EXECUTE')",[role,fn]),false);
    await pool.query('delete from users where id=$1',[user]);
   });

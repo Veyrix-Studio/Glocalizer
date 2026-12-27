@@ -11,6 +11,6 @@ siteStatusRouter.get('/site-status', asyncHandler(async (_req, res) => {
     maintenance,
     scope,
     message: maintenance ? message : '',
-    notice: notice.enabled ? { version: notice.version, text: notice.text } : null,
+    notice: notice.enabled ? { version: notice.version, text: notice.text, category: notice.category } : null,
   });
 }));

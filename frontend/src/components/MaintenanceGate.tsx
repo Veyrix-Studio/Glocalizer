@@ -1,4 +1,4 @@
-import { Activity, useEffect, useState, type ReactNode } from 'react'
+import { Activity, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useSiteLang } from '../i18n/LanguageContext'
 import { maintenanceCopy } from '../i18n/maintenance'
@@ -39,6 +39,7 @@ export function ClosedSite({ children }: { children: ReactNode }) {
   const { closed, status } = useSiteStatus()
   const { pathname } = useLocation()
   const hidden = closed && !OPEN_WHEN_CLOSED.test(pathname)
+  useLayoutEffect(() => { document.documentElement.removeAttribute('data-site-closed') }, [])
   return (
     <>
       {hidden && (

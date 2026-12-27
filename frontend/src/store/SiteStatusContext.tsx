@@ -17,7 +17,8 @@ export interface SiteStatus {
   isAdmin: boolean
   checkedAt: number
 }
-export interface SiteNotice { version: number; text: string }
+export type NoticeCategory = 'info' | 'update' | 'event' | 'caution'
+export interface SiteNotice { version: number; text: string; category: NoticeCategory }
 
 interface SiteStatusState {
   /** 이 로그인 상태로 아직 확인하지 못했으면 null. */
@@ -35,8 +36,9 @@ const SiteStatusContext = createContext<SiteStatusState | null>(null)
 const NOTICE_KEY = 'glocalizer:notice'
 
 function toNotice(value: unknown): SiteNotice | null {
-  const { version, text } = (value ?? {}) as Partial<SiteNotice>
-  return typeof version === 'number' && typeof text === 'string' && text ? { version, text } : null
+  const { version, text, category } = (value ?? {}) as Partial<SiteNotice>
+  if (typeof version !== 'number' || typeof text !== 'string' || !text) return null
+  return { version, text, category: category === 'info' || category === 'update' || category === 'event' ? category : 'caution' }
 }
 
 function loadNotice(): SiteNotice | null {
@@ -48,6 +50,24 @@ function rememberNotice(notice: SiteNotice | null) {
     if (notice) localStorage.setItem(NOTICE_KEY, JSON.stringify(notice))
     else localStorage.removeItem(NOTICE_KEY)
   } catch { /* 저장이 막혀 있으면 다음 방문에서 다시 받는다 */ }
+}
+
+// 닫힌 사이트를 새로고침할 때 원래 화면이 먼저 보이지 않게, 이 브라우저가 마지막으로 닫힌 화면을 봤는지 기억한다.
+// index.html의 인라인 스크립트가 같은 키를 읽어, 미리 만들어 둔 페이지도 React가 뜨기 전까지 가린다.
+const CLOSED_KEY = 'glocalizer:closed'
+
+function loadClosed(): SiteStatus | null {
+  try {
+    const message = localStorage.getItem(CLOSED_KEY)
+    return message === null ? null : { maintenance: true, scope: 'all', message, isAdmin: false, checkedAt: 0 }
+  } catch { return null }
+}
+
+function rememberClosed({ maintenance, scope, message, isAdmin }: Omit<SiteStatus, 'checkedAt'>) {
+  try {
+    if (maintenance && scope === 'all' && !isAdmin) localStorage.setItem(CLOSED_KEY, message)
+    else localStorage.removeItem(CLOSED_KEY)
+  } catch { /* 저장이 막혀 있으면 확인이 끝난 뒤에 가린다 */ }
 }
 
 async function fetchSiteStatus() {
@@ -65,9 +85,13 @@ async function fetchSiteStatus() {
 /** 점검 여부와 공지를 화면에 알려준다. 안내용이고 실제 차단은 서버가 하므로, 확인에 실패하면 막지 않는다. */
 export function SiteStatusProvider({ children }: { children: ReactNode }) {
   const { token } = useAuth()
-  const [known, setKnown] = useState<{ token: string | null; status: SiteStatus } | null>(null)
+  const [known, setKnown] = useState<{ token: string | null; status: SiteStatus } | null>(() => {
+    const status = loadClosed()
+    return status && { token, status }
+  })
   const [notice, setNotice] = useState(loadNotice)
-  const latest = useRef(known)
+  // 기억해 둔 닫힘은 첫 확인까지만 믿는다. 확인에 실패하면 평소처럼 막지 않도록 여기에는 넣지 않는다.
+  const latest = useRef<typeof known>(null)
   const running = useRef<{ token: string | null; promise: Promise<void> } | null>(null)
   const sequence = useRef(0)
 
@@ -83,7 +107,7 @@ export function SiteStatusProvider({ children }: { children: ReactNode }) {
         const { notice: nextNotice, ...site } = await fetchSiteStatus()
         if (sequence.current === current) {
           rememberNotice(nextNotice)
-          setNotice(previous => (previous?.version === nextNotice?.version && previous?.text === nextNotice?.text ? previous : nextNotice))
+          setNotice(previous => (previous?.version === nextNotice?.version && previous?.text === nextNotice?.text && previous?.category === nextNotice?.category ? previous : nextNotice))
         }
         // 관리자인지는 점검 중일 때만 묻는다. 두 답을 함께 반영해 관리자에게 안내 화면이 스치지 않게 한다.
         const isAdmin = site.maintenance && token ? await checkAdmin(token, AbortSignal.timeout(CHECK_TIMEOUT_MS)).then(() => true, () => false) : false
@@ -96,6 +120,7 @@ export function SiteStatusProvider({ children }: { children: ReactNode }) {
       if (sequence.current !== current) return // 더 새로운 확인이 시작됐다
       running.current = null
       latest.current = { token, status: { ...next, checkedAt: Date.now() } }
+      rememberClosed(next)
       setKnown(latest.current)
     })()
     running.current = { token, promise }

@@ -21,10 +21,9 @@ it('starts two workers once and waits for both paid jobs before stopping',async(
  await workEntered;expect(finished).toBe(false);work.forEach(release=>release());await stopped;
  expect(mocks.process).toHaveBeenCalledTimes(2);expect(mocks.rpc.mock.calls.filter(([name])=>name==='claim_generation_job')).toHaveLength(2);
 });
-it('stops admission when shutdown begins during the recovery probe',async()=>{
+it('polls the queue only; the cleanup sweep recovers interrupted jobs',async()=>{
  const {startGenerationWorker,stopGenerationWorker}=await import('../../src/workers/generation-worker.js');
- const releases:((value:unknown)=>void)[]=[];
- mocks.rpc.mockImplementation(()=>new Promise(r=>{releases.push(r)}));
- startGenerationWorker();const stopped=stopGenerationWorker();releases.forEach(release=>release({data:0,error:null}));await stopped;
- expect(mocks.rpc).toHaveBeenCalledTimes(2);expect(mocks.rpc).toHaveBeenCalledWith('recover_generation_jobs',{p_stale_ms:5000});expect(mocks.process).not.toHaveBeenCalled();
+ mocks.rpc.mockResolvedValue({data:null,error:null});
+ startGenerationWorker();await vi.waitFor(()=>expect(mocks.rpc.mock.calls.length).toBeGreaterThan(4));await stopGenerationWorker();
+ expect(new Set(mocks.rpc.mock.calls.map(([name])=>name))).toEqual(new Set(['claim_generation_job']));expect(mocks.process).not.toHaveBeenCalled();
 });

@@ -16,8 +16,9 @@ export function createApp() {
   const allowedOrigins = new Set([env.FRONTEND_ORIGIN, 'http://localhost:5173', 'http://127.0.0.1:5173']);
 
   app.disable('x-powered-by');
-  // Render 등 reverse proxy 뒤에서 실제 client IP 기준으로 rate limit을 적용한다.
-  app.set('trust proxy', env.NODE_ENV === 'production' ? 1 : false);
+  // Render에는 X-Forwarded-For가 "방문자, Cloudflare"로 도착하고, 연결 자체는 Render 프록시에서 온다.
+  // 뒤의 둘을 믿어야 방문자 주소가 나온다. 방문자가 지어낸 값은 그보다 앞에 붙어 쓰이지 않는다.
+  app.set('trust proxy', env.NODE_ENV === 'production' ? 2 : false);
 
   app.use(requestIdMiddleware);
   app.use(securityHeadersMiddleware);

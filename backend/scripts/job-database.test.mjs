@@ -177,6 +177,20 @@ test('backend invariants on an isolated PostgreSQL cluster', { timeout: 60000 },
    await scalar('select finish_deletion($1,$2)',[retry.id,retry.lease_token]);assert.equal(await scalar('select count(*)::int from users where id=$1',[owner]),0);
    assert.deepEqual(await scalar('select paths from deletion_tasks where id=$1',[task.id]),task.paths);
   });
+  await t.test('a finished deletion is swept again for an hour, then never picked up by the queue',async()=>{
+   const owner=randomUUID(),auth=randomUUID();await pool.query('insert into auth.users(id) values($1)',[auth]);
+   await pool.query("insert into users(id,email,signup_method,supabase_auth_id) values($1,$2,'google',$3)",[owner,`${owner}@test.invalid`,auth]);
+   const id=await scalar("select reserve_deletion('account',$1)",[owner]);
+   const row=async()=>(await pool.query("select status,auth_user_id,next_attempt_at='infinity' parked,next_attempt_at<=now()+interval '5 minutes' soon from deletion_tasks where id=$1",[id])).rows[0];
+   const run=async error=>{const task=await scalar('select claim_deletion($1)',[id]);assert.equal(await scalar('select finish_deletion($1,$2,$3)',[id,task.lease_token,error??null]),true);return task};
+   assert.equal((await run('auth unavailable')).auth_user_id,auth);assert.equal((await row()).auth_user_id,auth,'a failed attempt still has to delete the linked login');
+   assert.equal((await run()).auth_user_id,auth);assert.deepEqual(await row(),{status:'done',auth_user_id:null,parked:false,soon:true});
+   await pool.query("update deletion_tasks set created_at=now()-interval '61 minutes' where id=$1",[id]);
+   await run('storage unavailable');assert.equal((await row()).parked,false,'a failed sweep is retried');
+   await run();assert.equal((await row()).parked,true);
+   const claimed=[];for(let task;(task=await scalar('select claim_deletion()'));) claimed.push(task.id);
+   assert.ok(!claimed.includes(id));
+  });
   await t.test('stale paid generation fails without retry and retains reservation and late usage',async()=>{
    const owner=randomUUID();await pool.query("insert into users(id,email,signup_method) values($1,$2,'email')",[owner,`${owner}@test.invalid`]);
    const project=randomUUID();await pool.query("insert into generation_projects(id,owner_id,prompt) values($1,$2,'test')",[project,owner]);
@@ -241,6 +255,22 @@ test('backend invariants on an isolated PostgreSQL cluster', { timeout: 60000 },
    await scalar('select mark_orphan_artifacts($1)',[first]);
    const second=await scalar('select orphan_artifact_paths()');assert.ok(paths.every(path=>first.includes(path)||second.includes(path)));
    assert.equal(await scalar('select count(*)::int from job_artifacts where path=any($1)',[paths]),101);
+  });
+  await t.test('an unused file is removed twice, an hour apart, and then left alone',async()=>{
+   const seed=(await pool.query('select project_id,job_id,lease_token from job_artifacts limit 1')).rows[0];
+   const path=`projects/${seed.project_id}/cleaned/${seed.job_id}/${seed.lease_token}/twice.png`;
+   await pool.query('delete from job_artifacts where path like $1',['%/orphan-%']);
+   await pool.query('insert into job_artifacts(path,project_id,job_id,lease_token) values($1,$2,$3,$4)',[path,seed.project_id,seed.job_id,seed.lease_token]);
+   const owner=randomUUID(),project=randomUUID(),failed=`failed-${project}.png`;await pool.query("insert into users(id,email,signup_method) values($1,$2,'email')",[owner,`${owner}@test.invalid`]);
+   await pool.query("insert into generation_projects(id,owner_id,prompt) values($1,$2,'test')",[project,owner]);
+   const image=await scalar("select enqueue_generation($1,$2,0,'pose',0.25,100)",[owner,project]);
+   await pool.query("update generation_images set status='failed',artifact_path=$2 where id=$1",[image,failed]);
+   const due=async()=>{const all=await scalar('select orphan_artifact_paths()');return [path,failed].map(p=>all.includes(p))};
+   const mark=()=>scalar('select mark_orphan_artifacts($1)',[[path,failed]]);
+   const hourPasses=async()=>{await pool.query("update job_artifacts set removed_at=removed_at-interval '61 minutes' where path=$1",[path]);await pool.query("update generation_images set artifact_removed_at=artifact_removed_at-interval '61 minutes' where id=$1",[image])};
+   assert.deepEqual(await due(),[true,true]);await mark();assert.deepEqual(await due(),[false,false]);
+   await hourPasses();assert.deepEqual(await due(),[true,true]);await mark();
+   await hourPasses();assert.deepEqual(await due(),[false,false]);
   });
   await t.test('readiness fails closed when a required RPC is absent',async()=>{
    const client=await pool.connect();

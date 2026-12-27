@@ -14,7 +14,7 @@ export function startExpiredProjectsSweep(): void {
   let lastExpirySweep = 0;
   const sweep = async () => {
     try {
-      // Recovery also runs when paid generation admission is disabled.
+      // 중단된 생성은 여기서만 복구한다. 이미지 생성을 꺼 둔 동안에도 돌아야 하기 때문이다.
       unwrapRow<number>(await supabase.rpc('recover_generation_jobs', { p_stale_ms: env.JOB_STALE_AFTER_MS }), '중단된 생성 복구 실패');
       await retryPendingDeletions();
       const orphans = unwrapRow<string[]>(await supabase.rpc('orphan_artifact_paths'), '미사용 파일 조회 실패');

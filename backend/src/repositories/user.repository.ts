@@ -24,8 +24,8 @@ export async function findUserBySupabaseAuthId(supabaseAuthId: string): Promise<
 }
 
 /** 로그인 확인은 모든 인증 요청마다 돈다. 프로필 사진(data URL, 수십 KB)을 매번 읽지 않도록 필요한 컬럼만 고른다. */
-const AUTH_USER_COLUMNS = 'id, email, session_version, deleting_at';
-export type AuthUserRow = Pick<UserRow, 'id' | 'email' | 'session_version' | 'deleting_at'>;
+const AUTH_USER_COLUMNS = 'id, email, signup_method, session_version, deleting_at';
+export type AuthUserRow = Pick<UserRow, 'id' | 'email' | 'signup_method' | 'session_version' | 'deleting_at'>;
 
 export async function findUserById(id: string): Promise<UserRow | null>;
 export async function findUserById(id: string, columns: 'auth'): Promise<AuthUserRow | null>;

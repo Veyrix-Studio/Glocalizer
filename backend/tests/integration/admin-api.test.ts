@@ -3,11 +3,13 @@ import request from 'supertest';
 
 vi.mock('../../src/repositories/user.repository.js', async importOriginal => ({ ...(await importOriginal<object>()), findUserById: vi.fn() }));
 vi.mock('../../src/repositories/session.repository.js', async importOriginal => ({ ...(await importOriginal<object>()), findSessionById: vi.fn(), touchSessionIfStale: vi.fn() }));
+vi.mock('../../src/repositories/admin.repository.js', async importOriginal => ({ ...(await importOriginal<object>()), fetchUsageStats: vi.fn(), listUsersPage: vi.fn(), listPaymentsPage: vi.fn() }));
 const { createApp } = await import('../../src/app.js');
 const { env } = await import('../../src/config/env.js');
 const { adminRouter } = await import('../../src/routes/admin.routes.js');
 const { adminMiddleware } = await import('../../src/middleware/admin.middleware.js');
 const users = await import('../../src/repositories/user.repository.js');
+const adminData = await import('../../src/repositories/admin.repository.js');
 const sessions = await import('../../src/repositories/session.repository.js');
 const { signAuthToken } = await import('../../src/utils/jwt.js');
 
@@ -30,6 +32,7 @@ function signedIn(userId: string, userPatch: object = {}, sessionPatch: object =
 beforeEach(() => {
   vi.resetAllMocks();
   env.ADMIN_USER_IDS = [admin];
+  env.ADMIN_EMAILS = [];
 });
 
 describe('admin access', () => {
@@ -93,6 +96,64 @@ describe('admin access', () => {
       expect(path.startsWith('/admin/')).toBe(true);
       const call = request(app)[method as 'get'](`/api/v1${path.replace(/:\w+/g, member)}`);
       expect((await call.set('Authorization', bearer(member))).status, `${method} ${path}`).toBe(404);
+    }
+  });
+});
+
+describe('admin access by email', () => {
+  const email = 'team@example.com';
+  const asMember = (patch: object) => { env.ADMIN_USER_IDS = []; env.ADMIN_EMAILS = [email]; signedIn(member, { email, ...patch }); return me(bearer(member)); };
+
+  it.each(['google', 'naver'])('accepts a listed email that signed up with %s', async (signup_method) => {
+    expect((await asMember({ signup_method })).status).toBe(200);
+  });
+
+  it.each(['email', 'kakao', undefined])('refuses a listed email that signed up with %s', async (signup_method) => {
+    expect((await asMember({ signup_method })).status).toBe(404);
+  });
+
+  it('ignores letter case but refuses other addresses', async () => {
+    expect((await asMember({ signup_method: 'google', email: 'Team@Example.com' })).status).toBe(200);
+    expect((await asMember({ signup_method: 'google', email: 'other@example.com' })).status).toBe(404);
+    expect((await asMember({ signup_method: 'naver', email: null })).status).toBe(404);
+  });
+});
+
+describe('admin data', () => {
+  const get = (path: string) => request(app).get(`/api/v1/admin${path}`).set('Authorization', bearer(admin));
+  const secrets = /secret-value/;
+  beforeEach(() => signedIn(admin));
+
+  it('lists users without credentials or provider IDs', async () => {
+    vi.mocked(adminData.listUsersPage).mockResolvedValue({ total: 41, rows: [{ id: member, email: 'b@c.com', name: '가', signup_method: 'naver', membership_plan: 'creator', membership_expires_at: '2027-01-01T00:00:00Z', created_at: '2026-12-01T00:00:00Z', deleting_at: null, projects: [{ count: 2 }], generation_projects: [{ count: 3 }], password_hash: 'secret-value', naver_id: 'secret-value' } as never] });
+    const res = await get('/users?page=2');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ page: 2, pageSize: 20, total: 41, users: [{ id: member, email: 'b@c.com', name: '가', signupMethod: 'naver', plan: 'creator', planExpiresAt: '2027-01-01T00:00:00Z', createdAt: '2026-12-01T00:00:00Z', deleting: false, projectCount: 5 }] });
+    expect(JSON.stringify(res.body)).not.toMatch(secrets);
+    expect(adminData.listUsersPage).toHaveBeenCalledWith(2, 20);
+  });
+
+  it('lists payments without payment keys', async () => {
+    vi.mocked(adminData.listPaymentsPage).mockResolvedValue({ total: 1, rows: [{ order_id: 'order_1', plan_id: 'creator', amount: 9900, status: 'done', method: '카드', approved_at: '2026-12-02T00:00:00Z', created_at: '2026-12-01T00:00:00Z', user_id: member, users: { email: 'b@c.com' }, toss_payment_key: 'secret-value', raw_response: { x: 'secret-value' } } as never] });
+    const res = await get('/payments');
+    expect(res.body).toEqual({ page: 1, pageSize: 20, total: 1, payments: [{ orderId: 'order_1', userId: member, userEmail: 'b@c.com', plan: 'creator', amount: 9900, status: 'done', method: '카드', approvedAt: '2026-12-02T00:00:00Z', createdAt: '2026-12-01T00:00:00Z' }] });
+  });
+
+  it('returns usage for the requested period', async () => {
+    const stats = { totals: { users: 3 }, daily: [] };
+    vi.mocked(adminData.fetchUsageStats).mockResolvedValue(stats as never);
+    expect((await get('/overview')).body).toEqual({ days: 30, ...stats });
+    expect((await get('/overview?days=7')).body.days).toBe(7);
+    expect(adminData.fetchUsageStats).toHaveBeenLastCalledWith(7);
+  });
+
+  it.each(['/users?page=0', '/users?page=x', '/payments?page=-1', '/overview?days=9999'])('refuses %s', async (path) => {
+    expect((await get(path)).status).toBe(400);
+  });
+
+  it('never asks the database for credential columns', () => {
+    for (const columns of [adminData.ADMIN_USER_COLUMNS, adminData.ADMIN_PAYMENT_COLUMNS]) {
+      expect(columns).not.toMatch(/\*|password|naver_id|kakao_id|supabase_auth_id|toss_payment_key|raw_response|avatar/);
     }
   });
 });

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import Button from '../../components/Button'
 import StateNotice from '../../components/StateNotice'
 import { useSiteLang } from '../../i18n/LanguageContext'
@@ -7,6 +7,16 @@ import { RequestError, requestErrorMessage } from '../../lib/requestError'
 import NotFound from '../../pages/NotFound'
 import { useAuth } from '../../store/AuthContext'
 import { checkAdmin } from './adminApi'
+import OverviewTab from './OverviewTab'
+import PaymentsTab from './PaymentsTab'
+import UsersTab from './UsersTab'
+import './admin.css'
+
+const TABS = [
+  { id: 'overview', label: '현황', Content: OverviewTab },
+  { id: 'users', label: '사용자', Content: UsersTab },
+  { id: 'payments', label: '결제', Content: PaymentsTab },
+]
 
 type Access = { status: 'checking' } | { status: 'allowed' } | { status: 'denied' } | { status: 'failed'; message: string }
 
@@ -17,6 +27,7 @@ type Access = { status: 'checking' } | { status: 'allowed' } | { status: 'denied
 export default function AdminPage() {
   const { token, isAuthenticated, refreshUser } = useAuth()
   const { lang } = useSiteLang()
+  const [searchParams] = useSearchParams()
   const [access, setAccess] = useState<Access>({ status: 'checking' })
   const [attempt, setAttempt] = useState(0)
 
@@ -48,12 +59,15 @@ export default function AdminPage() {
     )
   }
 
+  const requested = searchParams.get('tab')
+  const current = TABS.find(tab => tab.id === requested) ?? TABS[0]
   return (
-    <main id="main-content" tabIndex={-1} className="ui-recovery-page">
-      <section>
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">관리자</h1>
-        <p className="mt-2 font-medium text-sub">관리자 계정으로 확인됐어요. 사용자, 결제, 이용 통계는 아직 준비 중이에요.</p>
-      </section>
+    <main id="main-content" tabIndex={-1} className="layout-app adm-page">
+      <h1>관리자</h1>
+      <nav className="adm-tabs" aria-label="관리자 메뉴">
+        {TABS.map(tab => <Link key={tab.id} to={`/admin?tab=${tab.id}`} aria-current={tab === current ? 'page' : undefined}>{tab.label}</Link>)}
+      </nav>
+      <current.Content />
     </main>
   )
 }

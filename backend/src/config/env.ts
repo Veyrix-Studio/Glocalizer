@@ -1,6 +1,13 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
+/** 관리자 계정의 사용자 ID(쉼표 구분). 비어 있으면 아무도 관리자가 아니다. 이메일 가입은 주소 소유를 확인하지 않으므로 이메일로 지정하지 않는다. */
+export const adminUserIdsSchema = z
+  .string()
+  .default('')
+  .transform((value) => value.split(',').map((id) => id.trim().toLowerCase()).filter(Boolean))
+  .pipe(z.array(z.string().uuid()));
+
 export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
@@ -177,6 +184,8 @@ export const envSchema = z.object({
     .int()
     .positive()
     .default(30 * 60 * 1000),
+
+  ADMIN_USER_IDS: adminUserIdsSchema,
 
   // 팀원 계정 이메일(쉼표 구분). 이 계정의 분석 이벤트는 클라이언트가 보낸 값과 상관없이 internal로 저장해 실사용 지표에서 뺀다.
   ANALYTICS_INTERNAL_EMAILS: z

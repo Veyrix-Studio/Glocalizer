@@ -1,5 +1,5 @@
 const KEY = 'glocalizer:loginReturnTo'
-const PATHS = new Set(['/dashboard', '/localize', '/generate', '/editor', '/result', '/review', '/archive', '/account'])
+const PATHS = new Set(['/dashboard', '/localize', '/generate', '/editor', '/result', '/review', '/archive', '/account', '/admin'])
 
 /** Only same-origin workspace routes may be used as OAuth return destinations. */
 export function safeLoginReturn(value: string | null): string {

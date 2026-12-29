@@ -1,5 +1,6 @@
 // Sentry로 보내기 전 규칙을 확인한다. Node가 타입만 지우고 .ts를 바로 읽는다.
 import assert from 'node:assert/strict'
+import { LEGAL_EFFECTIVE_DATE, PRIVACY_EFFECTIVE_DATE, legalDict } from '../src/i18n/legal.ts'
 import { createLimiter, scrubEvent, shouldReportClientError } from '../src/lib/monitoringRules.ts'
 
 const out = scrubEvent({
@@ -29,5 +30,10 @@ assert.equal(shouldReportClientError('text'), true)
 
 const allow = createLimiter(10)
 assert.equal(Array.from({ length: 12 }, allow).filter(Boolean).length, 10)
+
+// 처리방침은 4개 언어 모두 Sentry를 알려야 하고, 바뀌지 않은 약관의 시행일은 그대로여야 한다.
+for (const [lang, { privacy }] of Object.entries(legalDict))
+  assert.ok(JSON.stringify(privacy.sections).includes('Sentry'), `${lang} privacy must name Sentry`)
+assert.ok(PRIVACY_EFFECTIVE_DATE > LEGAL_EFFECTIVE_DATE)
 
 console.log('monitoring checks passed')

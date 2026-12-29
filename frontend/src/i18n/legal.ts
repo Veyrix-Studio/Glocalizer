@@ -7,6 +7,8 @@ interface LegalLocale {
 }
 
 export const LEGAL_EFFECTIVE_DATE = '2026-10-28'
+// 개인정보처리방침만 바뀐 날. 머지(배포)하는 날짜로 맞춘다.
+export const PRIVACY_EFFECTIVE_DATE = '2026-12-29'
 export const LEGAL_CONTACT = 'veyrix0816@gmail.com'
 
 export const legalDict: Record<SiteLang, LegalLocale> = {
@@ -40,7 +42,8 @@ export const legalDict: Record<SiteLang, LegalLocale> = {
           '활성화된 기능과 서버 설정에 따라 OpenAI·Groq·Google Gemini에 이미지 또는 필요한 이미지 영역, 인식 문구, 번역 대상 언어, 생성 요청, 검토용 프로젝트 내용이 전달될 수 있습니다. 목적은 OCR, 번역, 이미지 생성, 문구·글꼴 분석과 출시 검토입니다.',
           '외부 서비스의 처리 위치와 보유 정책은 제공자 및 운영 설정에 따라 달라지며 국외에서 처리될 수 있습니다. 관련 처리 정보는 아래 연락처로 문의할 수 있습니다. Glocalizer는 업로드 이미지를 자체 AI 모델 학습 데이터로 사용하지 않으며 외부 제공자의 처리는 해당 제공자의 정책을 따릅니다.',
           'OGQ 콘텐츠 검색에는 검색어로 사용되는 프로젝트 문구가 OGQ API에 전달됩니다. 관련 콘텐츠를 찾기 위한 기능이므로 검색 문구에 개인정보를 포함하지 마세요. 피드백 제출 시 GitHub에 메시지와 분류를 포함한 공개 이슈가 생성됩니다. 계정 이름·이메일·계정 식별자는 자동 첨부하지 않습니다. 비밀번호나 개인 연락처 등 공개를 원하지 않는 정보는 입력하지 마세요.',
-          'Kakao는 소셜 로그인에, 토스페이먼츠는 유료 요금제 결제에 사용됩니다.'
+          'Kakao는 소셜 로그인에, 토스페이먼츠는 유료 요금제 결제에 사용됩니다.',
+          'Sentry(미국 리전)는 서비스 오류 확인에 사용됩니다. 오류 종류와 코드, 코드 위치, 배포 버전, 요청·작업·이미지 식별자를 보내며 30일 보관합니다. 화면 오류는 브라우저가 Sentry에 직접 보내므로 전송 과정에서 IP 주소가 처리되지만 저장하지 않습니다. 업로드 이미지, 인식 문구, 이메일은 보내지 않습니다.'
         ] },
         { title: '권리와 행사 방법', paragraphs: ['설정 화면에서 계정 정보를 확인·수정하고 탈퇴할 수 있습니다. 열람, 정정, 삭제 또는 처리 정지 요청은 아래 이메일로 보내주세요. 요청 대상과 계정을 확인할 수 있는 정보를 알려주시면 본인 확인 후 처리합니다. 비밀번호는 보내지 마세요. 법령상 제한으로 요청을 처리할 수 없는 경우 그 이유를 안내합니다.',
           '저장된 프로젝트와 결과물은 설정의 “내 데이터 내려받기”로 ZIP 파일로 받을 수 있으며, 다운로드 링크를 등록 이메일로 받을 수도 있습니다.'
@@ -88,7 +91,8 @@ export const legalDict: Record<SiteLang, LegalLocale> = {
         { title: 'Retention and deletion', paragraphs: ['Account information and member projects are kept until account deletion or deletion of the relevant data. Expiring guest projects are cleaned up based on their stated expiry time. The server default is 24 hours after creation and may vary with operational settings.', 'Email and Naver sign-in tokens are valid for up to 30 days after issue. Signing out removes sign-in information stored in this browser and revokes this device’s session on the server. Per-device sign-in information (device type, masked IP, activity times) is deleted on sign-out, on expiry or when the account is deleted, and you can sign other devices out from Settings. Google sign-in also follows the authentication provider’s session policy.', 'Service logs are retained for the minimum period needed for security and incident response. Information subject to legal retention requirements is stored separately for the required period. Account deletion removes projects, images, profiles and linked authentication information in sequence; deleted data cannot be recovered.', 'Project deletion and account deletion are separate actions. Deleting a completed localization project from the archive removes that project and its associated files while keeping other projects and your account. Public GitHub feedback is not automatically deleted when you delete your account. To request removal, contact us below with the issue URL.'] },
         { title: 'Browser storage', paragraphs: ['Sign-in tokens, account information and your site language are kept in local storage; workflow state is kept in session storage. You can clear site data in your browser settings, but this may sign you out and prevent restoration of your work. Sign out after using a shared device.'] },
         { title: 'External services and transfers', paragraphs: ['Supabase provides the database, file storage and Google authentication. Vercel and Render host the website and server. Google and Naver provide the social sign-in option you choose. Google Gmail sends welcome and security emails.', 'Depending on enabled features and server settings, OpenAI, Groq or Google Gemini may receive images or relevant image regions, recognized text, target languages, generation prompts and project content for review. These are used for OCR, translation, image generation, text and font analysis, and release reviews.', 'Processing locations and retention policies vary by provider and operational settings, and processing may take place outside your country. Contact us below for related processing information. Glocalizer does not use uploaded images to train its own AI models; external providers process data under their own policies.', 'OGQ content searches send project text used as search keywords to the OGQ API to find related content. Avoid personal information in those keywords. Submitting feedback creates a public GitHub issue containing your message and category. Account names, emails and account identifiers are not automatically attached. Do not include passwords, private contact details or anything you do not want made public.',
-          'Kakao is used for social sign-in and Toss Payments for paid-plan payments.'
+          'Kakao is used for social sign-in and Toss Payments for paid-plan payments.',
+          'Sentry (US region) is used to investigate service errors. We send the error type and code, the location in our code, the release version and request, job and image identifiers, kept for 30 days. Your browser sends screen errors directly to Sentry, so your IP address is processed in transit but not stored. Uploaded images, recognized text and email addresses are not sent.'
         ] },
         { title: 'Your rights', paragraphs: ['You can view and edit account information or delete your account in Settings. Send access, correction, deletion or processing restriction requests to the email below. Identify the data and account concerned so we can verify your identity; do not send your password. If legal restrictions prevent us from fulfilling a request, we will explain why.',
           'You can download your saved projects and results as a ZIP file with “Download your data” in Settings, and a download link can also be sent to your registered email.'
@@ -136,7 +140,8 @@ export const legalDict: Record<SiteLang, LegalLocale> = {
         { title: '保存期間と削除', paragraphs: ['会員情報と会員プロジェクトは、退会または該当データの削除まで保存します。期限付きのゲストプロジェクトは表示された有効期限に基づいて削除処理します。サーバーの既定値は作成後24時間で、運用設定により異なる場合があります。', 'メール・Naverログインのトークンは発行後最大30日間有効です。ログアウトすると、このブラウザーに保存したログイン情報を削除し、サーバー上のこの端末のセッションも無効にします。端末ごとのログイン情報（端末の種類、伏せたIP、アクティビティ時刻）はログアウト、期限切れ、退会時に削除され、設定から他の端末をログアウトすることもできます。Googleログインには認証提供者のセッション方針も適用されます。', 'サービスログはセキュリティと障害対応に必要な最小期間保存します。法令で保存が必要な情報は所定の期間、分離して保存します。退会時にはプロジェクト、画像、プロフィール、関連認証情報を順次削除し、削除後は復元できません。', 'プロジェクトの削除と退会は別の操作です。アーカイブから完了済みのローカライズプロジェクトを削除すると、そのプロジェクトと関連ファイルを削除します。他のプロジェクトやアカウントは維持されます。公開されたGitHubのフィードバックは退会だけでは自動削除されません。削除をご希望の場合は、イシューのURLを添えて下記へご連絡ください。'] },
         { title: 'ブラウザー内の保存', paragraphs: ['ログイントークン、アカウント情報、サイトの言語設定はローカルストレージに、作業状態はセッションストレージに保存します。ブラウザー設定からサイトデータを削除できますが、ログインや作業の復元ができなくなる場合があります。共有端末では利用後にログアウトしてください。'] },
         { title: '外部サービスとデータの送信', paragraphs: ['Supabaseをデータベース・ファイル保存・Google認証に、Vercel・Renderをサイトとサーバーのホスティングに使用します。Google・Naverは選択したソーシャルログインに、Google Gmailは登録案内とセキュリティメールの送信に使用します。', '有効な機能とサーバー設定に応じて、OpenAI・Groq・Google Geminiに画像や必要な画像領域、認識文、翻訳先言語、生成指示、チェック対象のプロジェクト情報を送信する場合があります。目的はOCR、翻訳、画像生成、文言・フォント分析、公開前チェックです。', '処理場所や保存方針は提供者と運用設定により異なり、国外で処理される場合があります。関連情報は下記へお問い合わせください。Glocalizerはアップロード画像を自社AIモデルの学習に使用しません。外部提供者の処理には各社の方針が適用されます。', 'OGQコンテンツ検索では、関連コンテンツを探すために検索語として使用するプロジェクトの文言をOGQ APIに送信します。検索語に個人情報を含めないでください。フィードバックを送信すると、メッセージと分類を含む公開GitHubイシューが作成されます。アカウント名・メールアドレス・識別子は自動添付しません。パスワードや個人の連絡先など、公開したくない情報は記入しないでください。',
-          'Kakaoはソーシャルログインに、Toss Paymentsは有料プランの決済に使用します。'
+          'Kakaoはソーシャルログインに、Toss Paymentsは有料プランの決済に使用します。',
+          'Sentry（米国リージョン）はサービスのエラー確認に使用します。エラーの種類とコード、コード上の位置、リリースのバージョン、リクエスト・ジョブ・画像の識別子を送信し、30日間保管します。画面のエラーはブラウザからSentryへ直接送信されるため、送信の過程でIPアドレスが処理されますが、保存はしません。アップロード画像、認識文、メールアドレスは送信しません。'
         ] },
         { title: '利用者の権利', paragraphs: ['設定画面でアカウント情報の確認・変更・退会ができます。開示、訂正、削除、処理停止のご依頼は下記メールへお送りください。対象データとアカウントを確認できる情報をご提示いただき、本人確認後に対応します。パスワードは送らないでください。法令上の制限で対応できない場合は理由をご案内します。',
           '保存したプロジェクトと結果は、設定の「データをダウンロード」からZIPファイルで取得でき、ダウンロードリンクを登録メールで受け取ることもできます。'
@@ -184,7 +189,8 @@ export const legalDict: Record<SiteLang, LegalLocale> = {
         { title: '保存期限与删除', paragraphs: ['会员信息和会员项目保存至账号注销或相应数据删除。设有期限的访客项目按照显示的到期时间进行清理。服务器默认期限为创建后 24 小时，可能随运营设置变化。', '邮箱和 Naver 登录令牌自签发起最长有效 30 天。退出登录会清除此浏览器保存的登录信息，并使服务器上此设备的会话失效。各设备的登录信息（设备类型、隐去末段的 IP、活动时间）会在退出登录、过期或注销账号时删除，您也可以在设置中退出其他设备。Google 登录还适用认证提供方的会话政策。', '服务日志仅在安全和故障处理所需的最短期间保存。依法必须保留的信息会在规定期限内单独保存。注销时依次删除项目、图片、个人资料及关联认证信息，删除后无法恢复。', '删除项目与注销账号是不同操作。在归档中删除已完成的本地化项目时，会删除该项目及关联文件，其他项目与账号保持不变。公开的 GitHub 反馈不会随账号注销自动删除。如需删除，请将相关 issue 链接发送至下方邮箱。'] },
         { title: '浏览器存储', paragraphs: ['登录令牌、账号信息及网站语言保存在本地存储中，工作状态保存在会话存储中。您可以在浏览器设置中清除网站数据，但可能因此退出登录或无法恢复工作。使用公共设备后请退出登录。'] },
         { title: '外部服务与数据传输', paragraphs: ['Supabase 用于数据库、文件存储和 Google 认证；Vercel 和 Render 用于网站和服务器托管。Google 和 Naver 提供您选择的社交登录方式，Google Gmail 用于发送欢迎邮件和安全邮件。', '根据启用的功能和服务器设置，可能向 OpenAI、Groq 或 Google Gemini 传输图片或所需图片区域、识别文字、目标语言、生成指令及待检查项目内容，用于 OCR、翻译、图片生成、文字与字体分析及发布前检查。', '处理地点和保存政策因提供方及运营设置而异，数据可能在境外处理。有关处理信息可通过下方联系方式咨询。Glocalizer 不会将上传图片用于训练自有 AI 模型；外部提供方按其各自政策处理数据。', 'OGQ内容搜索会将用作关键词的项目文案发送至OGQ API，以查找相关内容。请勿在这些关键词中包含个人信息。提交反馈会创建包含消息及分类的公开 GitHub issue，不会自动附加账号姓名、邮箱或账号标识。请勿填写密码、私人联系方式或其他不希望公开的信息。',
-          'Kakao 用于社交登录，Toss Payments 用于付费套餐的支付。'
+          'Kakao 用于社交登录，Toss Payments 用于付费套餐的支付。',
+          'Sentry（美国区域）用于排查服务错误。我们发送错误类型和代码、代码位置、发布版本以及请求、任务和图片标识符，保存30天。页面错误由浏览器直接发送给 Sentry，传输过程中会处理 IP 地址，但不予保存。不会发送上传的图片、识别文字或电子邮箱。'
         ] },
         { title: '用户权利', paragraphs: ['您可以在设置中查看和修改账号信息或注销账号。如需查阅、更正、删除或停止处理，请发送邮件至下方地址，并提供用于确认目标数据和账号的信息。我们在核实身份后处理，请勿发送密码。如因法律限制无法满足请求，我们会说明原因。',
           '您可以在设置中通过“下载我的数据”将已保存的项目和结果下载为 ZIP 文件，也可以通过注册邮箱接收下载链接。'

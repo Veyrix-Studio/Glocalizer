@@ -1,22 +1,22 @@
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import { useSiteLang } from '../i18n/LanguageContext'
-import { LEGAL_CONTACT, LEGAL_EFFECTIVE_DATE, type LegalCopy } from '../i18n/legal'
+import { LEGAL_CONTACT, type LegalCopy } from '../i18n/legal'
 import { legalUi } from '../i18n/legalUi'
 import { Link } from 'react-router-dom'
 import Footer from './Footer'
 
-export default function LegalDocument({ document: { title, description, sections } }: { document: LegalCopy }) {
+export default function LegalDocument({ document: { title, description, sections }, effective }: { document: LegalCopy; effective: string }) {
   useDocumentMeta(title, description)
   const { lang } = useSiteLang()
   const copy = legalUi[lang]
-  const effectiveDate = new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(LEGAL_EFFECTIVE_DATE))
+  const effectiveDate = new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(effective))
   return (
     <div className="flex min-h-screen flex-col bg-surface">
       <main id="main-content" tabIndex={-1} className="layout-app flex-1 py-10 sm:py-16">
         <article className="mx-auto max-w-3xl rounded-panel border border-gray-200/70 bg-white p-6 shadow-[0_20px_60px_rgba(0,0,0,0.04)] sm:p-10">
           <h1 className="page-title">{title}</h1>
           <p className="mt-3 text-base leading-7 text-sub">{description}</p>
-          <p className="mt-4 text-sm font-semibold text-sub">{copy.effective}: <time dateTime={LEGAL_EFFECTIVE_DATE}>{effectiveDate}</time></p>
+          <p className="mt-4 text-sm font-semibold text-sub">{copy.effective}: <time dateTime={effective}>{effectiveDate}</time></p>
 
           <nav aria-label={copy.policies} className="mt-6 flex flex-wrap gap-3 text-sm font-bold">
             <Link to="/privacy" className="rounded-control bg-surface px-3 py-2 underline underline-offset-2">{copy.privacy}</Link>

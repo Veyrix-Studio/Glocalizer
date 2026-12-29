@@ -1,7 +1,9 @@
+import { defaultStackParser } from '@sentry/node';
 import { describe, expect, it, vi } from 'vitest';
 import { createReporter, scrubEvent, shouldReport } from '../../src/config/monitoring-rules.js';
 import { AppError } from '../../src/errors/app-error.js';
 import { DisallowedOriginError } from '../../src/errors/disallowed-origin-error.js';
+import { unwrapRow } from '../../src/utils/db-result.js';
 
 const named = (name: string) => Object.assign(new Error(), { name });
 
@@ -15,6 +17,7 @@ describe('shouldReport', () => {
     yes(new AppError('OCR_PROVIDER_UNAVAILABLE'));
     yes(new AppError('TRANSLATION_PROVIDER_UNAVAILABLE')); // 운영에서는 번역 전체가 멈춘 상태
     yes(Object.assign(new Error('upstream'), { status: 401 }));
+    yes(Object.assign(new Error('upstream'), { status: 401, type: 'invalid_request_error' })); // OpenAI류 SDK 오류
   });
 
   it('drops expected failures', () => {
@@ -23,7 +26,8 @@ describe('shouldReport', () => {
     no(named('LeaseLostError'));
     no(new DisallowedOriginError());
     no(named('MulterError'));
-    no(Object.assign(new Error(), { type: 'request.aborted', status: 400 })); // body-parser
+    no(Object.assign(new Error(), { type: 'request.aborted', status: 400, expose: true })); // body-parser
+    no(Object.assign(new Error(), { code: 'Z_DATA_ERROR', status: 400, expose: true })); // 깨진 gzip 본문
     no(Object.assign(new URIError(), { status: 400 })); // Express가 /share/%ff 같은 주소에 던진다
     no(new TypeError('x'), true);
   });
@@ -57,6 +61,26 @@ describe('scrubEvent', () => {
     // x-request-id는 요청한 쪽이 아무 값이나 넣을 수 있다.
     const out = scrubEvent({ type: undefined, tags: { area: 'api', requestId: 'me@example.com SECRET', jobId: 'req_1-a' } });
     expect(out.tags).toEqual({ area: 'api', jobId: 'req_1-a' });
+  });
+
+  it('never sends frames that came out of an error message', () => {
+    // Sentry의 파서는 메시지 안의 "at …"도 프레임으로 읽는다.
+    const cause = new Error('at SECRET2 (/tmp/SECRET2.js:3:4)');
+    const error = new TypeError('x\nmail at SECRETmail@example.com\n    at SECRET (/SECRET.js:1:2)', { cause });
+    const value = (from: Error) => ({ type: from.name, value: from.message, stacktrace: { frames: defaultStackParser(from.stack ?? '') } });
+    const event = { type: undefined, exception: { values: [value(cause), value(error)] } };
+    expect(JSON.stringify(event)).toContain('SECRET2');
+    const out = scrubEvent(event, error);
+    expect(JSON.stringify(out)).not.toContain('SECRET');
+    expect(out.exception?.values?.[1]?.stacktrace?.frames?.some((frame) => frame.filename?.includes('monitoring-rules.test'))).toBe(true);
+  });
+
+  it('drops every frame when the message no longer matches the stack', () => {
+    const error = new TypeError('at SECRET (/SECRET.js:1:2)');
+    const frames = defaultStackParser(error.stack ?? '');
+    error.message = 'changed';
+    const out = scrubEvent({ type: undefined, exception: { values: [{ type: 'TypeError', stacktrace: { frames } }] } }, error);
+    expect(out.exception?.values?.[0]?.stacktrace?.frames).toEqual([]);
   });
 
   it('uses [removed] when there is no code', () => {
@@ -98,6 +122,17 @@ describe('createReporter', () => {
     const error = new TypeError('x');
     report(error, { area: 'ocr-fallback' });
     report(error, { area: 'ocr' });
+    expect(capture).toHaveBeenCalledTimes(2);
+  });
+
+  it('tells apart failures that share a database helper', () => {
+    const failed = { data: null, error: null };
+    const thrown = (query: () => unknown) => { try { query(); } catch (error) { return error; } return undefined; };
+    const findProject = () => unwrapRow(failed, 'project');
+    const findAsset = () => unwrapRow(failed, 'asset');
+    const { capture, report } = reporter();
+    report(thrown(findProject), { area: 'worker' });
+    report(thrown(findAsset), { area: 'worker' });
     expect(capture).toHaveBeenCalledTimes(2);
   });
 

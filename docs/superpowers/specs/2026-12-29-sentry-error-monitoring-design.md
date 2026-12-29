@@ -51,13 +51,13 @@
 - 제외: `MAINTENANCE`, `*_NOT_CONFIGURED`, `GENERATION_DISABLED`, `NOT_IMPLEMENTED`, AI 리뷰·문화권 검토 미설정, `LeaseLostError`, 취소된 작업, 배포 중 종료(종료 실패 자체는 보낸다).
 - 제외: 잘못된 요청 본문·업로드·주소 인코딩 때문에 500이 되는 오류.
 - 제외: 허용하지 않은 origin의 CORS 오류. 지금 500이 되므로 봇 요청만으로 한도가 찰 수 있다.
-- 같은 오류(area·종류·코드·첫 스택 위치)는 5분에 한 번만 보낸다.
+- 같은 오류(area·종류·코드·앞쪽 스택 위치 세 곳)는 5분에 한 번만 보낸다. 한 곳만 보면 공용 도우미를 지난 서로 다른 실패가 하나로 묶인다.
 - 백엔드 전체는 프로세스당 24시간에 100건까지만 보낸다. 5분 제한만으로는 오류 하나가 월 약 8,600건이 될 수 있다.
 
 ### 동작 유지
 
 - `process.exit` 전에 짧은 제한 시간으로 전송을 마친다.
-- 처리되지 않은 Promise 거부는 지금처럼 프로세스가 종료되게 `onUnhandledRejectionIntegration`을 `strict`로 둔다.
+- 처리되지 않은 Promise 거부는 지금처럼 프로세스가 종료되게 SDK의 거절 통합을 쓰지 않는다. Node가 `uncaughtException`으로 올리면 그 통합이 보내고 종료한다. 거절 통합은 `AbortError`를 무시해 서버를 살려 둔다.
 - Express 자동 수집은 끈다(중복 방지).
 
 ## 프론트
@@ -76,6 +76,7 @@
 - `maxBreadcrumbs: 0`, 지역 변수 수집 끔, `tracePropagationTargets: []`.
 - `beforeSend`에서 **허용한 것만 다시 조립한다:** 오류 종류, 코드, 스택 위치, `area`, `requestId`, `jobId`, `assetId`, 배포 버전.
 - **에러 메시지는 보내지 않는다.** `cause`로 이어진 오류도 같다. 이슈 제목에는 메시지 대신 오류 코드를 쓴다.
+- Sentry의 파서는 메시지 안의 "at …"도 스택 프레임으로 읽는다. stack에서 메시지 뒤에 있는 위치의 프레임만 남긴다.
 - URL 경로는 `dataCollection`으로 끌 수 없다. `/share/:token`이 있으므로 `request`와 `transaction`을 `beforeSend`에서 제거한다.
 - Sentry 조직의 IP 저장 차단과 데이터 스크러버를 켠다. 지금은 둘 다 꺼져 있다.
 

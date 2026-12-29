@@ -1,5 +1,6 @@
 // Sentry로 보내기 전 규칙을 확인한다. Node가 타입만 지우고 .ts를 바로 읽는다.
 import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
 import { LEGAL_EFFECTIVE_DATE, PRIVACY_EFFECTIVE_DATE, legalDict } from '../src/i18n/legal.ts'
 import { createLimiter, scrubEvent, shouldReportClientError } from '../src/lib/monitoringRules.ts'
 
@@ -10,7 +11,7 @@ const out = scrubEvent({
   exception: { values: [{ type: 'TypeError', value: 'SECRET', stacktrace: { frames: [
     { filename: 'https://x/share/SECRET#SECRET', abs_path: 'https://x/share/SECRET?a=SECRET', lineno: 3, vars: { a: 'SECRET' }, context_line: 'SECRET' },
   ] } }] },
-}, new TypeError('SECRET'))
+}, undefined)
 assert.ok(!JSON.stringify(out).includes('SECRET'), JSON.stringify(out))
 assert.equal(out.exception.values[0].stacktrace.frames[0].filename, 'https://x/share/[token]')
 assert.equal(out.debug_meta.images[0].code_file, 'https://x/share/[token]')
@@ -26,6 +27,23 @@ assert.equal(scrubEvent({ exception: { values: [] } }, new TypeError('x')).tags.
 assert.equal(shouldReportClientError(Object.assign(new Error(), { name: 'RequestError' })), false)
 assert.equal(shouldReportClientError(Object.assign(new Error(), { name: 'AbortError' })), false)
 assert.equal(shouldReportClientError(new TypeError()), true)
+// RequestError를 상속한 클래스는 이름을 바꾸므로, 소스에 있는 모든 하위 클래스 이름을 확인한다.
+const lib = new URL('../src/lib/', import.meta.url)
+const apiErrors = readdirSync(lib).flatMap((file) => [...readFileSync(new URL(file, lib), 'utf8').matchAll(/class (\w+) extends RequestError/g)].map((match) => match[1]))
+assert.ok(apiErrors.includes('ApiError') && apiErrors.includes('AuthApiError'), apiErrors.join())
+for (const name of apiErrors) assert.equal(shouldReportClientError(Object.assign(new Error(), { name })), false, name)
+
+// Chromium의 stack은 메시지로 시작해서, 메시지 안의 "at …"이 프레임으로 읽힌다.
+const leaky = new TypeError('x\nmail at SECRETmail@example.com\n    at SECRET (https://x/SECRET.js:1:2)')
+leaky.stack = `TypeError: ${leaky.message}\n    at f (https://x/a.js:5:6)`
+const framed = (original) => scrubEvent({ exception: { values: [{ type: 'TypeError', stacktrace: { frames: [
+  { filename: 'SECRETmail@example.com' },
+  { filename: 'https://x/SECRET.js', function: 'SECRET', lineno: 1, colno: 2 },
+  { filename: 'https://x/a.js', function: 'f', lineno: 5, colno: 6 },
+] } }] } }, original).exception.values[0].stacktrace.frames
+assert.deepEqual(framed(leaky).map((frame) => frame.filename), ['https://x/a.js'])
+// Safari·Firefox의 stack에는 메시지가 없어 프레임을 그대로 둔다.
+assert.equal(framed(Object.assign(new TypeError('a'), { stack: 'f@https://x/a.js:5:6' })).length, 3)
 assert.equal(shouldReportClientError('text'), true)
 
 const allow = createLimiter(10)

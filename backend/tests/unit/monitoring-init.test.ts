@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const sentry = vi.hoisted(() => ({
   init: vi.fn(), captureException: vi.fn(), flush: vi.fn(async () => true),
   onUncaughtExceptionIntegration: vi.fn(() => 'uncaught'),
-  onUnhandledRejectionIntegration: vi.fn((options: { mode: string }) => `rejection:${options.mode}`),
   linkedErrorsIntegration: vi.fn(() => 'linked'),
 }));
 const settings = vi.hoisted(() => ({ env: {} as Record<string, unknown> }));
@@ -36,7 +35,7 @@ describe('monitoring setup', () => {
     const options = sentry.init.mock.calls[0][0];
     expect(options).toMatchObject({
       dsn: production.SENTRY_DSN, environment: 'production', defaultIntegrations: false,
-      integrations: ['uncaught', 'rejection:strict', 'linked'],
+      integrations: ['uncaught', 'linked'],
       maxBreadcrumbs: 0, tracePropagationTargets: [], sendClientReports: false, includeServerName: false, includeLocalVariables: false,
       dataCollection: { userInfo: false, cookies: false, httpBodies: [], urlQueryParams: false, stackFrameVariables: false, frameContextLines: 0 },
     });

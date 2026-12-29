@@ -3,10 +3,13 @@ import type { ErrorEvent } from '@sentry/react'
 
 const CHUNK_MESSAGES = ['dynamically imported module', 'Importing a module script failed', 'Unable to preload CSS']
 
+// RequestError와 이름을 바꾸는 하위 클래스들. 새로 만들면 check:monitoring이 알려 준다.
+const IGNORED_NAMES = new Set(['RequestError', 'ApiError', 'AuthApiError', 'AbortError'])
+
 /** API의 5xx는 백엔드가 이미 보내고, 취소한 요청은 고칠 것이 없다. */
 export function shouldReportClientError(error: unknown): boolean {
   const name = error && typeof error === 'object' ? (error as { name?: unknown }).name : undefined
-  return name !== 'RequestError' && name !== 'AbortError'
+  return typeof name !== 'string' || !IGNORED_NAMES.has(name)
 }
 
 /** 주소의 쿼리·해시와 공유 토큰을 지운다. 인라인 스크립트 오류는 파일 이름이 페이지 주소다. */
@@ -16,11 +19,42 @@ function scrubPath(path: string): string {
 
 const optionalPath = (path: string | undefined) => (path === undefined ? undefined : scrubPath(path))
 
+/**
+ * Chromium의 stack은 메시지로 시작해, 메시지 뒤(실제 호출 위치)만 남긴다. 만든 뒤 메시지를 바꾼 오류는 가를 수 없어 비운다.
+ * Safari·Firefox의 stack에는 메시지가 없어 거를 것이 없다(undefined).
+ */
+function callSites(error: object): string | undefined {
+  const { stack, message } = error as { stack?: unknown; message?: unknown }
+  if (typeof stack !== 'string' || !/^\s+at /m.test(stack)) return undefined
+  const text = typeof message === 'string' ? message : ''
+  const start = stack.indexOf(text)
+  return start < 0 ? '' : stack.slice(start + text.length)
+}
+
+/** 원인(cause)과 묶음(AggregateError)까지의 호출 위치. 거를 stack이 없으면 undefined. */
+function chainCallSites(original: unknown): string | undefined {
+  const queue = [original]
+  const seen = new Set<unknown>()
+  const sites: string[] = []
+  while (queue.length > 0 && seen.size < 20) {
+    const item = queue.shift()
+    if (!item || typeof item !== 'object' || seen.has(item)) continue
+    seen.add(item)
+    const site = callSites(item)
+    if (site !== undefined) sites.push(site)
+    const { cause, errors } = item as { cause?: unknown; errors?: unknown }
+    queue.push(cause, ...(Array.isArray(errors) ? errors : []))
+  }
+  return sites.length > 0 ? sites.join('\n') : undefined
+}
+
 /** 허용한 항목만 새 이벤트에 옮긴다. 메시지·요청·사용자·변수·소스 줄은 옮기지 않는다. */
 export function scrubEvent(event: ErrorEvent, original: unknown): ErrorEvent {
   // 배포 뒤 옛 파일을 못 불러온 오류는 메시지를 지우면 알아볼 수 없어 태그로 남긴다.
   const message = original instanceof Error ? original.message : ''
   const chunk = CHUNK_MESSAGES.some((part) => message.includes(part))
+  // Sentry는 메시지 안의 "at …"도 프레임으로 읽어, 실제 호출 위치에 있는 것만 남긴다.
+  const sites = chainCallSites(original)
   return {
     type: undefined,
     event_id: event.event_id,
@@ -50,7 +84,7 @@ export function scrubEvent(event: ErrorEvent, original: unknown): ErrorEvent {
           is_exception_group: mechanism.is_exception_group,
         },
         stacktrace: stacktrace && {
-          frames: stacktrace.frames?.map(({ filename, abs_path, function: name, module, lineno, colno, in_app }) => ({
+          frames: stacktrace.frames?.filter(({ filename, lineno, colno }) => sites === undefined || sites.includes(`${filename}:${lineno}:${colno}`)).map(({ filename, abs_path, function: name, module, lineno, colno, in_app }) => ({
             filename: optionalPath(filename),
             abs_path: optionalPath(abs_path),
             function: name,

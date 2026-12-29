@@ -17,7 +17,7 @@
 - 끄는 것: 성능 추적, Session Replay, 프로파일링, Sentry Logs.
 - `dataCollection`은 `ExhaustiveDataCollection` 타입으로 모든 항목을 적는다.
 - DSN은 운영에만 넣는다. 테스트에서는 Sentry로 아무것도 보내지 않는다.
-- 같은 오류(area·종류·코드·첫 스택 위치)는 백엔드에서 5분에 한 번. 백엔드 전체는 프로세스당 24시간에 100건까지, 프론트는 한 화면 세션에 10건까지.
+- 같은 오류(area·종류·코드·앞쪽 스택 위치 세 곳)는 백엔드에서 5분에 한 번. 백엔드 전체는 프로세스당 24시간에 100건까지, 프론트는 한 화면 세션에 10건까지.
 - 이슈 제목(`exception.value`)은 `code` 태그가 있으면 그 값, 없으면 `[removed]`.
 - 브랜치 `feat/sentry-error-monitoring`에서 작업한다. `.github/CODEOWNERS`, `.codex/`, `docs/TeamWork/`의 변경은 건드리거나 커밋하지 않는다.
 - 커밋과 PR에 Claude 표시(Co-Authored-By, Generated with)를 넣지 않는다.
@@ -211,7 +211,7 @@ const dataCollection: Sentry.ExhaustiveDataCollection = {
   stackFrameVariables: false, frameContextLines: 0,
 };
 // init: defaultIntegrations: false,
-// integrations: [onUncaughtExceptionIntegration(), onUnhandledRejectionIntegration({ mode: 'strict' }), linkedErrorsIntegration()]
+// integrations: [onUncaughtExceptionIntegration(), linkedErrorsIntegration()]  // 리뷰 뒤 거절 통합 제거: AbortError를 삼켜 프로세스가 종료되지 않았다
 // environment: 'production', release: process.env.RENDER_GIT_COMMIT, beforeSend: scrubEvent,
 // maxBreadcrumbs: 0, tracePropagationTargets: [], sendClientReports: false, includeServerName: false, includeLocalVariables: false
 ```

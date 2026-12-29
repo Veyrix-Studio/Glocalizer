@@ -32,12 +32,11 @@ if (enabled) {
     defaultIntegrations: false,
     integrations: [
       Sentry.onUncaughtExceptionIntegration(),
-      // strict: 지금처럼 프로세스가 종료된다. 기본값(warn)은 서버를 살려 둔다.
-      Sentry.onUnhandledRejectionIntegration({ mode: 'strict' }),
+      // 처리 안 한 거절은 Node가 uncaughtException으로 올려 종료한다. SDK의 거절 통합은 AbortError를 삼켜 서버를 살려 둔다.
       Sentry.linkedErrorsIntegration(),
     ],
     dataCollection,
-    beforeSend: (event) => scrubEvent(event),
+    beforeSend: (event, hint) => scrubEvent(event, hint?.originalException),
     maxBreadcrumbs: 0,
     tracePropagationTargets: [],
     sendClientReports: false,

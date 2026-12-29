@@ -20,14 +20,14 @@ const ALLOWED_TAGS = ['area', 'code', 'status', 'requestId', 'jobId', 'assetId']
 export function shouldReport(error: unknown, { aborted }: { aborted: boolean }): boolean {
   if (aborted) return false;
   if (!error || typeof error !== 'object') return true;
-  const { name, type, status } = error as { name?: unknown; type?: unknown; status?: unknown };
+  const { name, expose, status } = error as { name?: unknown; expose?: unknown; status?: unknown };
   if (typeof name === 'string' && IGNORED_NAMES.has(name)) return false;
   if (error instanceof AppError) {
     return error.statusCode >= 500 && !EXPECTED_CODES.has(error.code) && !error.code.endsWith('_NOT_CONFIGURED');
   }
-  // 잘못된 요청 본문(body-parser)이나 주소 인코딩 오류. 상류 API의 4xx(키 만료 등)는 남긴다.
+  // 잘못 보낸 본문·업로드(http-errors는 expose를 붙인다)나 주소 인코딩 오류. 상류 API의 4xx(키 만료 등)는 남긴다.
   const badRequest = typeof status === 'number' && status >= 400 && status < 500;
-  return !(badRequest && (typeof type === 'string' || name === 'URIError'));
+  return !(badRequest && (typeof expose === 'boolean' || name === 'URIError'));
 }
 
 /** 주소의 쿼리·해시와 공유 토큰을 지운다. 인라인 스크립트 오류는 파일 이름이 페이지 주소다. */
@@ -37,8 +37,36 @@ function scrubPath(path: string): string {
 
 const optionalPath = (path: string | undefined) => (path === undefined ? undefined : scrubPath(path));
 
+/** stack에서 메시지 뒤, 곧 실제 호출 위치만 남긴다. 메시지를 만든 뒤 바꿔 stack에 없으면 가를 수 없어 비운다. */
+function callSites(error: object): string | undefined {
+  const { stack, message } = error as { stack?: unknown; message?: unknown };
+  if (typeof stack !== 'string') return undefined;
+  const text = typeof message === 'string' ? message : '';
+  const start = stack.indexOf(text);
+  return start < 0 ? '' : stack.slice(start + text.length);
+}
+
+/** 원인(cause)과 묶음(AggregateError)까지의 호출 위치. stack 있는 오류가 없으면 undefined. */
+function chainCallSites(original: unknown): string | undefined {
+  const queue = [original];
+  const seen = new Set<unknown>();
+  const sites: string[] = [];
+  while (queue.length > 0 && seen.size < 20) {
+    const item = queue.shift();
+    if (!item || typeof item !== 'object' || seen.has(item)) continue;
+    seen.add(item);
+    const site = callSites(item);
+    if (site !== undefined) sites.push(site);
+    const { cause, errors } = item as { cause?: unknown; errors?: unknown };
+    queue.push(cause, ...(Array.isArray(errors) ? errors : []));
+  }
+  return sites.length > 0 ? sites.join('\n') : undefined;
+}
+
 /** 허용한 항목만 새 이벤트에 옮긴다. 메시지·요청·사용자·변수·소스 줄은 옮기지 않는다. */
-export function scrubEvent(event: ErrorEvent): ErrorEvent {
+export function scrubEvent(event: ErrorEvent, original?: unknown): ErrorEvent {
+  // Sentry는 메시지 안의 "at …"도 프레임으로 읽어, 실제 호출 위치에 있는 것만 남긴다.
+  const sites = chainCallSites(original);
   // 태그 값도 식별자 모양만 남긴다(x-request-id는 요청한 쪽이 정할 수 있다).
   const tags = Object.fromEntries(Object.entries(event.tags ?? {}).filter(([key, value]) => ALLOWED_TAGS.includes(key) && /^[\w-]{1,64}$/.test(String(value))));
   const code = typeof tags.code === 'string' && /^[A-Z][A-Z0-9_]*$/.test(tags.code) ? tags.code : '[removed]';
@@ -72,7 +100,7 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
           is_exception_group: mechanism.is_exception_group,
         },
         stacktrace: stacktrace && {
-          frames: stacktrace.frames?.map(({ filename, abs_path, function: name, module, lineno, colno, in_app }) => ({
+          frames: stacktrace.frames?.filter(({ filename, lineno, colno }) => sites === undefined || sites.includes(`${filename}:${lineno}:${colno}`)).map(({ filename, abs_path, function: name, module, lineno, colno, in_app }) => ({
             filename: optionalPath(filename),
             abs_path: optionalPath(abs_path),
             function: name,
@@ -107,8 +135,10 @@ export function createReporter({ capture, aborted, now = Date.now }: { capture: 
       if (sentToday >= DAILY_LIMIT) return;
 
       const safe = safeLogError(error);
-      const frame = error instanceof Error ? error.stack?.split('\n').find((line) => line.trim().startsWith('at '))?.trim() : undefined;
-      const key = [area, safe.type, safe.code, frame].join('|');
+      // 한 줄만 보면 공용 도우미(unwrapRow 등)를 지난 서로 다른 실패가 하나로 묶인다.
+      const sites = error instanceof Error ? callSites(error) : undefined;
+      const where = sites?.split('\n').map((line) => line.trim()).filter((line) => line.startsWith('at ')).slice(0, 3);
+      const key = [area, safe.type, safe.code, ...(where ?? [])].join('|');
       const previous = lastSent.get(key);
       if (previous !== undefined && time - previous < REPEAT_WINDOW_MS) return;
       lastSent.set(key, time);

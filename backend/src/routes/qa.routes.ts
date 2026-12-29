@@ -29,7 +29,8 @@ function receiveExportedPngs(req: Request, res: Response, next: NextFunction) {
         ? new AppError('FILE_TOO_LARGE', { field: err.field }, '검사할 이미지는 한 장에 5 MB까지 보낼 수 있습니다.')
         : new AppError('INVALID_REQUEST', { reason: err.code }, '검사 요청 형식이 올바르지 않습니다.'));
     }
-    next(err);
+    // busboy의 해석 오류(경계 없음, 중간에 끊김)는 잘못 보낸 요청이다. 응답은 그대로 두고 Sentry에서만 뺀다.
+    next(err instanceof Error ? Object.assign(err, { status: 400, expose: true }) : err);
   });
 }
 

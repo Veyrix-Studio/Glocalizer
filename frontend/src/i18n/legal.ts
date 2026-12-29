@@ -8,7 +8,7 @@ interface LegalLocale {
 
 export const LEGAL_EFFECTIVE_DATE = '2026-10-28'
 // 개인정보처리방침만 바뀐 날. 머지(배포)하는 날짜로 맞춘다.
-export const PRIVACY_EFFECTIVE_DATE = '2026-12-29'
+export const PRIVACY_EFFECTIVE_DATE = '2026-12-30'
 export const LEGAL_CONTACT = 'veyrix0816@gmail.com'
 
 export const legalDict: Record<SiteLang, LegalLocale> = {

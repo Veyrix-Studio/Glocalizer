@@ -1,3 +1,5 @@
+// 첫 import여야 앱을 불러오다 난 오류도 잡는다.
+import { monitoringRootOptions } from './lib/monitoring'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
@@ -5,7 +7,7 @@ import './experience.css'
 import App, { PRERENDERED_PAGES } from './App.tsx'
 
 const container = document.getElementById('root')!
-const render = () => createRoot(container).render(
+const render = () => createRoot(container, monitoringRootOptions()).render(
   <StrictMode>
     <App />
   </StrictMode>,

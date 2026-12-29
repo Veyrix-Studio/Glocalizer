@@ -42,6 +42,13 @@ const framed = (original) => scrubEvent({ exception: { values: [{ type: 'TypeErr
   { filename: 'https://x/a.js', function: 'f', lineno: 5, colno: 6 },
 ] } }] } }, original).exception.values[0].stacktrace.frames
 assert.deepEqual(framed(leaky).map((frame) => frame.filename), ['https://x/a.js'])
+// React가 원인으로 붙이는 컴포넌트 스택은 머리글(종류: 메시지) 없이 "at"부터 시작한다. 메시지가 섞일 자리가 없다.
+const component = Object.assign(new Error('boom'), { stack: '\n    at Foo (https://x/a.js:7:8)' })
+const rendered = Object.assign(new TypeError('boom', { cause: component }), { stack: 'TypeError: boom\n    at f (https://x/a.js:5:6)' })
+assert.equal(framed(rendered).length, 1)
+assert.equal(scrubEvent({ exception: { values: [{ type: 'Error', stacktrace: { frames: [
+  { filename: 'https://x/a.js', function: 'Foo', lineno: 7, colno: 8 },
+] } }] } }, rendered).exception.values[0].stacktrace.frames.length, 1)
 // Safari·Firefox의 stack에는 메시지가 없어 프레임을 그대로 둔다.
 assert.equal(framed(Object.assign(new TypeError('a'), { stack: 'f@https://x/a.js:5:6' })).length, 3)
 assert.equal(shouldReportClientError('text'), true)

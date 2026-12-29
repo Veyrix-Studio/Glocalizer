@@ -26,6 +26,8 @@ const optionalPath = (path: string | undefined) => (path === undefined ? undefin
 function callSites(error: object): string | undefined {
   const { stack, message } = error as { stack?: unknown; message?: unknown }
   if (typeof stack !== 'string' || !/^\s+at /m.test(stack)) return undefined
+  // React의 컴포넌트 스택은 머리글 없이 "at"부터라 메시지가 섞일 자리가 없다.
+  if (/^\n\s+at /.test(stack)) return stack
   const text = typeof message === 'string' ? message : ''
   const start = stack.indexOf(text)
   return start < 0 ? '' : stack.slice(start + text.length)

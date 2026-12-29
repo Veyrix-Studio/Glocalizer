@@ -5,9 +5,12 @@ import { safeLogError } from '../utils/log-error.js';
 
 const REDACTED = '[REDACTED]';
 
-/** 주소에 실린 비밀값(메일 링크의 ?token=)을 가린다. 나머지 쿼리는 디버깅에 쓰도록 남긴다. */
+/**
+ * 주소에 실린 비밀값(메일 링크의 ?token=, 공유 링크의 /share/:token)을 가린다. 나머지는 디버깅에 쓰도록 남긴다.
+ * Express 경로는 대소문자를 구분하지 않으므로 여기서도 구분하지 않는다.
+ */
 export function redactUrl(url: string): string {
-  return url.replace(/([?&]token=)[^&#]*/gi, `$1${REDACTED}`);
+  return url.replace(/([?&]token=)[^&#]*/gi, `$1${REDACTED}`).replace(/(\/share\/)[^/?#]+/gi, `$1${REDACTED}`);
 }
 
 /**

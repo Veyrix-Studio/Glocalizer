@@ -4,7 +4,7 @@ import { pino } from 'pino';
 import { pinoHttp } from 'pino-http';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { httpLoggerOptions } from '../../src/config/http-logger.js';
+import { httpLoggerOptions, redactUrl } from '../../src/config/http-logger.js';
 
 async function loggedLines(url: string, headers: Record<string, string> = {}) {
   const lines: string[] = [];
@@ -30,5 +30,24 @@ describe('요청 로그', () => {
   it('로그인 헤더도 계속 가린다', async () => {
     const log = await loggedLines('/api/v1/auth/me/export.zip', { Authorization: 'Bearer LOGINTOKEN' });
     expect(log).not.toContain('LOGINTOKEN');
+  });
+
+  it.each([
+    ['/api/v1/share/SECRETTOKEN', '/api/v1/share/[REDACTED]'],
+    ['/API/V1/SHARE/SECRETTOKEN', '/API/V1/SHARE/[REDACTED]'],
+    ['/api/v1/share/SECRETTOKEN/', '/api/v1/share/[REDACTED]/'],
+    ['/api/v1/share/SECRETTOKEN/extra?keep=1', '/api/v1/share/[REDACTED]/extra?keep=1'],
+    ['/share/SECRETTOKEN', '/share/[REDACTED]'], // 프론트 공유 링크 주소가 API로 잘못 온 경우
+  ])('경로의 공유 토큰을 가린다: %s', (url, expected) => {
+    expect(redactUrl(url)).toBe(expected);
+  });
+
+  it.each([
+    '/api/v1/projects/a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d/share',
+    '/api/v1/projects/a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d/share?keep=1',
+    '/api/v1/auth/sessions/a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d',
+    '/api/v1/ogq/stickers?query=share&limit=5',
+  ])('비밀값이 없는 주소는 그대로 둔다: %s', (url) => {
+    expect(redactUrl(url)).toBe(url);
   });
 });

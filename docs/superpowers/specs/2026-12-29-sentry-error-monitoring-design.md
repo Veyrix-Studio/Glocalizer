@@ -38,7 +38,7 @@
 | `middleware/error.middleware.ts` | 500 이상인 두 갈래 |
 | `ocr/ocr-pipeline.service.ts` | 이미지 OCR 실패, 주력 OCR 대체 발생(warning) |
 | `image/cleanup.service.ts` | 이미지 정리 실패 |
-| `ai/localization/localization.service.ts` | 번역 미완료(이미지당 1건) |
+| `ai/localization/localization.service.ts` | 재시도 뒤에도 실패한 번역(반복 제한 적용) |
 | `services/generation.service.ts` | 이미지 생성 실패 |
 | `workers/job-runner.ts` | 작업 실패(취소·임대 상실 분기 뒤) |
 | 기존 `logger.error` 자리 | 워커, 정리 작업, 시작·종료 실패 |

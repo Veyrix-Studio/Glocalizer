@@ -1,3 +1,5 @@
+// 첫 import여야 시작 중에 난 오류도 잡는다.
+import { flushMonitoring, reportError } from './config/monitoring.js';
 import { checkServiceDependencies } from './repositories/health.repository.js';
 import { startGenerationWorker } from './workers/generation-worker.js';
 import type { Server } from 'node:http';
@@ -17,9 +19,12 @@ function installShutdownHandlers(server: Server): void {
     logger.info({ signal }, 'Graceful shutdown 시작');
     try {
       await shutdownServer(server);
+      await flushMonitoring();
       process.exit(0);
     } catch (err) {
       logger.error({ err }, 'Graceful shutdown 실패');
+      reportError(err, { area: 'lifecycle' });
+      await flushMonitoring();
       process.exit(1);
     }
   };
@@ -44,7 +49,9 @@ async function main() {
   installShutdownHandlers(server);
 }
 
-main().catch((err) => {
+main().catch(async (err) => {
   logger.error({ err }, 'Failed to start server');
+  reportError(err, { area: 'lifecycle' });
+  await flushMonitoring();
   process.exit(1);
 });

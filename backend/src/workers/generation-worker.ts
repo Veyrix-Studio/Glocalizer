@@ -6,6 +6,7 @@ import { processGenerationImage, type GenerationImage } from '../services/genera
 import { unwrapNullableRow, unwrapRow } from '../utils/db-result.js';
 import { withTask } from '../utils/task-context.js';
 import { startHeartbeat } from '../utils/heartbeat.js';
+import { reportError } from '../config/monitoring.js';
 let stopped = true;
 let activeLoops: Promise<void>[] = [];
 export function startGenerationWorker() {
@@ -30,7 +31,7 @@ async function loop() {
         });
         continue;
       }
-    } catch (err) { logger.error({ err }, 'Generation worker failed'); }
+    } catch (err) { logger.error({ err }, 'Generation worker failed'); reportError(err, { area: 'worker' }); }
     if (!stopped) await new Promise(resolve => setTimeout(resolve, env.WORKER_POLL_INTERVAL_MS));
   }
 }

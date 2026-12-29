@@ -5,6 +5,7 @@ import { unwrapRow, unwrapVoid } from '../utils/db-result.js';
 import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import { runExpiredProjectsCleanup } from './cleanup-expired.job.js';
+import { reportError } from '../config/monitoring.js';
 
 let active: Promise<void> | null = null;
 let intervalHandle: NodeJS.Timeout | null = null;
@@ -28,6 +29,7 @@ export function startExpiredProjectsSweep(): void {
       }
     } catch (err) {
       logger.error({ err }, '만료 프로젝트 정리 중 오류');
+      reportError(err, { area: 'worker' });
     }
   };
 

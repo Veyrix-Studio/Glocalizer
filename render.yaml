@@ -72,6 +72,9 @@ services:
         value: 90000
       - key: LOG_LEVEL
         value: info
+      # 에러 수집(Sentry) DSN. 비우면 아무것도 보내지 않는다. 값은 대시보드에서 넣는다.
+      - key: SENTRY_DSN
+        sync: false
       # 대회 사무국이 제공한 OGQ 마켓 API 키. 값은 Render 대시보드 → glocalizer-api →
       # Environment에서 직접 입력해야 한다(이 파일에는 실제 키를 적지 않는다). 미설정 시
       # OGQ 연동 기능(랜딩 예시 갤러리·샘플 체험·출시 검토)만 503으로 비활성화된다.

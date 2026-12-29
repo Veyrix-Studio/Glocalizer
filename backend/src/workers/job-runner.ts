@@ -6,6 +6,7 @@ import { LeaseLostError } from '../repositories/job-mutation.js';
 import { withTask, taskSignal } from '../utils/task-context.js';
 import { startHeartbeat } from '../utils/heartbeat.js';
 import type { JobRow } from '../types/job.js';
+import { reportError } from '../config/monitoring.js';
 let activeJobCount=0;
 export async function waitForActiveJobs(timeoutMs:number):Promise<boolean>{
  const deadline=Date.now()+timeoutMs;
@@ -28,6 +29,7 @@ export async function processClaimedJob(job:JobRow):Promise<void>{
     const {code,message}=describeError(err,'INTERNAL_ERROR','작업 처리 중 알 수 없는 오류가 발생했습니다.');
     const outcome=await markJobFailedOrRequeue(job,code,message);
     logger.warn({err,jobId:job.id,outcome},'Job failed');
+    reportError(err,{area:'job',tags:{jobId:job.id}});
    }finally{stopHeartbeat();}
   });
  }finally{activeJobCount--;}

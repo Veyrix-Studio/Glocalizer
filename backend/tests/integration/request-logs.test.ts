@@ -6,6 +6,10 @@ vi.mock('../../src/config/logger.js', async () => {
   const { safeLogError } = await import('../../src/utils/log-error.js');
   return { logger: pino({ level: 'info', serializers: { err: safeLogError } }, { write: (chunk: string) => logs.push(chunk) }) };
 });
+vi.mock('../../src/repositories/project.repository.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../src/repositories/project.repository.js')>()),
+  findProjectByShareTokenHash: vi.fn().mockResolvedValue(null),
+}));
 const { createApp } = await import('../../src/app.js');
 const app = createApp();
 afterEach(() => { logs.length = 0; });
@@ -26,5 +30,12 @@ describe('HTTP log privacy', () => {
     const text = logs.join('');
     for (const secret of ['synthetic-account-token', 'synthetic-project-token', 'synthetic-admin-key', 'synthetic-cookie']) expect(text).not.toContain(secret);
     expect(text).toContain('[REDACTED]');
+  });
+  it('does not log the share token carried in the path', async () => {
+    const res = await request(app).get('/api/v1/share/synthetic-share-token?keep=1');
+    expect(res.status).toBe(404);
+    const text = logs.join('');
+    expect(text).not.toContain('synthetic-share-token');
+    expect(text).toContain('/api/v1/share/[REDACTED]?keep=1');
   });
 });

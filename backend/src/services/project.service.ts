@@ -9,6 +9,7 @@ import { deleteProjectRow, insertProject } from '../repositories/project.reposit
 import type { CreateProjectInput } from '../schemas/project.schema.js';
 import { generateProjectToken, hashProjectToken } from '../utils/hash.js';
 import { mapWithConcurrency } from '../utils/concurrency.js';
+import { reportError } from '../config/monitoring.js';
 
 const MIME_EXTENSIONS: Record<string, string> = {
   'image/png': 'png',
@@ -102,6 +103,7 @@ export async function createProject(input: CreateProjectInput, ownerId?: string,
         await deleteProjectRow(projectId);
       } catch (cleanupError) {
         logger.error({ err: cleanupError, projectId }, '프로젝트 생성 실패 후 DB 정리 실패');
+        reportError(cleanupError, { area: 'worker' });
       }
     }
     throw error;

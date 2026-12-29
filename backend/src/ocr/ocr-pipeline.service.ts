@@ -19,6 +19,7 @@ import { editSimilarity, selectConsensusRegions, type ConsensusRegion } from './
 import { shouldCrossCheckWithPaddle, shouldRunFallbackVariants, shouldUseVisionFallback } from './ocr-quality.js';
 import { requestVisionOcr } from './vision-fallback.service.js';
 import type { OcrProvider } from './ocr-provider.types.js';
+import { reportError } from '../config/monitoring.js';
 
 // Luna는 같은 이미지도 호출마다 다르게 읽을 수 있고(비결정성), 자체 confidence는 오독일 때도
 // 높게 나와 신뢰 신호로 쓸 수 없다는 걸 실측으로 확인했다(2026-09-17, "덩실 덩"→"멍실멍" 오독
@@ -156,6 +157,7 @@ async function recognizeAsset(asset: AssetRow): Promise<void> {
     } catch (error) {
       if (!fallbackProvider) throw error;
       logger.warn({ err: error, assetId: asset.id, provider: provider.name }, 'OCR 주력 provider 처리 중 오류, PaddleOCR로 대체합니다.');
+      reportError(error, { area: 'ocr-fallback', level: 'warning', tags: { assetId: asset.id } });
       activeProvider = fallbackProvider;
       primaryRegions = normalizeProviderRegions(fallbackProvider.name, await recognizeWithCache(fallbackProvider, primaryVariant.content));
     }
@@ -242,6 +244,7 @@ async function recognizeAsset(asset: AssetRow): Promise<void> {
     await replaceOcrRegions(asset.id, regions);
     await updateAsset(asset.id, { status: 'ocr', stage: needsManualReview ? 'ocr-review' : 'recognizing', progress: 55 });
   } catch (error) {
+    reportError(error, { area: 'ocr', tags: { assetId: asset.id } });
     const { code, message } = describeError(error, 'OCR_PROVIDER_FAILED', 'OCR 처리 중 알 수 없는 오류가 발생했습니다.');
     await updateAsset(asset.id, { status: 'failed', stage: 'recognizing', errorCode: code, errorMessage: message });
   }

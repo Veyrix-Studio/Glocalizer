@@ -16,6 +16,7 @@ import { OCR_AUTO_APPROVE_SCORE } from '../ocr/ocr-consensus.service.js';
 import { CAPTION_REGION_SOURCE } from '../types/ocr.js';
 import { mapWithConcurrency } from '../utils/concurrency.js';
 import { logger } from '../config/logger.js';
+import { reportError } from '../config/monitoring.js';
 
 const METHOD_PRIORITY: CleanupResult['method'][] = [
   'manual-required',
@@ -165,6 +166,7 @@ export async function runCleanupForAsset(asset: AssetRow): Promise<CleanupResult
       ...(hasAutomaticCleanup ? { cleanedImagePath: cleanedPath } : {}),
     };
   } catch (err) {
+    reportError(err, { area: 'cleanup', tags: { assetId: asset.id } });
     const { code: errorCode, message: errorMessage } = describeError(err, 'IMAGE_CLEANUP_FAILED', '이미지 정리 중 알 수 없는 오류가 발생했습니다.');
     await updateAsset(asset.id, { status: 'failed', stage: 'cleaning', errorCode, errorMessage });
     return { assetId: asset.id, method: 'manual-required', quality: 'low', needsManualCleanup: true };

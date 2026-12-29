@@ -8,6 +8,7 @@ import { supabase } from '../config/supabase.js';
 import { AppError } from '../errors/app-error.js';
 import { createSignedUrl, downloadFromStorage, uploadToStorage } from '../repositories/storage.repository.js';
 import { unwrapList, unwrapNullableRow, unwrapRow, unwrapVoid } from '../utils/db-result.js';
+import { reportError } from '../config/monitoring.js';
 
 export interface StickerPlanItem { slot: number; pose: string; caption: string }
 export interface GenerationProject { deleting_at?: string | null; id: string; owner_id: string; prompt: string; name: string | null; reference_path: string | null; confirmed: boolean; created_at: string; day: string; status: 'active'|'completed'; completed_at: string|null; plan: StickerPlanItem[]; selected_slots: number[] | null }
@@ -259,6 +260,7 @@ export async function processGenerationImage(job: GenerationImage) {
   const style=await autoCaptionStyle(png,job.caption);
   await mutate({status:'completed',path,caption_style:style,elapsed_ms:Date.now()-started});
  } catch(error) {
+  reportError(error, { area: 'generation', tags: { jobId: job.id } });
   if (!taskSignal().aborted) await mutate({status:'failed',error:error instanceof AppError?error.message:'이미지 생성이 중단됐습니다. 선택 재생성으로 다시 시도해주세요.',elapsed_ms:Date.now()-started});
  }
 }

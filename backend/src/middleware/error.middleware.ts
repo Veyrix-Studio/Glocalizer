@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { AppError } from '../errors/app-error.js';
 import { ERROR_CODES } from '../errors/error-codes.js';
+import { reportError } from '../config/monitoring.js';
 
 export function notFoundHandler(req: Request, res: Response) {
   res.status(ERROR_CODES.NOT_FOUND.status).json({
@@ -28,6 +29,7 @@ export function errorMiddleware(err: unknown, req: Request, res: Response, _next
     const definition = ERROR_CODES[err.code];
     if (err.statusCode >= 500) {
       req.log?.error({ err, code: err.code }, definition.message);
+      reportError(err, { area: 'api', tags: { requestId: String(req.id) } });
     } else {
       req.log?.warn({ code: err.code }, definition.message);
     }
@@ -55,6 +57,7 @@ export function errorMiddleware(err: unknown, req: Request, res: Response, _next
   }
 
   req.log?.error({ err }, 'Unhandled error');
+  reportError(err, { area: 'api', tags: { requestId: String(req.id) } });
   res.status(ERROR_CODES.INTERNAL_ERROR.status).json({
     error: {
       code: 'INTERNAL_ERROR',

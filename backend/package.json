@@ -38,6 +38,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "dependencies": {
+    "@sentry/node": "11.29.0",
     "@supabase/supabase-js": "^2.110.2",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",

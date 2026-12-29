@@ -5,6 +5,7 @@ import { unwrapNullableRow, unwrapRow, unwrapVoid } from '../utils/db-result.js'
 import { withTask, taskSignal, withoutTask } from '../utils/task-context.js';
 import { startHeartbeat } from '../utils/heartbeat.js';
 import { logger } from '../config/logger.js';
+import { reportError } from '../config/monitoring.js';
 interface DeletionTask { id: string; target_id: string; paths: string[]; auth_user_id: string | null; lease_token: string }
 async function processDeletion(task: DeletionTask): Promise<void> {
   const controller = new AbortController();
@@ -20,7 +21,7 @@ async function processDeletion(task: DeletionTask): Promise<void> {
       if (!unwrapRow<boolean>(await supabase.rpc('finish_deletion', {p_id: task.id, p_lease: task.lease_token}), '삭제 완료 처리 실패')) throw new Error('Deletion lease lost');
     } catch (error) {
       // Keep the immutable manifest even after partial storage deletion.
-      await withoutTask(async () => unwrapVoid(await supabase.rpc('finish_deletion', {p_id: task.id, p_lease: task.lease_token, p_error: error instanceof Error ? error.message : '삭제 실패'}), '삭제 재시도 저장 실패')).catch(err => logger.error({err, taskId: task.id}, '삭제 재시도 저장 실패'));
+      await withoutTask(async () => unwrapVoid(await supabase.rpc('finish_deletion', {p_id: task.id, p_lease: task.lease_token, p_error: error instanceof Error ? error.message : '삭제 실패'}), '삭제 재시도 저장 실패')).catch(err => { logger.error({err, taskId: task.id}, '삭제 재시도 저장 실패'); reportError(err, { area: 'worker' }); });
       throw error;
     } finally { stop(); }
   });

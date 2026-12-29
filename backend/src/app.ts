@@ -4,6 +4,7 @@ import { pinoHttp } from 'pino-http';
 import { env } from './config/env.js';
 import { httpLoggerOptions } from './config/http-logger.js';
 import { logger } from './config/logger.js';
+import { DisallowedOriginError } from './errors/disallowed-origin-error.js';
 import { errorMiddleware, notFoundHandler } from './middleware/error.middleware.js';
 import { maintenanceMiddleware } from './middleware/maintenance.middleware.js';
 import { rateLimitMiddleware } from './middleware/rate-limit.middleware.js';
@@ -31,7 +32,7 @@ export function createApp() {
           callback(null, true);
           return;
         }
-        callback(new Error('허용되지 않은 frontend origin입니다.'));
+        callback(new DisallowedOriginError());
       },
     }),
   );

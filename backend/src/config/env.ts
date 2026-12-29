@@ -18,6 +18,8 @@ export const adminEmailsSchema = z
 export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
+  // 에러 수집(Sentry) 주소. 운영에만 넣는다. 비어 있으면 아무것도 보내지 않는다.
+  SENTRY_DSN: z.string().optional().transform((value) => (value ? value : undefined)),
   FRONTEND_ORIGIN: z.string().default('http://localhost:5173'),
 
   SUPABASE_URL: z.string().url(),

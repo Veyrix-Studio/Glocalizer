@@ -2,6 +2,7 @@ import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import { requeueStaleRunningJobs } from '../repositories/job.repository.js';
 import { processNextJob } from './job-runner.js';
+import { reportError } from '../config/monitoring.js';
 
 let stopped = true;
 let activeLoop: Promise<void> | null = null;
@@ -25,6 +26,7 @@ async function loop(): Promise<void> {
       processed = await processNextJob();
     } catch (err) {
       logger.error({ err }, 'Worker 루프에서 처리되지 않은 오류');
+      reportError(err, { area: 'worker' });
     }
 
     if (!processed) {
@@ -46,6 +48,7 @@ export function startWorker(): void {
       if (recoveredCount > 0) logger.warn({ recoveredCount }, '중단된 job을 복구 큐에 넣었습니다.');
     } catch (err) {
       logger.error({ err }, '중단된 job 복구 실패');
+      reportError(err, { area: 'worker' });
     }
     await loop();
   })().finally(() => { activeLoop = null; });

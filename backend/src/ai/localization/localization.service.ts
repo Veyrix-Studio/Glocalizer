@@ -23,6 +23,7 @@ import { getTranslationProvider } from '../../translation/translation-provider.j
 import { validateTranslationResult } from './localization-validator.js';
 import type { LocalizationBatchInput } from './localization-provider.types.js';
 import type { TranslationExecutionContext } from '../../translation/translation-provider.types.js';
+import { reportError } from '../../config/monitoring.js';
 import {
   createTranslationContext,
   checkExecution,
@@ -99,7 +100,11 @@ export async function localizeRegionForLanguages(
     },
     'Translation operation outcome',
   );
+  // 응답에는 원래 오류를 싣지 않는다. 재시도까지 실패한 것만 보고하려고 따로 들고 있는다.
+  const failures = new WeakMap<LanguageTranslationResult, unknown>();
   const finish = (results: LanguageTranslationResult[]) => {
+    const failed = results.find((result) => result.status === 'failed');
+    if (failed) reportError(failures.get(failed), { area: 'translation' });
     logger.info(
       {
         event: 'translation_operation',
@@ -128,7 +133,9 @@ export async function localizeRegionForLanguages(
       'TRANSLATION_PROVIDER_FAILED',
       '번역 처리 중 알 수 없는 오류가 발생했습니다.',
     );
-    return { languageCode, status: 'failed', errorCode, errorMessage };
+    const result: LanguageTranslationResult = { languageCode, status: 'failed', errorCode, errorMessage };
+    failures.set(result, error);
+    return result;
   };
 
   const persistResult = async (

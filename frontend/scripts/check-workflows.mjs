@@ -30,6 +30,8 @@ async function expectSaved(check) {
   for (let i = 0; i < 50 && !check(); i++) await new Promise(resolve => setTimeout(resolve, 100))
   assert.equal(check(), true)
 }
+// 에디터의 규격, 미리보기, PNG, ZIP은 오른쪽 위 다운로드 메뉴 안에 있다.
+const openEditorDownload = page => page.getByRole('button', { name: '다운로드', exact: true }).click()
 async function setup({ width = 1280, count = 8, me = 200, signedIn = true, voice = true } = {}) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, acceptDownloads: true })
   const state = { workspace: workspace(count), saves: [], downloads: [], batchPosts: 0, authPosts: 0, me }
@@ -104,8 +106,10 @@ try {
       await noOverflow(page, `${path} ${width}`)
       await page.screenshot({ path: `/tmp/glocalizer-workflows/${path.split('?')[0].slice(1)}-${width}.png`, fullPage: true })
       if (path === '/editor' || path === '/result') {
-        if (path === '/editor') await page.getByRole('button', { name: '다운로드 미리보기', exact: true }).click()
-        else await page.locator('img[src^="blob:"]').first().click()
+        if (path === '/editor') {
+          await openEditorDownload(page)
+          await page.getByRole('button', { name: '다운로드 미리보기', exact: true }).click()
+        } else await page.locator('img[src^="blob:"]').first().click()
         await page.getByRole('dialog').waitFor()
         await page.getByRole('dialog').locator('img[src^="blob:"]').waitFor()
         await noOverflow(page, `${path} modal ${width}`)
@@ -259,6 +263,7 @@ try {
     const unmountBefore = await page.evaluate(() => window.__speech.cancellations)
     // Use SPA navigation through the completion preview's PNG download.
     const event = page.waitForEvent('download')
+    await openEditorDownload(page)
     await page.getByRole('button', { name: /PNG 저장/ }).filter({ visible: true }).click()
     await event
     await page.waitForURL('**/result')
@@ -373,6 +378,7 @@ try {
     await page.screenshot({ path: '/tmp/glocalizer-workflows/editor-dark-outlined.png' })
     await expectSaved(() => state.saves.some(save => save.style?.strokeOn === true && save.style?.strokeColor === '#FFFFFF'))
     const event = page.waitForEvent('download')
+    await openEditorDownload(page)
     await page.getByRole('button', { name: /PNG 저장/ }).filter({ visible: true }).click()
     const { data, info } = await sharp(await readFile(await (await event).path())).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
     assert.equal(data[3], 0, 'exported corner stays transparent with the dark preview on')
@@ -384,6 +390,7 @@ try {
     const { context, page } = await setup({ count: 2 })
     await page.goto(`${base}/editor`, { waitUntil: 'domcontentloaded' })
     await page.locator('textarea').first().waitFor()
+    await openEditorDownload(page)
     await page.getByRole('button', { name: '다운로드 미리보기', exact: true }).click()
     const dialog = page.getByRole('dialog')
     await dialog.waitFor()
@@ -446,6 +453,7 @@ try {
     assert.equal((await sharp(state.thumbnails.at(-1)).metadata()).format, 'png')
     await input.fill('Saved on leave')
     await page.waitForTimeout(800)
+    await openEditorDownload(page)
     await page.getByRole('button', { name: /전체 ZIP/ }).filter({ visible: true }).waitFor()
     await page.evaluate(() => { history.pushState({}, '', '/dashboard'); dispatchEvent(new PopStateEvent('popstate')) })
     await expectThumbnail(state, 3)
@@ -469,18 +477,19 @@ try {
     await page.goto(base + '/generate?project=gen-project')
     await page.locator('main summary').filter({ hasText: '표정·문구 23개 편집' }).click()
     await page.locator('.generation-plan-list input').first().waitFor()
-    await page.locator('details input').nth(4).fill('Unsaved pose')
+    const pose = page.getByLabel('표정과 포즈 4', { exact: true })
+    await pose.fill('Unsaved pose')
     // Wait for a real 4-second poll and prove the local edit remains.
     await page.waitForTimeout(4500)
-    assert.equal(await page.locator('details input').nth(4).inputValue(), 'Unsaved pose')
+    assert.equal(await pose.inputValue(), 'Unsaved pose')
     const queued = await page.evaluate(async plan => {
       const { enqueueRemainingGeneration } = await import('/src/lib/generationApi.ts')
-      return enqueueRemainingGeneration('workflow-token', 'gen-project', plan)
+      return enqueueRemainingGeneration('workflow-token', 'gen-project', plan, plan.map(item => item.slot))
     }, state.generation.plan)
     assert.equal(queued.recovered, true)
     assert.equal(state.batchPosts, 1)
     assert.deepEqual(state.queuedSlots, Array.from({ length: 21 }, (_, i) => i + 3))
-    await page.evaluate(async plan => (await import('/src/lib/generationApi.ts')).enqueueRemainingGeneration('workflow-token', 'gen-project', plan), state.generation.plan)
+    await page.evaluate(async plan => (await import('/src/lib/generationApi.ts')).enqueueRemainingGeneration('workflow-token', 'gen-project', plan, plan.map(item => item.slot)), state.generation.plan)
     assert.equal(state.batchPosts, 1)
     await context.close()
   }

@@ -52,11 +52,11 @@ export default function JapaneseSpeech({ text, itemKey }: { text: string; itemKe
     setPlaying(true)
     try { synth.speak(next) } catch { utterance.current = null; setPlaying(false); setFailed(true) }
   }
-  return <div className="mt-3">
+  return <>
     <Button type="button" onClick={toggle} disabled={!supported || !text.trim() || hasVoice === false} aria-pressed={playing} variant="outline" size="sm">
-      {playing ? <Square className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}{playing ? w.stop : w.listen}
+      {playing ? <Square className="h-4 w-4" aria-hidden="true" /> : <Volume2 className="h-4 w-4" aria-hidden="true" />}{playing ? w.stop : w.listen}
     </Button>
-    <label className="mt-2 flex min-h-11 items-center gap-2 text-xs"><input type="checkbox" checked={slow} disabled={playing} onChange={event => setSlow(event.target.checked)} />{{ ko: '느리게 듣기', en: 'Listen slowly', ja: 'ゆっくり聞く', zh: '慢速播放' }[lang]}</label>
-    {(!supported || hasVoice === false || failed) && <p role="status" className="mt-2 text-xs text-sub">{failed ? w.speechFailed : w.noVoice}</p>}
-  </div>
+    <label className="flex min-h-11 cursor-pointer items-center gap-2 px-1"><input type="checkbox" className="h-5 w-5 accent-ink" checked={slow} disabled={playing} onChange={event => setSlow(event.target.checked)} />{{ ko: '느리게 듣기', en: 'Listen slowly', ja: 'ゆっくり聞く', zh: '慢速播放' }[lang]}</label>
+    {(!supported || hasVoice === false || failed) && <p role="status" className="w-full text-xs text-sub">{failed ? w.speechFailed : w.noVoice}</p>}
+  </>
 }

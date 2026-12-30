@@ -3,8 +3,6 @@ import type { SiteLang } from './translations'
 const copy = {
   loading: ['이미지를 처리하는 중…', 'Processing images…', '画像を処理中…', '正在处理图片…'],
   // detect
-  detectTitle: ['이모티콘 {n}개를 올렸어요', 'You uploaded {n} stickers', 'スタンプを{n}枚アップロードしました', '已上传{n}张表情'],
-  detectSubtitle: ['번역할 언어를 고르고 시작하면 돼요.', 'Choose languages and start whenever you\'re ready.', '翻訳する言語を選んで開始しましょう。', '选择翻译语言后即可开始。'],
   bannerTitle: ['문구가 없는 이모티콘 {n}개를 찾았어요', 'We found {n} stickers with no caption', '文言のないスタンプを{n}枚見つけました', '发现{n}张没有文案的表情'],
   bannerDesc: ['AI가 표정과 동작을 분석해서 어울리는 한국어 문구를 추천해 드려요. 추가한 문구는 번역할 때 함께 현지화돼요.', 'AI analyzes the expression and pose to suggest a matching Korean caption. Added captions get localized along with the rest.', 'AIが表情と動作を分析して合う韓国語の文言を提案します。追加した文言は翻訳時に一緒にローカライズされます。', 'AI会分析表情和动作推荐合适的韩语文案，添加的文案会在翻译时一并本地化。'],
   skip: ['건너뛰기', 'Skip', 'スキップ', '跳过'],
@@ -16,14 +14,10 @@ const copy = {
   analyzeSubtitle: ['이모티콘마다 추천 문구를 골라주세요. 직접 고쳐 써도 돼요.', 'Pick a suggested caption for each sticker, or write your own.', 'スタンプごとに提案文言を選んでください。自由に書き換えても構いません。', '请为每张表情选择推荐文案，也可以自行修改。'],
   backToDetect: ['업로드로 돌아가기', 'Back to upload', 'アップロードに戻る', '返回上传'],
   reviewAllAtOnce: ['한 번에 검토하기', 'Review all at once', 'まとめて確認', '一次性查看'],
-  noCaptionCount: ['문구 없는 이모티콘 {n}', '{n} stickers with no caption', '文言のないスタンプ{n}', '{n}张无文案表情'],
-  editing: ['편집 중', 'Editing', '編集中', '编辑中'],
   waiting: ['추천 대기', 'Waiting', '待機中', '等待中'],
   analyzing: ['AI가 분석하는 중…', 'AI is analyzing…', 'AIが分析中…', 'AI正在分析…'],
   analyzeFailed: ['문구 추천에 실패했어요.', 'Could not get suggestions.', '文言の提案に失敗しました。', '获取文案推荐失败。'],
   retry: ['다시 시도', 'Retry', '再試行', '重试'],
-  original: ['원본', 'Original', '元画像', '原图'],
-  withCaption: ['문구 적용', 'With caption', '文言適用', '应用文案'],
   aiAnalysis: ['AI 분석 결과', 'AI analysis', 'AI分析結果', 'AI分析结果'],
   emotionLabel: ['감정', 'Emotion', '感情', '情绪'],
   actionLabel: ['동작', 'Action', '動作', '动作'],
@@ -51,6 +45,18 @@ const copy = {
   applyPending: ['완료를 확인하지 못했어요. 상태를 확인하면 문구를 중복 추가하지 않아요.', 'Completion is unconfirmed. Check status without adding the caption again.', '完了を確認できません。文言を再追加せず状態を確認できます。', '尚未确认完成，可查看状态，不会重复添加文案。'],
   checkStatus: ['상태 확인하고 계속', 'Check status and continue', '状態を確認して続行', '确认状态并继续'],
   openEditor: ['편집기에서 확인', 'Review in editor', 'エディターで確認', '在编辑器中确认'],
+  // 단계와 가까이에 적는 안내
+  stepDetect: ['이모티콘 확인', 'Check stickers', 'スタンプの確認', '查看表情'],
+  stepChoose: ['문구 고르기', 'Pick captions', '文言を選ぶ', '选择文案'],
+  stepApply: ['적용', 'Apply', '適用', '应用'],
+  skipHint: ['건너뛰면 문구 없이 편집기로 가요.', 'Skip to open the editor without captions.', 'スキップすると文言なしでエディターに進みます。', '跳过则不加文案，直接进入编辑器。'],
+  analyzingShort: ['분석 중', 'Analyzing', '分析中', '分析中'],
+  notChosen: ['문구 없음', 'No caption', '文言なし', '无文案'],
+  needChoice: ['문구를 하나 이상 고르면 검토할 수 있어요.', 'Pick at least one caption to review.', '文言を1つ以上選ぶと確認できます。', '至少选择一条文案后即可查看。'],
+  chosenCount: ['{total}개 중 {done}개에 문구를 골랐어요.', 'Captions picked for {done} of {total}.', '{total}枚中{done}枚の文言を選びました。', '已为{total}张中的{done}张选好文案。'],
+  applyHint: ['적용하면 편집기로 이어져요.', 'The editor opens once they’re applied.', '適用するとエディターに進みます。', '应用后会进入编辑器。'],
+  applyingHint: ['문구를 넣고 있어요. 이 화면을 닫지 말아 주세요.', 'Adding captions. Please keep this page open.', '文言を入れています。この画面を閉じないでください。', '正在添加文案，请不要关闭此页面。'],
+  resultHint: ['위 상태를 확인해 주세요.', 'Check the statuses above.', '上の状態を確認してください。', '请查看上方状态。'],
 } satisfies Record<string, [string, string, string, string]>
 
 export function captionSuggestCopy(lang: SiteLang) { const index = ({ ko: 0, en: 1, ja: 2, zh: 3 })[lang]; return Object.fromEntries(Object.entries(copy).map(([key, values]) => [key, values[index]])) as Record<keyof typeof copy, string> }

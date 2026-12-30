@@ -1,3 +1,4 @@
+import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import Modal from './Modal'
 import { fetchOgqStickers, type OgqSticker } from '../lib/api'
@@ -24,24 +25,33 @@ export default function OgqSamplePicker({ onClose, onSelect, selectingId }: OgqS
 
   return (
     <Modal onClose={onClose} labelledBy="ogq-sample-picker-title" closeLabel={t.commonClose}>
-      <h2 id="ogq-sample-picker-title" className="text-lg font-bold">{t.samplePickerTitle}</h2>
-      <p className="mt-1 text-sm font-medium text-sub">{t.samplePickerDesc}</p>
+      <h2 id="ogq-sample-picker-title" className="pr-10 text-xl font-bold">{t.samplePickerTitle}</h2>
+      <p className="mt-2 text-sm text-sub">{t.samplePickerDesc}</p>
 
-      {failed && <p className="mt-6 text-sm font-medium text-sub">{t.samplePickerError}</p>}
-      {!failed && stickers?.length === 0 && <p className="mt-6 text-sm font-medium text-sub">{t.samplePickerEmpty}</p>}
-      {!failed && stickers === null && <p className="mt-6 text-sm font-medium text-sub">{t.samplePickerLoading}</p>}
+      {failed && <p role="alert" className="mt-6 text-sm text-danger">{t.samplePickerError}</p>}
+      {!failed && stickers?.length === 0 && <p role="status" className="mt-6 text-sm text-sub">{t.samplePickerEmpty}</p>}
+      {!failed && stickers === null && (
+        <div role="status" className="localize-samples">
+          <span className="sr-only">{t.samplePickerLoading}</span>
+          {Array.from({ length: 6 }, (_, index) => <span key={index} aria-hidden="true" className="make-mat" />)}
+        </div>
+      )}
 
       {stickers && stickers.length > 0 && (
-        <div className="mt-5 grid max-h-[60vh] auto-rows-min grid-cols-2 gap-3 overflow-y-auto pr-1 sm:grid-cols-3">
-          {stickers.map(sticker => (
+        <div className="localize-samples">
+          {stickers.map((sticker, index) => (
             <button
               key={sticker.assetId}
               type="button"
+              aria-label={sticker.title || `${t.sampleTryLabel} ${index + 1}`}
+              aria-busy={selectingId === sticker.assetId}
+              data-selecting={selectingId === sticker.assetId}
               disabled={selectingId !== null}
               onClick={() => onSelect(sticker)}
-              className="relative aspect-square w-full overflow-hidden rounded-control border-2 border-line bg-card transition-colors hover:border-sub disabled:cursor-not-allowed disabled:opacity-50"
+              className="make-mat"
             >
-              <img src={sticker.thumbnailUrl} alt={sticker.title ?? ''} loading="lazy" className="absolute inset-0 h-full w-full object-contain p-2" />
+              <img src={sticker.thumbnailUrl} alt="" loading="lazy" />
+              {selectingId === sticker.assetId && <Loader2 className="animate-spin" aria-hidden="true" />}
             </button>
           ))}
         </div>

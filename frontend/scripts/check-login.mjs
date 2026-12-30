@@ -334,6 +334,24 @@ try {
     await context.close()
   }
 
+  // 로그인한 사람이 첫 주소로 들어오면, 서버가 답하기 전에도 랜딩 없이 대시보드가 바로 뜬다.
+  for (const path of ['/', '/?from=link']) {
+    const { context, page } = await setup({ signedIn: true })
+    let answer
+    const held = new Promise(resolve => { answer = resolve })
+    await context.route('**/api/v1/auth/me', async route => { await held; await route.fallback() })
+    await context.addInitScript(() => {
+      new MutationObserver(() => { if (document.querySelector('.landing-hero')) sessionStorage.setItem('sawLanding', '1') }).observe(document, { childList: true, subtree: true })
+    })
+    await page.goto(fixtureBase + path, { waitUntil: 'commit' })
+    await page.waitForURL('**/dashboard')
+    await page.locator('.dashboard-heading').waitFor()
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('sawLanding')), null, 'Signed-in home never renders the landing page')
+    answer()
+    checks.push(`signed-in ${path} opens the dashboard before the session check answers`)
+    await context.close()
+  }
+
   for (const me of [200, 401, 503]) {
     const { context, page, state } = await setup({ signedIn: true, me })
     await page.goto(fixtureBase + '/login?next=%2Farchive')

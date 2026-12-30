@@ -1,100 +1,41 @@
-import { Check, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
-import Button from '../Button'
+import { AlertTriangle, Check, Trash2 } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import type { EditorController } from './useEditor'
 
 export default function EditorFrames({ editor }: { editor: EditorController }) {
-  const {
-    items,
-    currentIdx,
-    doneIds,
-    e,
-    w,
-    selectItem,
-    goNext,
-    goPrev,
-    deleteItem,
-  } = editor
+  const { items, currentIdx, current, doneIds, e, w, selectItem, deleteItem } = editor
+  const listRef = useRef<HTMLDivElement>(null)
+  const done = items.filter(item => doneIds.includes(item.id)).length
+
+  // 이전·다음으로 옮겨도 고른 이모티콘이 목록에 보이게 한다. 페이지는 움직이지 않게 목록만 넘긴다.
+  useEffect(() => {
+    const list = listRef.current
+    const frame = list?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!list || !frame) return
+    const box = list.getBoundingClientRect(), item = frame.getBoundingClientRect()
+    const past = (start: number, end: number, from: number, to: number) => start < from ? start - from : end > to ? end - to : 0
+    const left = past(item.left - 48, item.right + 48, box.left, box.right), top = past(item.top - 48, item.bottom + 48, box.top, box.bottom)
+    if (left || top) list.scrollBy({ left, top })
+  }, [current.id])
 
   return (
-    <aside className="studio-editor-frames flex flex-col border-b border-line xl:border-b-0 xl:border-r">
-      <p className="px-4 pb-2 pt-3 text-xs font-bold text-sub xl:pt-4">
-        {e.emojiLabel} {items.length}{e.countUnit} · {e.doneLabel} {doneIds.length}{e.countUnit}
-      </p>
-      <div className="flex gap-1.5 overflow-x-auto px-2 pb-2 xl:flex-1 xl:flex-col xl:overflow-x-visible xl:overflow-y-auto xl:pb-0">
+    <aside className="ed-rail" aria-label={e.frames}>
+      <div className="ed-rail-head">
+        <p>{e.doneCount.replace('{n}', String(items.length)).replace('{d}', String(done))}</p>
+        <span className="ui-progress" aria-hidden="true"><i style={{ width: `${done / items.length * 100}%` }} /></span>
+      </div>
+      <button type="button" className="ed-icon ed-delete" onClick={() => deleteItem(Math.min(currentIdx, items.length - 1))} aria-label={`${current.name}: ${e.deleteEmoji}`} title={e.deleteEmoji}><Trash2 aria-hidden="true" /></button>
+      <div ref={listRef} className="ed-frames">
         {items.map((item, idx) => {
-          const active = idx === currentIdx
-          const done = doneIds.includes(item.id)
+          const active = idx === currentIdx, finished = doneIds.includes(item.id), review = item.analysis?.needsManualCleanup
+          const status = review ? w.cleanupAction : finished ? e.statusDone : active ? e.statusEditing : e.statusWait
           return (
-            <div
-              key={item.id}
-              role="button"
-              aria-label={item.name}
-              aria-pressed={active}
-              tabIndex={0}
-              onClick={() => selectItem(idx)}
-              onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); selectItem(idx) } }}
-              className={`group flex w-48 shrink-0 cursor-pointer items-center gap-3 rounded-panel border-2 px-3 py-2.5 text-left transition-colors xl:mb-1.5 xl:w-auto xl:shrink ${
-                active ? 'border-brand bg-card' : 'border-transparent hover:bg-surface'
-              }`}
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-mat text-xl">
-                {item.url ? (
-                  <img src={item.url} loading="lazy" decoding="async" alt="" className="h-full w-full object-contain" />
-                ) : (
-                  item.emoji
-                )}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span title={item.name}
-                className="block truncate text-[13px] font-bold">
-                  {item.name}
-                </span>
-                <span
-                  className={`block truncate text-[12px] font-semibold ${
-                    done ? 'text-brand-dark' : active ? 'text-warn' : 'text-sub'
-                  }`}
-                >
-                  {item.analysis?.needsManualCleanup ? w.cleanupAction : done ? e.statusDone : active ? e.statusEditing : e.statusWait}
-                </span>
-              </span>
-              {done && (
-                <Check className="h-4 w-4 shrink-0 text-brand-dark" strokeWidth={3} />
-              )}
-              <button
-                type="button"
-                onClick={event => {
-                  event.stopPropagation()
-                  deleteItem(idx)
-                }}
-                aria-label={`${item.name}: ${e.deleteEmoji}`}
-                title={e.deleteEmoji}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-sub transition-colors hover:bg-hover hover:text-[#EF4444] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EF4444]"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </div>
+            <button key={item.id} type="button" className="ed-frame" aria-pressed={active} aria-label={`${item.name}, ${status}`} title={`${item.name}, ${status}`} onClick={() => selectItem(idx)}>
+              {item.url ? <img src={item.url} loading="lazy" decoding="async" alt="" /> : <span aria-hidden="true">{item.emoji}</span>}
+              {review ? <i className="is-warn"><AlertTriangle aria-hidden="true" /></i> : finished && <i><Check aria-hidden="true" /></i>}
+            </button>
           )
         })}
-      </div>
-      {/* 이전 / 다음 (데스크톱) */}
-      <div className="hidden gap-2 border-t border-line p-2.5 xl:flex">
-        <Button
-          variant="secondary"
-          size="xs"
-          onClick={goPrev}
-          disabled={currentIdx === 0}
-          className="flex-1 gap-1 whitespace-nowrap"
-        >
-          <ChevronLeft className="h-4 w-4 shrink-0" /> {e.prev}
-        </Button>
-        <Button
-          size="xs"
-          onClick={goNext}
-          disabled={currentIdx === items.length - 1}
-          className="flex-1 gap-1 whitespace-nowrap"
-        >
-          {e.next} <ChevronRight className="h-4 w-4 shrink-0" />
-        </Button>
       </div>
     </aside>
   )

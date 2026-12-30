@@ -1,24 +1,57 @@
-import { useState } from 'react'
-
-export function PanelTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="text-sm font-extrabold">{children}</h3>
-}
+import { ChevronDown, Plus } from 'lucide-react'
+import { useId, useState, type ReactNode, type Ref } from 'react'
 
 export function Toggle({ on, onToggle, label }: { on: boolean; onToggle: () => void; label: string }) {
+  return <button type="button" role="switch" aria-label={label} aria-checked={on} onClick={onToggle} className="ed-switch"><i aria-hidden="true" /></button>
+}
+
+interface SegmentProps<T> {
+  label: string
+  options: ReadonlyArray<readonly [T, string]>
+  value: T | null
+  onPick: (value: T) => void
+  /** 이름표를 위에 두고 칸을 끝까지 넓힌다. 칸이 많거나 글자가 길 때 쓴다. */
+  stacked?: boolean
+}
+
+/** 둘에서 넷 중 하나를 바로 바꾸는 전환 단추 */
+export function Segment<T extends string | number | boolean>({ label, options, value, onPick, stacked = false }: SegmentProps<T>) {
+  const id = useId()
   return (
-    <button
-      role="switch"
-      aria-label={label}
-      aria-checked={on}
-      onClick={onToggle}
-      className="flex h-11 w-11 items-center justify-center"
-    >
-      <span aria-hidden="true" className={`flex h-6 w-11 items-center rounded-full p-0.5 transition-colors ${on ? 'justify-end bg-brand' : 'justify-start bg-line'}`}><span className="h-5 w-5 rounded-full bg-white" /></span>
-    </button>
+    <div className={`ed-row${stacked ? ' is-stacked' : ''}`}>
+      <span id={id}>{label}</span>
+      <div className="ed-segment" role="group" aria-labelledby={id}>
+        {options.map(([key, text]) => <button key={String(key)} type="button" aria-pressed={value === key} onClick={() => onPick(key)}>{text}</button>)}
+      </div>
+    </div>
+  )
+}
+
+/** 접었다 펴는 설정 묶음. onToggle을 주면 화살표 대신 스위치가 나오고, 켰을 때만 내용이 보인다. */
+export function Fold({ title, on, onToggle, hint, children, sectionRef }: {
+  title: string
+  on?: boolean
+  onToggle?: () => void
+  hint?: ReactNode
+  children: ReactNode
+  sectionRef?: Ref<HTMLElement>
+}) {
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  const shown = onToggle ? Boolean(on) : open
+  return (
+    <section ref={sectionRef} className="ed-fold">
+      {onToggle
+        ? <header><h3>{title}</h3><Toggle label={title} on={Boolean(on)} onToggle={onToggle} /></header>
+        : <h3><button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>{title}<ChevronDown aria-hidden="true" /></button></h3>}
+      {hint && <p className="ed-help">{hint}</p>}
+      {shown && <div id={id} className="ed-fold-body">{children}</div>}
+    </section>
   )
 }
 
 interface ColorRowProps {
+  label: string
   value: string
   presets: string[]
   onBegin: () => void
@@ -27,53 +60,19 @@ interface ColorRowProps {
   pickColorTitle: string
 }
 
-/** 프리셋 스와치 + 스펙트럼 커스텀 피커 */
-export function ColorRow({ value, presets, onBegin, onLive, onPick, pickColorTitle }: ColorRowProps) {
+/** 미리 고른 색과 직접 고르기 */
+export function ColorRow({ label, value, presets, onBegin, onLive, onPick, pickColorTitle }: ColorRowProps) {
   const isCustom = !presets.includes(value)
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="ed-colors" role="group" aria-label={label}>
       {presets.map(c => (
-        <button
-          key={c}
-          onClick={() => onPick(c)}
-          aria-label={`${pickColorTitle} ${c}`}
-          aria-pressed={value === c}
-          className={`h-11 w-11 rounded-full border-2 transition-shadow ${
-            value === c
-              ? 'border-brand shadow-[0_0_0_3px_rgba(34,197,94,0.25)]'
-              : c.toUpperCase() === '#FFFFFF'
-                ? 'border-line'
-                : 'border-transparent'
-          }`}
-          style={{ backgroundColor: c }}
-        />
+        <button key={c} type="button" onClick={() => onPick(c)} aria-label={`${pickColorTitle} ${c}`} aria-pressed={value === c}>
+          <i style={{ backgroundColor: c }} />
+        </button>
       ))}
-      <label
-        title={pickColorTitle}
-        onPointerDown={onBegin}
-        className={`relative h-11 w-11 cursor-pointer rounded-full border-2 ${
-          isCustom
-            ? 'border-brand shadow-[0_0_0_3px_rgba(34,197,94,0.25)]'
-            : 'border-line'
-        }`}
-        style={{
-          background:
-            'conic-gradient(#ef4444, #f59e0b, #facc15, #22c55e, #3b82f6, #8b5cf6, #ef4444)',
-        }}
-      >
-        {isCustom && (
-          <span
-            className="absolute inset-1 rounded-full border border-white"
-            style={{ backgroundColor: value }}
-          />
-        )}
-        <input
-          type="color"
-          aria-label={pickColorTitle}
-          value={value}
-          onChange={e => onLive(e.target.value)}
-          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-        />
+      <label title={pickColorTitle} onPointerDown={onBegin} data-on={isCustom || undefined}>
+        <i style={isCustom ? { backgroundColor: value } : undefined}>{!isCustom && <Plus aria-hidden="true" />}</i>
+        <input type="color" aria-label={`${label}: ${pickColorTitle}`} value={value} onChange={e => onLive(e.target.value)} />
       </label>
     </div>
   )
@@ -95,8 +94,8 @@ export function RangeRow({ label, min, max, value, suffix = '', onBegin, onLive 
   const [draft, setDraft] = useState<string | null>(null)
   const shown = draft ?? String(value)
   return (
-    <div className="flex items-center gap-3">
-      <span className="w-12 shrink-0 text-xs font-semibold text-sub">{label}</span>
+    <div className="ed-row ed-range">
+      <span>{label}</span>
       <input
         type="range"
         aria-label={label}
@@ -106,10 +105,9 @@ export function RangeRow({ label, min, max, value, suffix = '', onBegin, onLive 
         value={value}
         onPointerDown={onBegin}
         onChange={e => onLive(Number(e.target.value))}
-        className="accent-ink min-w-0 flex-1"
       />
       {/* 값 직접 입력 — 슬라이더로 못 맞추는 정확한 값을 타이핑 */}
-      <div className="flex h-8 w-[62px] shrink-0 items-center rounded-lg border-2 border-line bg-card px-1.5 focus-within:border-ink">
+      <label className="ed-number">
         <input
           type="number"
           aria-label={label}
@@ -132,12 +130,9 @@ export function RangeRow({ label, min, max, value, suffix = '', onBegin, onLive 
             onLive(Number.isNaN(n) || draft === '' ? min : clampValue(n))
             setDraft(null)
           }}
-          className="w-full min-w-0 bg-transparent text-right text-sm font-bold text-ink outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         />
-        {suffix && (
-          <span className="pl-0.5 text-xs font-bold text-ink">{suffix}</span>
-        )}
-      </div>
+        {suffix && <span aria-hidden="true">{suffix}</span>}
+      </label>
     </div>
   )
 }

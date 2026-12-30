@@ -175,7 +175,6 @@ export function useEditor() {
   const [mobileTab, setMobileTab] = useState<MobileTab>('번역')
   const [mobileToolsCollapsed, setMobileToolsCollapsed] = useState(false)
   const [mobileCanvasTab, setMobileCanvasTab] = useState<MobileCanvasTab>('미리보기')
-  const [isInspectorOpen, setIsInspectorOpen] = useState(false)
   const [loadingStep, setLoadingStep] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
   const canvasViewportRef = useRef<HTMLDivElement>(null)
@@ -189,8 +188,8 @@ export function useEditor() {
   }, [isLoading, mobileCanvasTab])
 
   const [exportName, setExportName] = useState('glocalizer_export')
-  const [exportFormat, setExportFormat] = useState<'PNG' | 'ZIP'>('ZIP')
   // 내보내기 규격은 프로젝트 전체(모든 이미지·언어)에 공통으로 적용한다.
+  const [downloadMenuOpen, setDownloadMenuOpen] = useState(false)
   const [downloadPreviewOpen, setDownloadPreviewOpen] = useState(false)
   const [batchUndo, setBatchUndo] = useState<{ language: string; project: string | undefined; edits: FrameTextEdit[] } | null>(null)
   const [autoFitConfirmOpen, setAutoFitConfirmOpen] = useState(false)
@@ -373,7 +372,6 @@ export function useEditor() {
     setMobileTab('스타일')
     setMobileToolsCollapsed(false)
     setMobileCanvasTab('미리보기')
-    setIsInspectorOpen(true)
     setPreview(false)
     setSelected(false)
     setCleanupSelected(true)
@@ -1013,37 +1011,6 @@ export function useEditor() {
     }
   }
 
-  const handleExport = async () => {
-    if (exportFormat === 'ZIP') {
-      await downloadAllZip()
-      return
-    }
-    if (exportInFlight.current) return
-    exportInFlight.current = true
-    setBusy(true)
-    completingDownloadRef.current = true
-    try {
-      saveActiveStyle(langCode)
-      const overlays = textOverlaysForItem(current, langCode, savedStyles, { regionId: activeRegion.id, style })
-      const blob = await renderItemToPng(current, style, overlays, outputPreset)
-      await markResultReady()
-      const resultPageReady = await preloadResultPage()
-      downloadBlob(blob, exportFileName(current.name, langCode, 'png'))
-      recordDownload('single', langCode)
-      toast(w.downloadStarted, 'success')
-      markCurrentDone()
-      if (resultPageReady) navigate('/result')
-      // 결과 페이지를 못 불러와 에디터에 남으면 자동 저장을 다시 켠다. 켜 두지 않으면 이후 편집이 저장되지 않는다.
-      else completingDownloadRef.current = false
-    } catch (error) {
-      completingDownloadRef.current = false
-      toast(error instanceof Error ? error.message : t.toastDownloadFail)
-    } finally {
-      exportInFlight.current = false
-      setBusy(false)
-    }
-  }
-
   const textStyleFor = (value: Style): React.CSSProperties => ({
     fontSize: value.size,
     color: value.color,
@@ -1078,6 +1045,9 @@ export function useEditor() {
       if (!completingDownloadRef.current) saveStyle(current.id, langCode, style, activeRegion.id)
     }
   }, [current.id, current.analysis, langCode, style, activeRegion.id, saveStyle, projectStatus?.status])
+
+  // 자동 저장은 0.5초 뒤에 시작한다. 그 사이에 "저장됨"으로 보이지 않게 화면의 값과 저장한 값을 견준다.
+  const savePending = Boolean(current.analysis) && savedStyles[activeStyleKey]?.[langCode] !== style
 
   const canvasOverlays = textOverlaysForItem(current, langCode, savedStyles, { regionId: activeRegion.id, style })
 
@@ -1157,15 +1127,13 @@ export function useEditor() {
     setMobileToolsCollapsed,
     mobileCanvasTab,
     setMobileCanvasTab,
-    isInspectorOpen,
-    setIsInspectorOpen,
     loadingStep,
     isLoading,
     canvasViewportRef,
     exportName,
     setExportName,
-    exportFormat,
-    setExportFormat,
+    downloadMenuOpen,
+    setDownloadMenuOpen,
     downloadPreviewOpen,
     setDownloadPreviewOpen,
     batchUndo,
@@ -1226,8 +1194,8 @@ export function useEditor() {
     selectLanguage,
     downloadCurrentPng,
     downloadAllZip,
-    handleExport,
     textStyleFor,
+    savePending,
     canvasOverlays,
     copyTranslatedText,
     pristineOverlays,

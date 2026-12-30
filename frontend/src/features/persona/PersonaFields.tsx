@@ -19,35 +19,25 @@ export default function PersonaFields({ value, onChange, disabled }: { value: Pe
   const [open, setOpen] = useState(() => personaPayload(value) !== null)
 
   return (
-    <div className="mt-6 rounded-panel border border-line bg-card">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={`${id}-panel`}
-        disabled={disabled}
-        onClick={() => setOpen(v => !v)}
-        className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
-      >
-        <span className="flex items-baseline gap-2">
-          <span className="text-[15px] font-bold">{copy.personaTitle}</span>
-          <span className="text-xs font-semibold text-sub">{copy.personaOptional}</span>
-        </span>
-        <ChevronDown aria-hidden="true" className={`h-5 w-5 shrink-0 text-sub transition-transform ${open ? 'rotate-180' : ''}`} />
+    <div className="make-fold" data-open={open}>
+      <button type="button" aria-expanded={open} aria-controls={`${id}-panel`} disabled={disabled} onClick={() => setOpen(v => !v)}>
+        <span className="make-label">{copy.personaTitle}<small>{copy.personaOptional}</small></span>
+        <ChevronDown aria-hidden="true" />
       </button>
       {open && (
-        <div id={`${id}-panel`} className="border-t border-line px-5 pb-5 pt-4">
-          <p className="text-sm font-medium text-sub">{copy.personaDesc}</p>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div id={`${id}-panel`}>
+          <p className="make-hint">{copy.personaDesc}</p>
+          <div className="localize-persona">
             {FIELDS.map(field => (
-              <label key={field.key} className="block min-w-0">
-                <span className="text-sm font-semibold text-ink">{copy[field.label]}</span>
+              <label key={field.key}>
+                <span>{copy[field.label]}</span>
                 <input
+                  className="ui-input"
                   value={value[field.key]}
                   onChange={event => onChange({ ...value, [field.key]: event.target.value })}
                   placeholder={copy[field.placeholder]}
                   maxLength={field.maxLength}
                   disabled={disabled}
-                  className="mt-1.5 w-full rounded-control border border-line px-4 py-3 text-[15px] font-medium text-ink outline-none transition-colors focus:border-ink"
                 />
               </label>
             ))}

@@ -11,21 +11,15 @@ export default function Support() {
   useDocumentMeta(copy.supportTitle, copy.supportDescription)
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface">
-      <main id="main-content" tabIndex={-1} className="layout-app flex flex-1 items-start justify-center py-10 sm:py-16">
-        <article className="w-full max-w-3xl rounded-panel border border-line bg-card p-6 sm:p-10">
-          <h1 className="page-title">{copy.supportTitle}</h1>
-          <p className="mt-3 text-base leading-7 text-sub">{copy.supportDescription}</p>
-          <section className="mt-8 border-t border-line pt-6">
-            <h2 className="font-extrabold text-ink">{copy.supportEmail}</h2>
-            <p className="mt-2 text-sm leading-6 text-sub">{copy.supportEmailHint}</p>
-            <a
-              href={`mailto:${LEGAL_CONTACT}`} className={buttonClass('primary', 'md', 'mt-4')}
-            >
-              {LEGAL_CONTACT}
-            </a>
-          </section>
-        </article>
+    <div className="flex min-h-svh flex-col">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[648px] flex-1 px-4 pt-8 pb-18 sm:px-6 sm:pt-16 sm:pb-30">
+        <h1 className="page-title">{copy.supportTitle}</h1>
+        <p className="mt-2 text-sub">{copy.supportDescription}</p>
+        <section className="mt-10 border-t border-line pt-7">
+          <h2 className="text-lg font-bold">{copy.supportEmail}</h2>
+          <p className="mt-1 text-sub">{copy.supportEmailHint}</p>
+          <a href={`mailto:${LEGAL_CONTACT}`} className={buttonClass('primary', 'md', 'mt-5 hover:opacity-85')}>{LEGAL_CONTACT}</a>
+        </section>
       </main>
       <Footer />
     </div>

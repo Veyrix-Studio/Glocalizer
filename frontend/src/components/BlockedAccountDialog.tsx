@@ -16,7 +16,7 @@ export default function BlockedAccountDialog() {
     <Modal onClose={dismissBlocked} labelledBy="account-blocked-title" closeLabel={copy.close}>
       <h2 id="account-blocked-title" className="pr-10 text-lg font-bold">{copy.title}</h2>
       <p className="mt-2 text-base text-sub">{accountBlockedMessage(lang, blocked.until)}</p>
-      <div className="mt-6 flex flex-wrap justify-end gap-2.5 max-[680px]:*:flex-[1_1_140px]">
+      <div className="mt-6 flex flex-wrap justify-end gap-2.5 max-[680px]:*:flex-auto">
         <Button variant="outline" onClick={dismissBlocked}>{copy.close}</Button>
         <Link to="/support" className={buttonClass('primary', 'md', 'hover:opacity-85')} onClick={dismissBlocked}>{copy.support}</Link>
       </div>

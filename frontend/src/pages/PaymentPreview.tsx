@@ -103,7 +103,6 @@ export default function PaymentPreview() {
     <div className="payment-layout"><section className="payment-window">
       <h2>{t.windowTitle}</h2>
       <p>{t.windowDescription}</p>
-      <p>{t.pending}</p>
     </section><aside className="payment-summary">
       <h2>{t.order}</h2>
       <p className="payment-plan"><strong>{plan.name}</strong><span>{plan.description}</span></p>
@@ -118,5 +117,6 @@ export default function PaymentPreview() {
       {!error && <Button size="lg" className="w-full" disabled={!ready || submitting} onClick={() => { void handleSubmit() }}>{submitting ? t.loading : t.confirm}</Button>}
       <p className="payment-safe">{t.safe}</p>
     </aside></div>
+    <p className="payment-pending-note">{t.pending}</p>
   </main><Footer /></div>
 }

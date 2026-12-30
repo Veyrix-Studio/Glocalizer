@@ -6,7 +6,8 @@ export function useTypingLayout(rootRef: RefObject<HTMLElement | null>, ready: b
   useEffect(() => {
     const root = rootRef.current
     const viewport = window.visualViewport
-    if (!ready || !root || !viewport) return
+    // 화면 키보드는 손가락으로 쓰는 기기에만 있다. 컴퓨터에서 창을 낮춘 것과 헷갈리지 않는다.
+    if (!ready || !root || !viewport || !window.matchMedia('(pointer: coarse)').matches) return
     const field = () => {
       const node = document.activeElement as HTMLElement | null
       return node?.matches('.studio-editor-inspector :is(textarea, input:not([type="range"], [type="color"], [type="checkbox"]))') ? node : null

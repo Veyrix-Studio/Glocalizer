@@ -61,7 +61,8 @@ main.studio-editor { display: flex; flex-direction: column; height: calc(100svh 
 .ed-frame i svg { width: 13px; height: 13px; stroke-width: 3; }
 
 /* 캔버스 */
-.ed-canvas { display: flex; min-width: 0; min-height: 0; flex-direction: column; align-items: center; }
+/* 낮은 화면에서 안내가 여러 개 뜨면 그림을 줄이지 않고 이 칸을 넘겨 본다. */
+.ed-canvas { display: flex; min-width: 0; min-height: 0; flex-direction: column; align-items: center; overflow-y: auto; }
 .ed-tools { display: flex; width: 100%; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 12px 20px; }
 .ed-tools-end { display: flex; align-items: center; margin-inline-start: auto; }
 .ed-zoom { min-height: 44px; appearance: none; border-radius: var(--radius-small); padding-inline: 6px; color: var(--color-ink); font-size: 14px; font-variant-numeric: tabular-nums; text-align: center; text-align-last: center; cursor: pointer; }
@@ -72,7 +73,7 @@ p.ed-strip { min-height: 44px; }
 .ed-strip.is-warn > :is(p, details) { color: var(--color-warn); font-weight: 550; }
 .ed-strip summary { min-height: 44px; padding-block: 11px; cursor: pointer; }
 .ed-strip details p { padding-bottom: 8px; color: var(--color-ink); font-weight: 400; }
-.ed-hold { width: 100%; min-height: 0; flex: 1; container-type: size; }
+.ed-hold { width: 100%; min-height: 220px; flex: 1 0 0; container-type: size; }
 .ed-hold > article { display: grid; height: 100%; place-items: center; }
 .ed-hold > article[hidden] { display: none; }
 .studio-canvas-stage { display: flex; width: min(calc(100cqw - 32px),100cqh,640px); aspect-ratio: 1; align-items: center; justify-content: center; overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--radius-thumb); }
@@ -289,6 +290,7 @@ main.studio-editor[data-typing] { position: fixed; z-index: 60; top: var(--typin
 .studio-editor[data-typing] :is(.ed-top, .ed-rail, .ed-tools, .ed-strip, .ed-original-tools, .ed-hint, .ed-step, .ed-tabs, .ed-foot) { display: none; }
 .studio-editor[data-typing] .ed-work { display: flex; flex-direction: column; border: 0; }
 .studio-editor[data-typing] .ed-canvas { flex: 0 0 48%; padding-block: 8px; }
+.studio-editor[data-typing] .ed-hold { min-height: 0; }
 .studio-editor[data-typing] .studio-editor-inspector { flex: 1; border-top: 1px solid var(--color-line); }
 
 @media (prefers-reduced-motion: reduce) {

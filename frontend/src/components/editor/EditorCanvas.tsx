@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { AlertTriangle, ChevronLeft, ChevronRight, Eye, EyeOff, LoaderCircle, Minus, Plus, RotateCw, ScanText } from 'lucide-react'
 import Button from '../Button'
 import PngPreview from '../PngPreview'
@@ -81,6 +82,12 @@ export default function EditorCanvas({ editor }: { editor: EditorController }) {
     cloudError,
     flushCloudWork,
   } = editor
+  // 낮은 화면에서 영역을 고르기 시작하면, 안내에 밀려난 그림이 보이도록 이 칸만 넘긴다.
+  const holdRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const hold = holdRef.current, canvas = hold?.parentElement
+    if (selectionMode && hold && canvas) canvas.scrollBy({ top: hold.getBoundingClientRect().top - canvas.getBoundingClientRect().top, behavior: 'instant' })
+  }, [selectionMode])
   const zoomIndex = ZOOMS.indexOf(zoom)
   const needsCleanup = current.analysis?.needsManualCleanup || activeRegion.needsManualCleanup
   const hint = mobileCanvasTab === '원본'
@@ -132,7 +139,7 @@ export default function EditorCanvas({ editor }: { editor: EditorController }) {
       )}
 
       {/* 세 그림은 숨기기만 한다. 없앴다 다시 만들면 브러시로 칠한 미리보기가 비어 버린다. */}
-      <div className="ed-hold">
+      <div ref={holdRef} className="ed-hold">
         {/* 원본과 감지 위치 */}
         <article hidden={mobileCanvasTab !== '원본'}>
           <div ref={mobileCanvasTab === '원본' ? canvasViewportRef : undefined} className="studio-canvas-stage is-original" style={canvasStageBackground}>

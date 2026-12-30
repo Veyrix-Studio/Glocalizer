@@ -397,6 +397,7 @@ export function useEditor() {
     saveActiveStyle()
     setCurrentIdx(idx)
     loadItemStyle(items[idx])
+    setOcrDraft('')
     setPast([])
     setFuture([])
     setSelected(true)

@@ -33,4 +33,4 @@ html:lang(ko) body { word-break: keep-all; }
 }
 .skip-link { position: fixed; top: 8px; left: 16px; z-index: 100; transform: translateY(-180%); border-radius: var(--radius-small); background: var(--color-action); color: var(--color-on-action); padding: 12px 16px; }
 .skip-link:focus { transform: none; }
-main[tabindex="-1"]:focus { outline: none; }
+main[tabindex="-1"]:focus, [role="dialog"][tabindex="-1"]:focus { outline: none; }

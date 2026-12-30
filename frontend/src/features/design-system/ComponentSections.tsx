@@ -304,7 +304,6 @@ const DESCRIPTION: Record<string, string> = {
   StickyCta: '랜딩 휴대폰 하단 버튼',
   HeroWindow: '랜딩 첫 화면의 앱 창 데모',
   WorkflowStack: '랜딩의 쌓이는 작업 과정',
-  LaunchPreview: '출시 화면 미리보기',
   LegalDocument: '약관과 개인정보처리방침 본문',
   LoginHistoryCard: '최근 로그인 기록',
   NavMenu: '헤더 메뉴',

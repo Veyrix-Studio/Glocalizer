@@ -3,7 +3,6 @@ import type { SiteLang } from './translations'
 const copy = {
   qaPageTitle: ['QA 검사 결과', 'QA results', 'QA検査結果', 'QA 检查结果'],
   qaPageDesc: ['이미지마다 규격·인식·번역·글자 배치를 검사하고, 판정 근거와 고칠 방법을 보여줘요.', 'Each image is checked for specs, recognition, translation and text layout, with the evidence and how to fix it.', '画像ごとに規格・認識・翻訳・文字配置を検査し、判定の根拠と直し方を表示します。', '逐张检查规格、识别、翻译和文字排版，并显示判定依据与修改方法。'],
-  comingSoon: ['준비 중인 화면이에요.', 'This page is coming soon.', '準備中の画面です。', '页面准备中。'],
   qaDisclaimer: ['PASS는 Glocalizer 자체 검사를 통과했다는 뜻이며, OGQ 마켓의 승인이나 심사 합격을 보장하지 않아요.', 'PASS means the image passed Glocalizer’s own checks. It does not guarantee approval by OGQ Market.', 'PASSはGlocalizer独自の検査に合格したという意味で、OGQマーケットの承認や審査合格を保証するものではありません。', 'PASS 表示通过了 Glocalizer 自身的检查，并不保证通过 OGQ 市场的审核。'],
   qaMockBanner: ['개발용 목업 데이터예요. 실제 검사 결과가 아니에요.', 'Development mock data — not real inspection results.', '開発用のモックデータです。実際の検査結果ではありません。', '开发用模拟数据，并非真实检查结果。'],
   qaNoProject: ['검사할 프로젝트가 지정되지 않았어요.', 'No project was selected for inspection.', '検査するプロジェクトが指定されていません。', '未指定要检查的项目。'],
@@ -55,7 +54,6 @@ const copy = {
   qaPresetDefaultHint: ['기본 규격(512×512)은 OGQ 규격이 아니라서 크기 항목이 FAIL로 나와요. OGQ에 올릴 규격을 골라 다시 검사해 주세요.', 'The default size (512×512) is not an OGQ size, so the size check shows FAIL. Pick the OGQ size you will upload and inspect again.', '標準サイズ(512×512)はOGQの規格ではないため、サイズ項目がFAILになります。OGQに登録する規格を選んで再検査してください。', '默认规格(512×512)不是 OGQ 规格，因此尺寸项目会显示 FAIL。请选择要上传到 OGQ 的规格后重新检查。'],
   qaImageCount: ['이미지', 'Images', '画像', '图片'],
   qaStale: ['마지막 검사 이후 편집한 내용이 있어요. 지금 결과는 편집 전 기준이니 다시 검사해 주세요.', 'You edited after the last inspection. These results reflect the earlier state — please inspect again.', '前回の検査後に編集した内容があります。現在の結果は編集前の状態なので、再検査してください。', '上次检查后有编辑内容，当前结果基于编辑前状态，请重新检查。'],
-  qaEntryTitle: ['QA 검사 결과', 'QA results', 'QA検査結果', 'QA 检查结果'],
   qaEntryDesc: ['선택한 현지화 프로젝트의 이미지별 판정과 근거를 확인하고, 문제가 있는 곳을 에디터에서 바로 고쳐요.', 'See per-image verdicts and evidence for the selected localization projects, and jump to the editor to fix issues.', '選択したローカライズプロジェクトの画像ごとの判定と根拠を確認し、問題箇所をエディターですぐ直せます。', '查看所选本地化项目的逐图判定与依据，并直接在编辑器中修改问题。'],
   qaEntryOpen: ['QA 검사 결과 보기', 'Open QA results', 'QA検査結果を見る', '查看 QA 检查结果'],
 }

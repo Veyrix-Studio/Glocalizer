@@ -112,7 +112,6 @@ const copy = {
   accountLoginHistoryLess: ['접기', 'Show less', '閉じる', '收起'],
   accountDataTitle: ['내 데이터 내려받기', 'Download your data', 'データをダウンロード', '下载我的数据'],
   accountDataDesc: ['프로필, 프로젝트 원본과 완성 이미지, 번역 문구와 편집 설정, 생성한 이모티콘, 로그인·결제 기록을 ZIP 파일로 받아요.', 'Get your profile, project originals and finished images, translations and edit settings, generated emoticons, and sign-in and payment history as a ZIP file.', 'プロフィール、プロジェクトの元画像と完成画像、翻訳文と編集設定、生成した絵文字、ログイン・決済履歴をZIPファイルで受け取れます。', '以 ZIP 文件获取个人资料、项目原图和成品图、翻译文案与编辑设置、生成的表情、登录和支付记录。'],
-  accountDataButton: ['내려받기', 'Download', 'ダウンロード', '下载'],
   accountDataDone: ['내 데이터를 내려받았어요.', 'Your data was downloaded.', 'データをダウンロードしました。', '已下载你的数据。'],
   accountDataFailed: ['내 데이터를 내려받지 못했어요.', "Couldn't download your data.", 'データをダウンロードできませんでした。', '无法下载你的数据。'],
   accountDataLocal: ['내 컴퓨터로 받기', 'Download to this device', 'このデバイスに保存', '下载到本机'],

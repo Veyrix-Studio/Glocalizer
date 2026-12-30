@@ -1,27 +1,23 @@
 import { useNavigate } from 'react-router-dom'
 import Button from '../components/Button'
 import Footer from '../components/Footer'
+import StatusPage from '../components/StatusPage'
 import { useSiteLang } from '../i18n/LanguageContext'
+
+const bubble = { ko: '여긴 어디?', en: 'Where am I?', ja: 'ここはどこ？', zh: '这是哪儿？' }
 
 export default function NotFound() {
   const navigate = useNavigate()
-  const { t } = useSiteLang()
+  const { t, lang } = useSiteLang()
 
   return (
-    // 모바일 Safari는 100vh를 툴바가 숨겨진 높이로 계산해 실제 화면보다 커진다.
-    // 내용이 한 화면에 들어오는 페이지라 svh를 써서 유령 스크롤을 없앤다.
-    <div className="studio-not-found flex min-h-svh flex-col">
-      <main id="main-content" tabIndex={-1} className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-10 text-center sm:py-20">
-        <p className="not-found-code font-bold leading-none">404</p>
-        <div>
-          <h1 className="page-title">{t.nfTitle}</h1>
-          <p className="mt-2 font-medium text-sub">{t.nfDesc}</p>
-        </div>
-        <Button size="lg" onClick={() => navigate('/')}>
-          {t.nfHome}
-        </Button>
-      </main>
-
+    <div className="flex flex-col">
+      <StatusPage
+        bubble={bubble[lang]}
+        title={t.nfTitle}
+        description={t.nfDesc}
+        actions={<Button onClick={() => navigate('/')}>{t.nfHome}</Button>}
+      />
       <Footer />
     </div>
   )

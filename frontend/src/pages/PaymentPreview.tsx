@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { loadTossPayments } from '@tosspayments/tosspayments-sdk'
-import { ArrowLeft, Check, Loader2, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowLeft, Check, Info, Loader2 } from 'lucide-react'
 import { Link, Navigate } from 'react-router-dom'
 import { useSiteLang } from '../i18n/LanguageContext'
 import { pricingCopy } from '../i18n/pricing'
@@ -8,6 +8,7 @@ import { useAuth } from '../store/AuthContext'
 import { createPaymentOrder } from '../lib/api'
 import { requestErrorMessage } from '../lib/requestError'
 import { experienceCopy } from '../i18n/experience'
+import Button from '../components/Button'
 import Footer from '../components/Footer'
 import '../payment.css'
 
@@ -95,26 +96,27 @@ export default function PaymentPreview() {
     }
   }
 
-  return <div className="payment-page"><main id="main-content" tabIndex={-1} className="payment-main">
-    <Link className="payment-back" to="/pricing"><ArrowLeft size={16} />{t.back}</Link>
-    <header className="payment-heading"><span className="payment-preview-label">TEST MODE</span><h1>{t.title}</h1><p>{t.sub}</p></header>
-    <p className="payment-test-notice" role="note"><ShieldCheck size={19} />{t.test}</p>
-    <div className="payment-layout"><section className="payment-panel payment-window-panel">
+  return <div className="flex min-h-svh flex-col"><main id="main-content" tabIndex={-1} className="payment-main">
+    <Link className="payment-back" to="/pricing"><ArrowLeft size={20} strokeWidth={1.8} aria-hidden="true" />{t.back}</Link>
+    <header className="payment-heading"><h1 className="page-title">{t.title}</h1><p>{t.sub}</p></header>
+    <p className="payment-test-notice" role="note"><Info size={20} strokeWidth={1.8} aria-hidden="true" />{t.test}</p>
+    <div className="payment-layout"><section className="payment-window">
       <h2>{t.windowTitle}</h2>
-      <p className="payment-window-copy">{t.windowDescription}</p>
-      <div className="payment-window-mark"><ShieldCheck size={24} /><span>TEST MODE</span></div>
-    </section><aside className="payment-panel payment-summary">
-      <div className="payment-summary-heading"><h2>{t.order}</h2><Link to="/pricing">{t.back}</Link></div>
-      <div className="payment-plan"><span><Sparkles size={22} /></span><div><strong>{plan.name}</strong><p>{plan.description}</p></div></div>
-      <ul>{plan.features.map(feature => <li key={feature}><Check size={16} />{feature}</li>)}</ul>
-      <dl><div><dt>{t.cycle}</dt><dd>{t.period}</dd></div></dl>
-      <div className="payment-total"><span>{t.total}</span><strong>{plan.price}</strong></div>
-      {!ready && !error && <p role="status" className="payment-footnote"><Loader2 className="h-4 w-4 animate-spin" />{t.loading}</p>}
+      <p>{t.windowDescription}</p>
+      <p>{t.pending}</p>
+    </section><aside className="payment-summary">
+      <h2>{t.order}</h2>
+      <p className="payment-plan"><strong>{plan.name}</strong><span>{plan.description}</span></p>
+      <ul>{plan.features.map(feature => <li key={feature}><Check size={16} strokeWidth={2.6} aria-hidden="true" />{feature}</li>)}</ul>
+      <dl>
+        <div><dt>{t.cycle}</dt><dd>{t.period}</dd></div>
+        <div className="payment-total"><dt>{t.total}</dt><dd>{plan.price}</dd></div>
+      </dl>
+      {!ready && !error && <p role="status" className="payment-loading"><Loader2 size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />{t.loading}</p>}
       {error && <p ref={errorRef} tabIndex={-1} role="alert" className="payment-error">{error}</p>}
-      {error && TOSS_CLIENT_KEY?.startsWith('test_gck_') && <button className="payment-submit" onClick={() => window.location.reload()}>{t.retry}</button>}
-      {!error && <button className="payment-submit" disabled={!ready || submitting} onClick={() => { void handleSubmit() }}>{submitting ? t.loading : t.confirm}</button>}
-      <p className="payment-safe"><ShieldCheck size={15} />{t.safe}</p>
+      {error && TOSS_CLIENT_KEY?.startsWith('test_gck_') && <Button size="lg" className="w-full" onClick={() => window.location.reload()}>{t.retry}</Button>}
+      {!error && <Button size="lg" className="w-full" disabled={!ready || submitting} onClick={() => { void handleSubmit() }}>{submitting ? t.loading : t.confirm}</Button>}
+      <p className="payment-safe">{t.safe}</p>
     </aside></div>
-    <p className="payment-pending-note">{t.pending}</p>
   </main><Footer /></div>
 }

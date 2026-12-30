@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Download, Home, Link as LinkIcon } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Download, Link as LinkIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import Button from '../components/Button'
@@ -8,6 +8,7 @@ import Modal from '../components/Modal'
 import '../editor-fonts.css'
 import PngPreview from '../components/PngPreview'
 import AILocalizationBadge from '../components/AILocalizationBadge'
+import ResultGallery from '../components/ResultGallery'
 import UploadSpecBadge from '../components/UploadSpecBadge'
 import { useToast } from '../components/Toast'
 import { toDemoItems } from '../data/demo'
@@ -17,6 +18,7 @@ import { useUploads } from '../store/uploads'
 import { useAuth } from '../store/AuthContext'
 import { useSiteLang } from '../i18n/LanguageContext'
 import { cloudCopy } from '../i18n/cloud'
+import { reviewCopy } from '../i18n/review'
 import { workflowCopy } from '../i18n/workflow'
 
 export default function Result() {
@@ -26,9 +28,11 @@ export default function Result() {
   const tCloud = cloudCopy(lang)
   const w = workflowCopy[lang]
   const copy = experienceCopy[lang]
+  const tResult = reviewCopy(lang)
   const { files, targetLangs, styles, resetWorkflow, projectStatus, resultReady, cloudSaving, flushCloudWork, selectedFileIds, outputPreset, recordDownload, lastDownload } = useUploads()
   const { isAuthenticated } = useAuth()
   const [enlarged, setEnlarged] = useState<number | null>(null)
+  const [previewLang, setPreviewLang] = useState('')
   const [busy, setBusy] = useState(false)
   const [sharing, setSharing] = useState(false)
   const exporting = useRef(false)
@@ -88,53 +92,62 @@ export default function Result() {
   if (!files.length || !projectStatus) return <Navigate to="/localize" replace />
   if (!['completed', 'failed'].includes(projectStatus.status) || !resultReady) return <Navigate to="/editor" replace />
 
-  return <div className="studio-result min-h-screen bg-card">
-    <div className="workspace-stepbar"><div className="layout-app text-sm font-bold text-ink">3 · {t.stepDownload}</div></div>
-    <main id="main-content" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+  const restart = async () => {
+    try { await flushCloudWork(); resetWorkflow(); navigate('/localize') } catch (error) { toast(error instanceof Error ? error.message : tCloud.cloudSaveFailed) }
+  }
+  const title = lastDownload ? w.downloadStarted : failedCount > 0 ? w.readyWithFailures.replace('{n}', String(failedCount)) : w.ready
+  const hint = busy ? w.preparing : lastDownload ? w.downloadHint : manualCleanupCount > 0 ? tResult.resultCleanupHint.replace('{n}', String(manualCleanupCount)) : w.previewHint
+
+  return <div className="min-h-screen bg-card">
+    <main id="main-content" tabIndex={-1} className="result-page">
       <SessionNotice />
-      <section className="studio-result-summary"><div>
-        <div className="flex items-center gap-2.5">
-          {!lastDownload && (failedCount > 0
-            ? <AlertTriangle aria-hidden className="h-7 w-7 shrink-0 text-warn" />
-            : <CheckCircle2 aria-hidden className="h-7 w-7 shrink-0 text-brand-dark" />)}
-          <h1 className="page-title">{lastDownload ? w.downloadStarted : failedCount > 0 ? w.readyWithFailures.replace('{n}', String(failedCount)) : w.ready}</h1>
+      <section className="result-head">
+        <div>
+          <div className="result-title">
+            {!lastDownload && (failedCount > 0
+              ? <AlertTriangle aria-hidden className="text-warn" />
+              : <CheckCircle2 aria-hidden className="text-brand-dark" />)}
+            <h1 className="page-title">{title}</h1>
+          </div>
+          <p role="status" aria-live="polite">{hint}</p>
+          <p>{copy.resultCount.replace('{n}', String(entries.length)).replace('{languages}', String(groups.length))}</p>
         </div>
-        <p role="status" aria-live="polite" className="mt-3 text-sm text-sub">{busy ? w.preparing : lastDownload ? w.downloadHint : manualCleanupCount > 0 ? w.previewHintManual.replace('{n}', String(manualCleanupCount)) : w.previewHint}</p>
-        <p className="mt-2 text-sm text-sub">{copy.resultCount.replace('{n}', String(entries.length)).replace('{languages}', String(groups.length))}</p>
-        </div>
-        <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
-          {isAuthenticated && <Button variant="secondary" disabled={sharing} onClick={() => { void shareResult() }}><LinkIcon className="h-4 w-4" />{w.shareLink}</Button>}
-          <Button disabled={busy || !entries.length} onClick={() => { void redownload() }}><Download className="h-4 w-4" />{w.downloadAgain} · ZIP</Button>
+        <div className="result-actions">
+          <Button disabled={busy || !entries.length} onClick={() => { void redownload() }}><Download className="h-5 w-5" />{lastDownload ? `${w.downloadAgain} · ZIP` : tResult.resultDownloadAll}</Button>
+          {isAuthenticated && <Button variant="secondary" disabled={sharing} onClick={() => { void shareResult() }}><LinkIcon className="h-5 w-5" />{w.shareLink}</Button>}
+          <Button variant="secondary" onClick={() => navigate('/editor')}><ArrowLeft className="h-5 w-5" />{t.resultBackEditor}</Button>
         </div>
       </section>
-      <section className="mt-8">
-        <div className="flex flex-wrap items-center gap-2"><h2 className="text-lg font-bold">{t.resultPreviewTitle}</h2><AILocalizationBadge /><UploadSpecBadge /></div>
-        <div className="mt-5 space-y-8">{groups.map(({ language, items }) => <section key={language.code}>
-          <h3 className="font-bold">{language.label}</h3>
-          {/* 미리보기가 작다는 실사용 피드백(W5/W6)을 반영해 열 수를 줄이고 카드를 키웠다(기존 2/3/4열 → 2/3열). */}
-          <div className="studio-result-gallery mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">{items.map(item => <article key={item.id} className="min-w-0 rounded-panel border border-line bg-card p-3">
-            <PngPreview item={item} overlays={textOverlaysForItem(item, language.code, styles)} baseStyle={imageStyleForItem(item, language.code, styles)} preset={outputPreset} onEnlarge={() => setEnlarged(entries.findIndex(entry => entry.item.id === item.id && entry.language.code === language.code))} />
-            <p className="mt-2 truncate text-xs text-sub" title={item.name}>{item.name}</p>
-            {item.analysis?.needsManualCleanup && <button type="button" className="mt-2 flex w-full items-start gap-1.5 rounded-lg border border-line bg-surface p-2 text-left text-xs font-bold text-warn" onClick={() => navigate(`/editor?cleanup=${encodeURIComponent(item.id)}`)}><AlertTriangle aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />{w.cleanupAction}</button>}
-          </article>)}</div>
-        </section>)}</div>
-      </section>
-      <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-        <Button variant="secondary" className="min-h-12 flex-1" onClick={() => navigate('/editor')}><ArrowLeft className="h-4 w-4" />{t.resultBackEditor}</Button>
-        <Button variant="secondary" className="min-h-12 flex-1" onClick={() => navigate('/dashboard')}><Home className="h-4 w-4" />{t.hubDashboard}</Button>
-        <Button className="min-h-12 flex-1" onClick={async () => { try { await flushCloudWork(); resetWorkflow(); navigate('/localize') } catch (error) { toast(error instanceof Error ? error.message : tCloud.cloudSaveFailed) } }}>{t.resultRestart}</Button>
+      <ResultGallery
+        title={t.resultPreviewTitle}
+        languageLabel={tResult.resultLanguage}
+        groups={groups.map(({ language, items }) => ({ code: language.code, label: language.label, items }))}
+        code={previewLang}
+        onLanguage={setPreviewLang}
+        styles={styles}
+        preset={outputPreset}
+        onEnlarge={(item, code) => setEnlarged(entries.findIndex(entry => entry.item.id === item.id && entry.language.code === code))}
+        fix={{ label: w.cleanupAction, run: item => navigate(`/editor?cleanup=${encodeURIComponent(item.id)}`) }}
+      >
+        <div className="result-notes"><AILocalizationBadge /><UploadSpecBadge /></div>
+      </ResultGallery>
+      <div className="result-next">
+        <p>{tResult.resultReviewHint}</p>
+        <Button variant="secondary" onClick={() => navigate('/review')}>{t.hubReview}</Button>
+        <Button variant="secondary" onClick={() => navigate('/dashboard')}>{t.hubDashboard}</Button>
+        <Button variant="secondary" onClick={() => { void restart() }}>{t.resultRestart}</Button>
       </div>
     </main>
-    {active && enlarged !== null && <Modal onClose={() => setEnlarged(null)} closeLabel={w.close} labelledBy="result-preview-title" className="max-w-4xl">
+    {active && enlarged !== null && <Modal onClose={() => { setPreviewLang(active.language.code); setEnlarged(null) }} closeLabel={w.close} labelledBy="result-preview-title" className="max-w-4xl">
       <h2 id="result-preview-title" className="break-words pr-8 font-bold">{active.language.label} · {active.item.name} · {enlarged + 1}/{entries.length}</h2>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <div><p className="mb-2 text-sm text-sub">{t.stepUpload}</p><img src={active.item.analysis?.originalUrl ?? active.item.url} alt={active.item.name} className="checkerboard max-h-[60dvh] w-full rounded-panel object-contain" /></div>
-        <div><p className="mb-2 text-sm text-sub">{w.preview}</p><PngPreview large item={active.item} overlays={textOverlaysForItem(active.item, active.language.code, styles)} baseStyle={imageStyleForItem(active.item, active.language.code, styles)} preset={outputPreset} /></div>
+      <div className="result-compare">
+        <div><p>{t.stepUpload}</p><div className="result-mat result-large"><div className="flex items-center justify-center"><img src={active.item.analysis?.originalUrl ?? active.item.url} alt={active.item.name} /></div></div></div>
+        <div><p>{w.preview}</p><div className="result-mat result-large"><PngPreview large background="transparent" item={active.item} overlays={textOverlaysForItem(active.item, active.language.code, styles)} baseStyle={imageStyleForItem(active.item, active.language.code, styles)} preset={outputPreset} /></div></div>
       </div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <Button variant="outline" aria-label={w.previous} disabled={enlarged === 0} onClick={() => setEnlarged(enlarged - 1)}><ChevronLeft className="h-4 w-4" />{w.previous}</Button>
-        <Button disabled={busy} onClick={() => { void redownload(active) }}><Download className="h-4 w-4" />PNG</Button>
-        <Button variant="outline" aria-label={w.next} disabled={enlarged === entries.length - 1} onClick={() => setEnlarged(enlarged + 1)}>{w.next}<ChevronRight className="h-4 w-4" /></Button>
+      <div className="result-pager">
+        <Button variant="outline" aria-label={w.previous} disabled={enlarged === 0} onClick={() => setEnlarged(enlarged - 1)}><ChevronLeft className="h-5 w-5" />{w.previous}</Button>
+        <Button disabled={busy} onClick={() => { void redownload(active) }}><Download className="h-5 w-5" />PNG</Button>
+        <Button variant="outline" aria-label={w.next} disabled={enlarged === entries.length - 1} onClick={() => setEnlarged(enlarged + 1)}>{w.next}<ChevronRight className="h-5 w-5" /></Button>
       </div>
     </Modal>}
   </div>

@@ -49,7 +49,7 @@ export default function Generate() {
   const { token, user, checkingSession } = useAuth(); const navigate = useNavigate(); const { addFiles, projectStatus: workspaceStatus, flushCloudWork, resetWorkflow } = useUploads(); const { lang } = useSiteLang(); const t = generationCopy(lang); const w = workflowCopy[lang]; const copy = experienceCopy[lang]
   const [params, setParams] = useSearchParams(); const [projects, setProjects] = useState<GenerationProject[]>([]); const [enabled, setEnabled] = useState(false); const [loading, setLoading] = useState(true); const [error, setError] = useState(''); const [submitting, setSubmitting] = useState(false)
   const [prompt, setPrompt] = useState(''); const [reference, setReference] = useState<string>(); const [category, setCategory] = useState<typeof categories[number]>(); const [selectedTags, setSelectedTags] = useState<(typeof styleTags[number] | typeof moodTags[number])[]>([]); const [uploading, setUploading] = useState(false)
-  const [slot, setSlot] = useState(0); const [caption, setCaption] = useState(''); const [captionStyle, setCaptionStyle] = useState<CaptionStyle>(DEFAULT_CAPTION_STYLE); const [captionImageId, setCaptionImageId] = useState<string | null>(null); const [captionSaveStatus, setCaptionSaveStatus] = useState<CaptionSaveStatus>('idle'); const [revision, setRevision] = useState(''); const [planDraft, setPlanDraft] = useState<StickerPlanItem[]>([]); const [selectedSlots, setSelectedSlots] = useState<number[]>([]); const [targetCount, setTargetCount] = useState(8); const [completeOpen, setCompleteOpen] = useState(false)
+  const [chosenSlot, setSlot] = useState(0); const [caption, setCaption] = useState(''); const [captionStyle, setCaptionStyle] = useState<CaptionStyle>(DEFAULT_CAPTION_STYLE); const [captionImageId, setCaptionImageId] = useState<string | null>(null); const [captionSaveStatus, setCaptionSaveStatus] = useState<CaptionSaveStatus>('idle'); const [revision, setRevision] = useState(''); const [planDraft, setPlanDraft] = useState<StickerPlanItem[]>([]); const [selectedSlots, setSelectedSlots] = useState<number[]>([]); const [targetCount, setTargetCount] = useState(8); const [completeOpen, setCompleteOpen] = useState(false)
   const mutationLock = useRef(false); const planDirty = useRef(false); const selectionDirty = useRef(false); const planProjectId = useRef<string | undefined>(undefined); const selectionProjectId = useRef<string | undefined>(undefined);
   const [notice, setNotice] = useState('')
   const [creationMode, setCreationMode] = useState<'single' | 'batch'>('single')
@@ -62,6 +62,8 @@ export default function Generate() {
   const activeProject = projects.find(item => (item.status ?? 'active') === 'active')
   const project = projects.find(item => item.id === params.get('project')) ?? (params.get('new') === '1' ? undefined : activeProject ?? projects[0])
   polling.current = projects.some(item => item.images.some(image => ['queued', 'running'].includes(image.status)))
+  // 대표 캐릭터만 있는 동안에는 다른 작업에서 고른 칸이 남아 있어도 대표 캐릭터를 보여준다.
+  const slot = project?.images.some(item => item.slot > 0) ? chosenSlot : 0
   const completedImages = useMemo(() => project ? latestCompletedImages(project) : [], [project])
   const completedSlots = useMemo(() => new Set(completedImages.map(image => image.slot)), [completedImages])
   const latest = project?.images.filter(image => image.slot === slot).at(-1)
@@ -275,10 +277,6 @@ export default function Generate() {
   // 예산 한도 등으로 어느 단계든 실패하면(action()이 error를 채운다) 같은 요청을 계속 재시도하지 않도록 멈춘다.
   // batchQueue/batchDone은 그대로 둬서, 사용자가 "이어서 진행"을 누르면 멈춘 지점부터 다시 시작할 수 있다.
   useEffect(() => { if (batchActive && error) { setBatchActive(false); batchPendingItem.current = null } }, [error]) // eslint-disable-line react-hooks/exhaustive-deps
-  // 저장된 로그인 정보가 있으면 서버 확인(/auth/me)을 기다리지 않고 바로 그린다. 만료됐다면 확인 결과가 logout()으로 이어져 아래 로그인 이동이 처리한다.
-  if (checkingSession && !user) return <main id="main-content" tabIndex={-1} role="status" className="ui-recovery-page">{w.checkingSession}</main>
-  if (!token) return <Navigate to={`/login?next=${encodeURIComponent(`/generate?${params.toString()}`)}`} replace />
-
   // 지금 단계 하나가 제목, 안내, 주요 버튼을 정한다.
   const base = project?.images.filter(item => item.slot === 0).at(-1)
   const failedCount = project ? selectedSlots.filter(value => !completedSlots.has(value) && !pendingSlots.has(value) && project.images.some(item => item.slot === value)).length : 0
@@ -289,7 +287,23 @@ export default function Generate() {
           : selectedReady ? 'ready'
             : planDraft.length === 0 ? 'noPlan'
               : project.images.some(item => item.slot > 0) ? 'remaining' : 'plan'
+  // 버튼을 눌러 다음 단계로 갔을 때만 새 제목부터 보여준다. 만드는 동안 저절로 바뀔 때는 보던 자리를 지킨다.
+  const previousStage = useRef({ stage, id: project?.id })
+  useEffect(() => {
+    const before = previousStage.current
+    previousStage.current = { stage, id: project?.id }
+    const pressed = ({ base: ['noPlan', 'plan'], noPlan: ['plan'], plan: ['making'], remaining: ['making'], ready: ['done'] } as Partial<Record<string, string[]>>)[before.stage]
+    if (!batchActive && before.id === project?.id && pressed?.includes(stage)) window.scrollTo(0, 0)
+  }, [stage, project?.id, batchActive])
+  // 저장된 로그인 정보가 있으면 서버 확인(/auth/me)을 기다리지 않고 바로 그린다. 만료됐다면 확인 결과가 logout()으로 이어져 아래 로그인 이동이 처리한다.
+  if (checkingSession && !user) return <main id="main-content" tabIndex={-1} role="status" className="ui-recovery-page">{w.checkingSession}</main>
+  if (!token) return <Navigate to={`/login?next=${encodeURIComponent(`/generate?${params.toString()}`)}`} replace />
+
   const number = (text: string, value: number) => text.replace('{n}', String(value)).replace('24', String(value))
+  // 일괄 생성은 다음 단계로 저절로 넘어가므로 묻지 않고 만드는 중이라고만 알린다.
+  const headingStage = batchActive && project && !['drawing', 'done'].includes(stage) ? 'making' : stage
+  // 다시 만드는 이미지는 이전 그림이 있어도 아직 만드는 중으로 센다.
+  const doneCount = completedImages.filter(item => !pendingSlots.has(item.slot)).length
   const [title, description] = {
     new: [t.newTitle, t.newDesc],
     drawing: [t.drawingTitle, t.drawingDesc],
@@ -302,7 +316,7 @@ export default function Generate() {
     remaining: failedCount ? [number(t.failedTitle, failedCount), t.failedDesc] : [number(t.remainingTitle, Math.max(0, targetCount - completedImages.length)), t.remainingDesc],
     ready: [number(t.readyTitle, targetCount), targetCount === 24 ? t.readyDescription : t.partialReadyDescription],
     done: [number(t.doneTitle, completedImages.length), completedImages.length === 24 ? t.nextDescription : t.partialNextDescription],
-  }[stage]
+  }[headingStage]
   const step = stage === 'done' ? 3 : ['making', 'remaining', 'ready'].includes(stage) ? 2 : ['noPlan', 'plan'].includes(stage) ? 1 : 0
 
   const spinner = submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -401,8 +415,8 @@ export default function Generate() {
 
       {!loading && project && <>
         {(stage === 'making' || stage === 'remaining') && <div className="gen-progress">
-          <p role="status">{(stage === 'making' ? t.makingProgress : t.madeProgress).replace('{done}', String(completedImages.length)).replace('{total}', String(targetCount))}</p>
-          <span className="ui-progress" role="progressbar" aria-label={t.progress} aria-valuemin={0} aria-valuemax={targetCount} aria-valuenow={completedImages.length}><i style={{ width: `${Math.min(100, completedImages.length / targetCount * 100)}%` }} /></span>
+          <p role="status">{(stage === 'making' ? t.makingProgress : t.madeProgress).replace('{done}', String(doneCount)).replace('{total}', String(targetCount))}</p>
+          <span className="ui-progress" role="progressbar" aria-label={t.progress} aria-valuemin={0} aria-valuemax={targetCount} aria-valuenow={doneCount}><i style={{ width: `${Math.min(100, doneCount / targetCount * 100)}%` }} /></span>
         </div>}
 
         {stage === 'done' && <div className="gen-next">

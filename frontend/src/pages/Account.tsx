@@ -1,16 +1,15 @@
 import { RequestError, requestErrorMessage } from '../lib/requestError'
-import { Camera, Check, ChevronRight, CreditCard, Download, FileText, Loader2, LockKeyhole, Mail, Settings2, ShieldCheck, UserRound } from 'lucide-react'
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { Check, ChevronRight, CreditCard, Download, FileText, Loader2, LockKeyhole, Settings2, ShieldCheck, UserRound } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import AccountSummaryCard from '../components/AccountSummaryCard'
+import PlanPanel from '../components/account/PlanPanel'
+import ProfilePanel from '../components/account/ProfilePanel'
 import DataExportCard from '../components/DataExportCard'
 import DefaultTargetLanguages from '../components/DefaultTargetLanguages'
 import DeviceSessions from '../components/DeviceSessions'
-import GoogleIcon from '../components/GoogleIcon'
 import LanguagePicker from '../components/LanguagePicker'
 import LoginHistoryCard from '../components/LoginHistoryCard'
 import Modal from '../components/Modal'
-import PaymentHistoryCard from '../components/PaymentHistoryCard'
 import SessionNotice from '../components/SessionNotice'
 import VerificationCodeField from '../components/VerificationCodeField'
 import { useAccountExport } from '../components/useAccountExport'
@@ -19,15 +18,11 @@ import profileDeleteIcon from '../assets/iconsax-profile-delete.svg'
 import { useToast } from '../components/Toast'
 import { useSiteLang } from '../i18n/LanguageContext'
 import { accountCopy } from '../i18n/account'
-import type { ProfileUpdate, SecurityEmailTypes, VerificationProof } from '../lib/authApi'
+import type { SecurityEmailTypes, VerificationProof } from '../lib/authApi'
 import { useAuth } from '../store/AuthContext'
 import { useTheme } from '../store/ThemeContext'
 import Button from '../components/Button'
 
-const NAME_MAX_LENGTH = 30
-const PHOTO_MAX_BYTES = 10 * 1024 * 1024
-const PHOTO_TYPES = ['image/png', 'image/jpeg', 'image/webp']
-const PHOTO_EDGE = 512
 // 왼쪽 목록의 순서. 주소의 #security 같은 이름이기도 하다.
 const ACCOUNT_GROUPS = ['profile', 'plan', 'security', 'preferences', 'privacy'] as const
 type AccountGroup = (typeof ACCOUNT_GROUPS)[number]
@@ -39,35 +34,14 @@ function groupFromHash(hash: string): AccountGroup | null {
   return ACCOUNT_GROUPS.find(id => id === hash.slice(1)) ?? null
 }
 
-/** 정사각형으로 가운데를 잘라 줄인 뒤 data URL로 만든다. 서버가 한 번 더 256px WebP로 재인코딩한다. */
-async function toAvatarDataUrl(file: File): Promise<string> {
-  const bitmap = await createImageBitmap(file)
-  const side = Math.min(bitmap.width, bitmap.height)
-  const edge = Math.min(PHOTO_EDGE, side)
-  const canvas = document.createElement('canvas')
-  canvas.width = edge
-  canvas.height = edge
-  const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('canvas unavailable')
-  ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, edge, edge)
-  bitmap.close()
-  return canvas.toDataURL('image/jpeg', 0.9)
-}
-
 export default function Account() {
-  const { user, isAuthenticated, checkingSession, refreshUser, updateProfile, updateEmailPreferences, changePassword, deleteAccount } = useAuth()
+  const { user, isAuthenticated, checkingSession, refreshUser, updateEmailPreferences, changePassword, deleteAccount } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const { t, lang } = useSiteLang()
   const tAccount = accountCopy(lang)
   const toast = useToast()
   const navigate = useNavigate()
   const enteredAuthenticated = useRef(isAuthenticated)
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const [editing, setEditing] = useState(false)
-  const [name, setName] = useState('')
-  // undefined: 변경 없음, null: 기본 이미지로, string: 새 사진(data URL)
-  const [avatar, setAvatar] = useState<string | null | undefined>(undefined)
-  const [saving, setSaving] = useState(false)
   const [changingPassword, setChangingPassword] = useState(false)
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -113,64 +87,6 @@ export default function Account() {
 
   if (checkingSession && !user) return <main id="main-content" tabIndex={-1} role="status" className="ui-recovery-page">{experienceCopy[lang].loading}</main>
   if (!isAuthenticated || !user) return <Navigate to={enteredAuthenticated.current ? '/' : `/login?next=/account${encodeURIComponent(hash)}`} replace />
-
-  const shownName = editing ? name : user.name ?? ''
-  const shownAvatar = avatar === undefined ? user.avatarUrl : avatar
-  const initial = (shownName || user.email || '?').trim().charAt(0).toUpperCase() || '?'
-
-  const startEditing = () => {
-    setName(user.name ?? '')
-    setAvatar(undefined)
-    setEditing(true)
-  }
-
-  const cancelEditing = () => {
-    setAvatar(undefined)
-    setEditing(false)
-  }
-
-  const onPickPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    event.target.value = ''
-    if (!file) return
-    // GIF는 받지 않는다. 움직이는 사진은 프로필에서 첫 장면만 남아 의도와 달라 보인다.
-    if (!PHOTO_TYPES.includes(file.type) || file.size > PHOTO_MAX_BYTES) {
-      toast(tAccount.accountPhotoInvalid)
-      return
-    }
-    try {
-      setAvatar(await toAvatarDataUrl(file))
-    } catch {
-      toast(tAccount.accountPhotoInvalid)
-    }
-  }
-
-  const onSubmit = async (event: FormEvent) => {
-    event.preventDefault()
-    const trimmed = name.trim()
-    if (!trimmed) {
-      toast(tAccount.accountNameRequired)
-      return
-    }
-    const update: ProfileUpdate = {}
-    if (trimmed !== (user.name ?? '')) update.name = trimmed
-    if (avatar !== undefined) update.avatar = avatar
-    if (Object.keys(update).length === 0) {
-      setEditing(false)
-      return
-    }
-    setSaving(true)
-    try {
-      await updateProfile(update)
-      setAvatar(undefined)
-      setEditing(false)
-      toast(tAccount.accountSaved, 'success')
-    } catch (error) {
-      toast(requestErrorMessage(error, lang, tAccount.accountSaveFailed))
-    } finally {
-      setSaving(false)
-    }
-  }
 
   const startChangingPassword = () => {
     setCurrentPassword('')
@@ -305,156 +221,12 @@ export default function Account() {
         <div className="account-main">
         <section {...panel('profile')}>
         {groupTitle('profile')}
-        <form onSubmit={onSubmit} className="mt-6 max-w-2xl rounded-panel border border-line bg-card p-6 sm:p-8" aria-label={tAccount.accountTitle}>
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="relative h-20 w-20 shrink-0">
-                <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-surface text-2xl font-extrabold text-ink">
-                  {shownAvatar ? <img src={shownAvatar} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" /> : initial}
-                </div>
-                {editing && (
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    aria-label={tAccount.accountChangePhoto}
-                    className="absolute -bottom-1.5 -right-1.5 flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-card bg-action text-on-action shadow-md transition-opacity hover:opacity-85"
-                  >
-                    <Camera className="h-[18px] w-[18px]" />
-                  </button>
-                )}
-              </div>
-              {editing && (
-                <div className="flex flex-col items-start gap-1.5">
-                  <button type="button" onClick={() => fileInputRef.current?.click()} className="text-sm font-bold text-ink hover:underline">
-                    {tAccount.accountChangePhoto}
-                  </button>
-                  {shownAvatar && (
-                    <button type="button" onClick={() => setAvatar(null)} className="text-sm font-semibold text-sub hover:underline">
-                      {tAccount.accountRemovePhoto}
-                    </button>
-                  )}
-                </div>
-              )}
-              <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={onPickPhoto} />
-            </div>
-            {!editing && (
-              <Button type="button" onClick={startEditing} variant="outline" size="sm" className="shrink-0">
-                {tAccount.accountEdit}
-              </Button>
-            )}
-          </div>
-
-          <dl className="mt-7 divide-y divide-line">
-            <div className="pb-5">
-              <dt className="text-sm font-semibold text-sub">
-                <label htmlFor="account-name">{tAccount.accountName}</label>
-              </dt>
-              <dd className="mt-2">
-                {editing ? (
-                  <div className="relative">
-                    <input
-                      id="account-name"
-                      value={name}
-                      onChange={event => setName(event.target.value)}
-                      maxLength={NAME_MAX_LENGTH}
-                      autoFocus
-                      className="w-full rounded-control border border-line px-4 py-3 pr-16 text-base font-bold text-ink outline-none transition-colors focus:border-ink"
-                    />
-                    <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-sub">
-                      {name.length}/{NAME_MAX_LENGTH}
-                    </span>
-                  </div>
-                ) : (
-                  <span className="break-words text-base font-bold text-ink">{user.name?.trim() || tAccount.accountMissing}</span>
-                )}
-              </dd>
-            </div>
-            <div className="py-5">
-              <dt className="text-sm font-semibold text-sub">{tAccount.accountEmail}</dt>
-              <dd className="mt-2 break-words text-base font-bold text-ink">{user.email?.trim() || tAccount.accountMissing}</dd>
-            </div>
-            {user.createdAt && (
-              <div className="py-5">
-                <dt className="text-sm font-semibold text-sub">{tAccount.accountJoinedAt}</dt>
-                <dd className="mt-2 text-base font-bold text-ink">{new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date(user.createdAt))}</dd>
-              </div>
-            )}
-            <div className="pt-5">
-              <dt className="text-sm font-semibold text-sub">{tAccount.accountSignupMethod}</dt>
-              <dd className="mt-2 flex flex-col gap-2">
-                {user.hasPassword === undefined && user.hasNaver === undefined && user.hasGoogle === undefined && user.hasKakao === undefined ? (
-                  <span className="text-base font-bold text-sub">{tAccount.accountChecking}</span>
-                ) : (
-                  <>
-                    {user.hasPassword && (
-                      <span className="flex items-center gap-2 text-base font-bold text-ink">
-                        <Mail aria-hidden="true" className="h-5 w-5 text-sub" />
-                        {tAccount.accountEmailLogin}
-                      </span>
-                    )}
-                    {user.hasNaver && (
-                      <span className="flex items-center gap-2 text-base font-bold text-ink">
-                        <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-[#03C75A] text-xs font-black text-white">N</span>
-                        {tAccount.accountNaverLogin}
-                      </span>
-                    )}
-                    {user.hasGoogle && (
-                      <span className="flex items-center gap-2 text-base font-bold text-ink">
-                        <GoogleIcon className="h-5 w-5" />
-                        {tAccount.accountGoogleLogin}
-                      </span>
-                    )}
-                    {user.hasKakao && (
-                      <span className="flex items-center gap-2 text-base font-bold text-ink">
-                        <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FEE500] text-xs font-black text-[#3C1E1E]">K</span>
-                        {tAccount.accountKakaoLogin}
-                      </span>
-                    )}
-                  </>
-                )}
-              </dd>
-            </div>
-          </dl>
-
-          {editing && (
-            <div className="mt-8 flex justify-end gap-2">
-              <Button type="button" onClick={cancelEditing} disabled={saving} variant="outline">
-                {tAccount.accountCancel}
-              </Button>
-              <Button type="submit" disabled={saving}>
-                {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                {tAccount.accountSave}
-              </Button>
-            </div>
-          )}
-        </form>
-
-        <AccountSummaryCard />
+        <ProfilePanel user={user} />
         </section>
 
         <section {...panel('plan')}>
         {groupTitle('plan')}
-        <section className="mt-6 max-w-2xl rounded-panel border border-line bg-card p-6 sm:p-8" aria-label={tAccount.accountPlanTitle}>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <h2 className="text-lg font-extrabold text-ink">{tAccount.accountPlanTitle}</h2>
-              <p className="mt-1 text-sm text-sub">{tAccount.accountPlanDesc}</p>
-            </div>
-            <span className="inline-flex w-fit rounded-full bg-surface px-3 py-1 text-sm font-bold text-brand-dark">
-              {tAccount.accountPlanStatus}
-            </span>
-          </div>
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-            <Button type="button" variant="outline" onClick={() => navigate('/pricing')}>
-              {tAccount.accountPlanPricing}
-            </Button>
-            <Button type="button" disabled variant="outline">
-              {tAccount.accountPlanManage} · {tAccount.accountPlanComingSoon}
-            </Button>
-          </div>
-        </section>
-
-        <PaymentHistoryCard />
+        <PlanPanel />
         </section>
 
         <section {...panel('security')}>

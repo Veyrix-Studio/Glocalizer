@@ -93,8 +93,9 @@ function RouteFallback() {
 }
 
 function HomeEntry() {
-  const { isAuthenticated, checkingSession, sessionError } = useAuth()
-  if (isAuthenticated && !checkingSession && !sessionError) return <Navigate to="/dashboard" replace />
+  const { isAuthenticated } = useAuth()
+  // 세션 확인을 기다리는 동안 랜딩을 보여주지 않는다. 만료와 서버 오류는 대시보드가 안내한다.
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />
   return <LandingRemake />
 }
 

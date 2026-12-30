@@ -3,7 +3,7 @@ import { Download, Loader2 } from 'lucide-react'
 import AILocalizationBadge from '../../components/AILocalizationBadge'
 import { AccountCard, CardLoadFailed, CardSkeleton } from '../../components/AccountCard'
 import Button from '../../components/Button'
-import LanguageSelect from '../../components/LanguageSelect'
+import LanguagePicker from '../../components/LanguagePicker'
 import Logo from '../../components/Logo'
 import Modal from '../../components/Modal'
 import StateNotice from '../../components/StateNotice'
@@ -102,8 +102,8 @@ export function ComponentSection() {
           <label>정렬<select className="ui-input" defaultValue="recent"><option value="recent">최근 작업순</option><option value="name">이름순</option></select></label>
         </div>
       </Specimen>
-      <Specimen title="언어 선택" source={`${from('components/LanguageSelect')}. 여기서 바꾸면 사이트 언어도 바뀝니다.`}>
-        <LanguageSelect />
+      <Specimen title="언어 선택" source={`${from('components/LanguagePicker')}. 여기서 바꾸면 사이트 언어도 바뀝니다.`}>
+        <LanguagePicker />
       </Specimen>
       <Specimen title="설정 카드" source={from('components/AccountCard')} issue="이름은 설정 화면용이지만, 제목과 내용을 담는 공용 카드로는 유일합니다.">
         <div className="ds-columns">
@@ -284,7 +284,7 @@ export function PatternSection() {
   )
 }
 
-const SHOWN = ['Button', 'Modal', 'Toast', 'StateNotice', 'WorkflowSteps', 'AILocalizationBadge', 'UploadSpecBadge', 'SeverityBadge', 'LanguageSelect', 'AccountCard', 'Logo']
+const SHOWN = ['Button', 'Modal', 'Toast', 'StateNotice', 'WorkflowSteps', 'AILocalizationBadge', 'UploadSpecBadge', 'SeverityBadge', 'LanguagePicker', 'AccountCard', 'Logo']
 const DESCRIPTION: Record<string, string> = {
   AccountMenu: '헤더의 프로필 메뉴와 의견 보내기',
   AccountSummaryCard: '만든 프로젝트 수와 마지막 작업 시각',
@@ -319,7 +319,6 @@ const DESCRIPTION: Record<string, string> = {
   ProjectControls: '작업 검색, 정렬, 조건 초기화',
   ProjectLibrary: '보관함 목록',
   Notifications: '헤더의 알림 창',
-  LanguagePicker: '바닥글과 메뉴의 언어 선택',
   LoginMosaic: '로그인 옆 타일 햄스터',
   MiniFooter: '작은 바닥글',
   ProofPage: '성능 측정 결과 화면',

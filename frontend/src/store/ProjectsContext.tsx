@@ -69,7 +69,14 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
     saveRead(owner, ids)
   }, [])
 
-  useEffect(() => { setLocalized([]); setGenerated([]) }, [userId])
+  useEffect(() => {
+    setLocalized([])
+    setGenerated([])
+    // 목록을 다 받기 전이나 한쪽이 실패했을 때도 전에 읽은 소식은 읽은 것으로 둔다.
+    const known = userId ? loadRead(userId) : null
+    readThisVisit.current = userId && known ? { userId, ids: new Set(known) } : null
+    setRead(new Set(known ?? []))
+  }, [userId])
 
   useEffect(() => {
     let active = true
@@ -94,7 +101,21 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
         }
       }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [token, userId, tick, resultReady, projectStatus?.projectId, projectStatus?.status, rememberRead])
+  }, [token, userId, tick, rememberRead])
+
+  // 지금 작업의 상태가 받아 둔 목록과 다르면 한 번 새로 받는다. 저장된 작업을 다시 열었을 뿐이면 목록과 같아서 받지 않는다.
+  const workId = projectStatus?.projectId
+  const workStatus = projectStatus?.status
+  const checkedWork = useRef('')
+  useEffect(() => {
+    if (!token || loading || !workId) return
+    const listed = localized.find(project => project.id === workId)
+    if (listed?.status === workStatus && listed?.resultReady === resultReady) return
+    const work = `${workId}:${workStatus}:${resultReady}`
+    if (checkedWork.current === work) return
+    checkedWork.current = work
+    refresh()
+  }, [token, loading, localized, workId, workStatus, resultReady, refresh])
 
   // 화면을 옮기거나 다시 돌아왔을 때. 목록 화면이 아니면 오래된 값일 때만 새로 받는다.
   useEffect(() => {
@@ -128,7 +149,9 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   const markRead = useCallback((ids: string[]) => {
     if (!userId || !ids.length) return
     const visit = readThisVisit.current
-    rememberRead(userId, new Set([...(visit?.userId === userId ? visit.ids : []), ...ids]))
+    if (visit?.userId === userId) rememberRead(userId, new Set([...visit.ids, ...ids]))
+    // 처음 쓰는 기기에서 목록을 아직 다 받지 못했다. 저장하면 나머지가 모두 새 소식이 되므로 화면에만 반영한다.
+    else setRead(current => new Set([...current, ...ids]))
   }, [userId, rememberRead])
   const markAllRead = useCallback(() => markRead(alerts.map(alert => alert.id)), [alerts, markRead])
 

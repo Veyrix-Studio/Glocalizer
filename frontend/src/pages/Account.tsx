@@ -7,7 +7,7 @@ import DataExportCard from '../components/DataExportCard'
 import DefaultTargetLanguages from '../components/DefaultTargetLanguages'
 import DeviceSessions from '../components/DeviceSessions'
 import GoogleIcon from '../components/GoogleIcon'
-import LanguageSelect from '../components/LanguageSelect'
+import LanguagePicker from '../components/LanguagePicker'
 import LoginHistoryCard from '../components/LoginHistoryCard'
 import Modal from '../components/Modal'
 import PaymentHistoryCard from '../components/PaymentHistoryCard'
@@ -608,7 +608,7 @@ export default function Account() {
               <h2 className="text-lg font-extrabold text-ink">{tAccount.accountLanguageTitle}</h2>
               <p className="mt-1 text-sm text-sub">{tAccount.accountLanguageDesc}</p>
             </div>
-            <LanguageSelect />
+            <LanguagePicker />
           </div>
           <DefaultTargetLanguages />
           <div className="flex items-center justify-between gap-4 pt-5">

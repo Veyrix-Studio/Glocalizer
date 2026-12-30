@@ -2,12 +2,13 @@ import { randomUUID } from 'node:crypto';
 import { env } from '../config/env.js';
 import { supabase } from '../config/supabase.js';
 import { AppError } from '../errors/app-error.js';
-import { deleteDraftAssets, findAssetsByProjectId, insertAssets } from '../repositories/asset.repository.js';
+import { deleteDraftAssets, findAssetsByProjectId, findAssetsByProjectIds, insertAssets } from '../repositories/asset.repository.js';
 import { findProjectsByOwner, updateDraftProject } from '../repositories/project.repository.js';
-import { createSignedUrl, removeFromStorage, thumbnailPathForOriginal } from '../repositories/storage.repository.js';
+import { createSignedUrls, removeFromStorage, thumbnailPathForOriginal } from '../repositories/storage.repository.js';
 import type { DraftProjectInput } from '../schemas/project.schema.js';
 import type { ProjectRow } from '../types/project.js';
 import { mapWithConcurrency } from '../utils/concurrency.js';
+import { groupBy } from '../utils/paged-list.js';
 import { createProject } from './project.service.js';
 import { getProjectResults } from './result.service.js';
 import { getProjectStatus } from './processing.service.js';
@@ -49,25 +50,25 @@ export async function updateDraft(project: ProjectRow, input: DraftProjectInput)
   };
 }
 
+/** 화면마다 알림을 위해 부르는 목록이라, 작업 수가 늘어도 요청 수가 늘지 않게 한꺼번에 읽는다. */
 export async function listWorkspaces(ownerId: string) {
   const projects = await findProjectsByOwner(ownerId);
-  return mapWithConcurrency(projects, 4, async project => {
-    const assets = await findAssetsByProjectId(project.id);
+  const assetsByProject = groupBy(await findAssetsByProjectIds(projects.map(project => project.id)), asset => asset.project_id);
+  const listed = projects.map(project => {
+    const assets = assetsByProject.get(project.id) ?? [];
     const visible = project.status === 'created' || !project.selected_client_ids ? assets : assets.filter(asset => project.selected_client_ids!.includes(asset.client_id ?? ''));
-    const originalPath = visible[0]?.original_path;
-    let thumbnailUrl: string | null = null;
-    if (originalPath) {
-      const thumbnailPath = thumbnailPathForOriginal(originalPath);
-      const { data: hasThumbnail } = await supabase.storage.from(env.SUPABASE_STORAGE_BUCKET).exists(thumbnailPath);
-      thumbnailUrl = await createSignedUrl(hasThumbnail ? thumbnailPath : originalPath);
-    }
-    return {
-      id: project.id, name: project.name ?? visible[0]?.original_name ?? 'Untitled', status: project.status,
-      resultReady: project.result_ready ?? false, targetLanguages: project.target_languages,
-      imageCount: visible.length, createdAt: project.created_at, updatedAt: project.updated_at,
-      thumbnailUrl,
-    };
+    return { project, visible, originalPath: visible[0]?.original_path ?? null };
   });
+  const originals = listed.flatMap(({ originalPath }) => originalPath ? [originalPath] : []);
+  const thumbnails = await createSignedUrls(originals.map(thumbnailPathForOriginal));
+  // 작은 그림이 없는 예전 이미지만 원본 주소를 받는다.
+  const fallbacks = await createSignedUrls(originals.filter(path => !thumbnails.has(thumbnailPathForOriginal(path))));
+  return listed.map(({ project, visible, originalPath }) => ({
+    id: project.id, name: project.name ?? visible[0]?.original_name ?? 'Untitled', status: project.status,
+    resultReady: project.result_ready ?? false, targetLanguages: project.target_languages,
+    imageCount: visible.length, createdAt: project.created_at, updatedAt: project.updated_at,
+    thumbnailUrl: originalPath ? thumbnails.get(thumbnailPathForOriginal(originalPath)) ?? fallbacks.get(originalPath) ?? null : null,
+  }));
 }
 
 export async function restoreWorkspace(project: ProjectRow) {

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 vi.mock('../../src/repositories/user.repository.js', () => ({ findUserById: vi.fn() }));
-vi.mock('../../src/services/generation.service.js', () => ({ ownedGeneration: vi.fn(), generationWorkspace: vi.fn(), enqueueGeneration: vi.fn(), captionSticker: vi.fn(), suggestStickerCaptions: vi.fn(), saveGeneratedCaption: vi.fn(), saveSampleCaptions: vi.fn(), suggestStickerPlan: vi.fn(), saveGenerationPlan: vi.fn() }));
+vi.mock('../../src/services/generation.service.js', () => ({ ownedGeneration: vi.fn(), generationWorkspace: vi.fn(), generationWorkspaces: vi.fn(), enqueueGeneration: vi.fn(), captionSticker: vi.fn(), suggestStickerCaptions: vi.fn(), saveGeneratedCaption: vi.fn(), saveSampleCaptions: vi.fn(), suggestStickerPlan: vi.fn(), saveGenerationPlan: vi.fn() }));
 const { createApp } = await import('../../src/app.js');
 const { signAuthToken } = await import('../../src/utils/jwt.js');
 const users = await import('../../src/repositories/user.repository.js');

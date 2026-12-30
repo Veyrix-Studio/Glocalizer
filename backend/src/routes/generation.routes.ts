@@ -11,7 +11,7 @@ import { findUserById } from '../repositories/user.repository.js';
 import { downloadFromStorage, uploadToStorage } from '../repositories/storage.repository.js';
 import { asyncHandler } from '../utils/async-handler.js';
 import { unwrapList, unwrapNullableRow, unwrapRow, unwrapVoid } from '../utils/db-result.js';
-import { CAPTION_SIZES, captionSticker, deleteGenerationProject, enqueueGeneration, generationWorkspace, ownedGeneration, saveBatchCaptions, saveGeneratedCaption, saveGenerationPlan, saveSampleCaptions, suggestStickerCaptions, suggestStickerPlan, type GenerationProject, type GenerationImage } from '../services/generation.service.js';
+import { CAPTION_SIZES, captionSticker, deleteGenerationProject, enqueueGeneration, generationWorkspace, generationWorkspaces, ownedGeneration, saveBatchCaptions, saveGeneratedCaption, saveGenerationPlan, saveSampleCaptions, suggestStickerCaptions, suggestStickerPlan, type GenerationProject, type GenerationImage } from '../services/generation.service.js';
 
 export const generationRouter=Router();
 generationRouter.use('/generation',authMiddleware,asyncHandler(async(req,_res,next)=>{
@@ -25,7 +25,7 @@ generationRouter.get('/generation/projects',asyncHandler(async(req,res)=>{
  // Deploying the disabled UI before its migration should remain usable.
  if(!env.ENABLE_IMAGE_GENERATION && result.error && ['PGRST205','42P01'].includes(result.error.code)) {res.json({projects:[]});return;}
  const projects=unwrapList<GenerationProject>(result,'생성 목록 조회 실패');
- res.json({projects:await Promise.all(projects.filter(project => !project.deleting_at).map(generationWorkspace))});
+ res.json({projects:await generationWorkspaces(projects.filter(project => !project.deleting_at))});
 }));
 generationRouter.post('/generation/projects',asyncHandler(async(req,res)=>{
  const {prompt,reference}=z.object({prompt:z.string().trim().min(1).max(1000),reference:z.string().max(850_000).optional()}).parse(req.body);

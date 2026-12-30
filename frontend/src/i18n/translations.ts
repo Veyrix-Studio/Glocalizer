@@ -64,9 +64,6 @@ export interface Dict {
   heroBrandTag: string
   heroLine1: string
   heroLine2: string
-  /** 히어로 2번째 줄에서 굴러가는 어절. LANGUAGES(en·ja·zh) 순서와 맞춘다.
-   *  조사가 깨지지 않도록 원어가 아니라 완성된 어절로 넣는다. */
-  heroLine2Roll: string[]
   heroDesc: string
   heroCta: string
   beforeAfter: string
@@ -210,7 +207,6 @@ export const translations: Record<SiteLang, Dict> = {
     heroBrandTag: 'Glocalizer',
     heroLine1: "이모티콘을",
     heroLine2: "생성하고 현지화하고 검토하세요",
-    heroLine2Roll: ["만드세요", "현지화하세요", "검토하세요", "AI로 추천 받으세요"],
     heroDesc: "이모티콘 생성·현지화·출시 전 검토를 지원합니다.",
     heroCta: "워크스페이스 열기",
     beforeAfter: 'Before → After',
@@ -218,8 +214,8 @@ export const translations: Record<SiteLang, Dict> = {
     beforeLabel: 'Before · 원본',
     afterLabel: 'After · 변환',
     ogqGalleryTitle: "OGQ 스티커 갤러리",
-    ogqGalleryDesc: "OGQ 마켓에서 제공하는 무료 스티커입니다.",
-    ogqGalleryUnavailable: "스티커를 불러오지 못했습니다. 잠시 후 다시 시도하세요.",
+    ogqGalleryDesc: "OGQ 마켓에서 제공하는 무료 스티커예요.",
+    ogqGalleryUnavailable: "스티커를 불러오지 못했어요. 잠시 뒤에 다시 시도해 주세요.",
     ogqGalleryRetry: "다시 시도",
     ogqGalleryCredit: 'OGQ 마켓 제공 무료 스티커',
     sampleTryLabel: 'OGQ 스티커',
@@ -344,7 +340,6 @@ export const translations: Record<SiteLang, Dict> = {
     heroBrandTag: 'Glocalizer',
     heroLine1: "Your stickers",
     heroLine2: "Create, localize and review",
-    heroLine2Roll: ["Create them", "Localize them", "Review them", "Get AI recommendations"],
     heroDesc: "Create stickers. Localize captions. Review before release.",
     heroCta: "Open studio",
     beforeAfter: 'Before → After',
@@ -478,7 +473,6 @@ export const translations: Record<SiteLang, Dict> = {
     heroBrandTag: 'Glocalizer',
     heroLine1: "スタンプを",
     heroLine2: "生成・ローカライズ・チェック",
-    heroLine2Roll: ["生成しましょう", "翻訳しましょう", "確認しましょう", "AIのおすすめを受け取る"],
     heroDesc: "スタンプ生成・ローカライズ・公開前チェックを支援します。",
     heroCta: "スタジオを開く",
     beforeAfter: 'Before → After',
@@ -612,7 +606,6 @@ export const translations: Record<SiteLang, Dict> = {
     heroBrandTag: 'Glocalizer',
     heroLine1: "让表情",
     heroLine2: "生成、本地化并检查",
-    heroLine2Roll: ["生成", "本地化", "检查", "获取 AI 推荐"],
     heroDesc: "支持表情生成、多语言本地化和发布前检查。",
     heroCta: "打开工作室",
     beforeAfter: 'Before → After',

@@ -21,7 +21,7 @@ try {
       for (const [index, path] of ['/privacy', '/terms', '/service'].entries()) {
         await page.goto(base + path, { waitUntil: 'networkidle' })
         if (index < 2) await page.getByRole('heading', { name: names[lang][index], exact: true }).waitFor()
-        else await page.locator('.service-page[data-motion-ready="true"]').waitFor()
+        else await page.locator('.service-page h1').waitFor()
         assert.equal(await page.locator('html').getAttribute('lang'), lang)
         assert.equal(await page.locator('header').count(), 1)
         assert.equal((await page.locator('header').boundingBox()).height, width > 680 ? 72 : 60)
@@ -51,8 +51,8 @@ try {
           assert.equal(await page.locator('main a[href^="mailto:"]').count(), 1)
         } else {
           assert.equal(await page.locator('main article').count(), 5)
-          // 'AI 문구 추천' 카드도 현지화 화면으로 보낸다.
-          for (const [href, count] of [['/generate', 1], ['/localize', 2], ['/review', 1], ['/archive', 1]]) {
+          // 기능마다 자기 화면으로 가는 링크가 하나씩 있다.
+          for (const [href, count] of [['/generate', 1], ['/localize', 1], ['/caption-suggest', 1], ['/review', 1], ['/archive', 1]]) {
             assert.equal(await page.locator(`main a[href="${href}"]`).count(), count)
           }
           assert.equal(await page.locator('details').count(), 6)

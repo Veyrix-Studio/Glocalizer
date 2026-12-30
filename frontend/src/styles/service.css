@@ -1,18 +1,73 @@
-/* 서비스 소개 (pages/ServiceIntro) */
-.service-feature-card { background: var(--color-card); }
+/* 서비스 소개 (pages/ServiceIntro, components/ShareSection). 그림 없이 글과 선으로만 나눈다. */
+.service-page { display: flex; flex-direction: column; min-height: 100svh; word-break: keep-all; overflow-wrap: break-word; }
+.service-page:is([data-lang='ja'], [data-lang='zh']) { word-break: normal; }
+.service-page[data-lang='ja'] :is(h1, h2, h3) { word-break: auto-phrase; }
+.service-page > main { flex: 1; width: 100%; max-width: 1280px; margin-inline: auto; padding: 88px 40px 120px; }
+.service-page main > section { padding-top: 104px; }
+.service-page h2 { font-size: 32px; font-weight: 700; line-height: 1.35; letter-spacing: -.035em; text-wrap: balance; }
+.service-page h3 { font-size: 22px; font-weight: 650; line-height: 1.4; letter-spacing: -.025em; }
+.service-page main p, .service-page main li { line-height: 1.7; }
+.service-hero { display: grid; justify-items: start; }
+.service-hero h1 { max-width: 16em; font-size: 48px; font-weight: 700; line-height: 1.25; letter-spacing: -.04em; text-wrap: balance; white-space: pre-line; }
+.service-hero p { margin-top: 18px; color: var(--color-sub); font-size: 18px; }
+.service-hero a { margin-top: 32px; }
+.service-hero small { margin-top: 14px; color: var(--color-sub); font-size: 14px; line-height: 1.6; }
+
+/* 왼쪽은 무엇인지, 오른쪽은 자세한 내용 */
+.service-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 56px; }
+.service-page article.service-row { padding-block: 40px; border-top: 1px solid var(--color-line); }
+.service-page h2 + .service-row { margin-top: 32px; }
+.service-page section:has(> article) > article:last-child { border-bottom: 1px solid var(--color-line); }
+.service-row h3 + p { margin: 8px 0 10px; color: var(--color-sub); }
+.service-row ul { display: grid; align-content: start; gap: 12px; padding-inline-start: 18px; list-style: disc; }
+.service-row li::marker { color: var(--color-sub); }
+
+.service-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 32px; }
+.service-steps li { padding-top: 24px; border-top: 1px solid var(--color-line); }
+.service-steps h3 { display: flex; gap: 10px; }
+.service-steps h3 span { color: var(--color-sub); font-weight: 550; }
+.service-steps p { margin-top: 8px; color: var(--color-sub); }
 #service-workflow { scroll-margin-top: calc(var(--site-header-height) + 24px); }
-/* Service page scroll reveals and direct interaction feedback. */
-.service-page[data-motion-ready="true"] .service-reveal:not(.is-visible) { opacity: 0; transform: translateY(16px); filter: blur(2px); }
-.service-reveal { transition: opacity .55s ease, transform .55s cubic-bezier(.22,1,.36,1), filter .55s ease; transition-delay: var(--reveal-delay, 0ms); }
-.service-reveal.is-visible { opacity: 1; transform: translateY(0); filter: blur(0); }
-.service-feature-card { transition: opacity .55s ease, transform .55s cubic-bezier(.22,1,.36,1), filter .55s ease, border-color .2s ease; }
-.service-feature-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-.service-arrow { transition: transform .22s cubic-bezier(.22,1,.36,1); }
-.service-feature-link:hover .service-arrow, .service-feature-link:focus-visible .service-arrow, .service-cta:hover .service-arrow { transform: translate(3px,-2px); }
-.service-workflow-progress { height: 3px; overflow: hidden; margin-top: 26px; border-radius: 99px; background: var(--color-track); }
-.service-workflow-progress span { display: block; width: 100%; height: 100%; transform: scaleX(var(--workflow-progress, 0)); transform-origin: left center; background: var(--color-brand); transition: transform .12s linear; }
-.service-workflow-step { transition: opacity .55s ease, transform .55s cubic-bezier(.22,1,.36,1), filter .55s ease; }
-@media (prefers-reduced-motion: reduce) {
-  .service-reveal, .service-feature-card, .service-arrow, .service-workflow-progress span, .service-workflow-step { transition: none !important; animation: none !important; }
-  .service-page .service-reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
+
+.service-faq details { border-top: 1px solid var(--color-line); }
+.service-faq details:last-child { border-bottom: 1px solid var(--color-line); }
+.service-faq summary { position: relative; padding: 18px 40px 18px 0; font-weight: 600; line-height: 1.6; list-style: none; cursor: pointer; }
+.service-faq summary::-webkit-details-marker { display: none; }
+.service-faq summary::after { content: ''; position: absolute; top: 26px; right: 8px; width: 8px; height: 8px; border: solid var(--color-sub); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+.service-faq details[open] summary::after { top: 30px; transform: rotate(225deg); }
+.service-faq summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+.service-faq p { padding: 0 40px 22px 0; color: var(--color-sub); }
+
+/* 동료에게 알리기 */
+.service-page main > .share-section { display: flex; align-items: center; justify-content: space-between; gap: 40px; margin-top: 104px; padding-top: 56px; border-top: 1px solid var(--color-line); }
+.share-section h2 span { display: block; }
+.share-section h2 + p { margin-top: 10px; color: var(--color-sub); }
+.share-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.share-qr { flex: none; margin: 0; text-align: center; }
+.share-qr svg { display: block; width: 148px; height: 148px; padding: 12px; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: #fff; }
+.share-qr figcaption { margin-top: 10px; color: var(--color-sub); font-size: 14px; }
+
+@media (max-width: 900px) {
+  .service-page > main { padding: 56px 28px 88px; }
+  .service-page main > section { padding-top: 80px; }
+  .service-hero h1 { font-size: 40px; }
+  .service-page h2 { font-size: 28px; }
+  .service-row { grid-template-columns: minmax(0, 1fr); }
+  .service-page article.service-row { padding-block: 32px; }
+  .service-steps { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .service-page main > .share-section { margin-top: 80px; padding-top: 48px; }
 }
+@media (max-width: 680px) {
+  .service-page > main { padding: 32px 16px 72px; }
+  .service-page main > section { padding-top: 64px; }
+  .service-hero h1 { font-size: 32px; }
+  .service-hero p { margin-top: 12px; font-size: 16px; }
+  .service-hero a { width: 100%; margin-top: 24px; }
+  .service-page h2 { font-size: 26px; }
+  .service-page h3 { font-size: 20px; }
+  .service-page main > .share-section { margin-top: 64px; padding-top: 40px; }
+  .share-section > div { width: 100%; }
+  .share-actions > button { flex: 1 1 100%; }
+}
+@media (max-width: 767px) { .share-qr { display: none; } }
+@media (prefers-reduced-motion: reduce) { .service-faq summary::after { transition: none; } }

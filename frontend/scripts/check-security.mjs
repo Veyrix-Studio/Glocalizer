@@ -34,7 +34,7 @@ async function setup(mode, count = 1) {
     if (path === '/auth/me') return reply({ user })
     if (path.endsWith('/workspace')) return reply(state.workspace)
     if (path.endsWith('/status')) {
-      if (mode === 'timeout' && state.posts && !state.done) return reply({ ...state.workspace.status, status: 'processing' })
+      if (mode === 'timeout' && state.posts && !state.done) { state.waiting = true; return reply({ ...state.workspace.status, status: 'processing' }) }
       return reply(state.workspace.status)
     }
     if (path.endsWith('/results')) return reply(state.workspace.results)
@@ -95,6 +95,9 @@ try {
     await page.getByRole('button', { name: '1개 적용하고 계속' }).click()
     if (mode === 'timeout') {
       await page.getByRole('button', { name: '0/1 적용 중…' }).waitFor()
+      // 제한 시간은 첫 상태 확인 직전에 정해진다. 그 전에 시각을 넘기면 제한 시간도 함께 밀려 끝나지 않는다.
+      for (let i = 0; i < 100 && !state.waiting; i++) await new Promise(resolve => setTimeout(resolve, 50))
+      assert.equal(state.waiting, true)
       await page.clock.setSystemTime(new Date(Date.now() + 360_100))
       await page.clock.runFor(1600)
     }

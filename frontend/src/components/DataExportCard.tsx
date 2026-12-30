@@ -16,21 +16,21 @@ export default function DataExportCard() {
 
   return (
     <AccountCard title={t.accountDataTitle} description={t.accountDataDesc}>
-      <div className="mt-5 flex flex-wrap gap-2">
-        <Button type="button" onClick={() => void downloadToComputer()} disabled={busy} size="sm">
+      <div className="account-actions">
+        <Button type="button" onClick={() => void downloadToComputer()} disabled={busy}>
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
           {t.accountDataLocal}
         </Button>
-        <Button type="button" onClick={() => void emailLink()} disabled={!email || emailing} variant="outline" size="sm">
+        <Button type="button" onClick={() => void emailLink()} disabled={!email || emailing} variant="outline">
           {emailing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
           {t.accountDataEmail}
         </Button>
       </div>
-      <p className="mt-3 text-xs font-semibold text-ink" role={busy ? 'status' : undefined} aria-live="polite">
+      <p className={busy ? 'account-hint is-now' : 'account-hint'} role={busy ? 'status' : undefined} aria-live="polite">
         {progressLabel ?? t.accountDataTimeNote}
       </p>
-      {busy && <p className="mt-1 text-xs text-sub">{t.accountDataTimeNote}</p>}
-      <p className="mt-1 text-xs text-sub">{email ? t.accountDataEmailHint.replace('{email}', maskEmail(email)) : t.accountDataNoEmail}</p>
+      {busy && <p className="account-hint">{t.accountDataTimeNote}</p>}
+      <p className="account-hint">{email ? t.accountDataEmailHint.replace('{email}', maskEmail(email)) : t.accountDataNoEmail}</p>
     </AccountCard>
   )
 }

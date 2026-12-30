@@ -1,14 +1,13 @@
-import { RequestError, requestErrorMessage } from '../lib/requestError'
 import { Check, ChevronRight, CreditCard, Download, FileText, Loader2, LockKeyhole, Settings2, ShieldCheck, UserRound } from 'lucide-react'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import PlanPanel from '../components/account/PlanPanel'
 import ProfilePanel from '../components/account/ProfilePanel'
+import SecurityPanel from '../components/account/SecurityPanel'
+import { verificationErrorMessage } from '../components/account/verificationError'
 import DataExportCard from '../components/DataExportCard'
 import DefaultTargetLanguages from '../components/DefaultTargetLanguages'
-import DeviceSessions from '../components/DeviceSessions'
 import LanguagePicker from '../components/LanguagePicker'
-import LoginHistoryCard from '../components/LoginHistoryCard'
 import Modal from '../components/Modal'
 import SessionNotice from '../components/SessionNotice'
 import VerificationCodeField from '../components/VerificationCodeField'
@@ -18,7 +17,7 @@ import profileDeleteIcon from '../assets/iconsax-profile-delete.svg'
 import { useToast } from '../components/Toast'
 import { useSiteLang } from '../i18n/LanguageContext'
 import { accountCopy } from '../i18n/account'
-import type { SecurityEmailTypes, VerificationProof } from '../lib/authApi'
+import type { VerificationProof } from '../lib/authApi'
 import { useAuth } from '../store/AuthContext'
 import { useTheme } from '../store/ThemeContext'
 import Button from '../components/Button'
@@ -35,21 +34,13 @@ function groupFromHash(hash: string): AccountGroup | null {
 }
 
 export default function Account() {
-  const { user, isAuthenticated, checkingSession, refreshUser, updateEmailPreferences, changePassword, deleteAccount } = useAuth()
+  const { user, isAuthenticated, checkingSession, refreshUser, deleteAccount } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const { t, lang } = useSiteLang()
   const tAccount = accountCopy(lang)
   const toast = useToast()
   const navigate = useNavigate()
   const enteredAuthenticated = useRef(isAuthenticated)
-  const [changingPassword, setChangingPassword] = useState(false)
-  const [currentPassword, setCurrentPassword] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [passwordSaving, setPasswordSaving] = useState(false)
-  // 현재 비밀번호가 기억나지 않으면 메일 인증코드로 대신 확인한다.
-  const [passwordMode, setPasswordMode] = useState<'current' | 'code'>('current')
-  const [passwordProof, setPasswordProof] = useState<VerificationProof | null>(null)
   const [deleteProof, setDeleteProof] = useState<VerificationProof | null>(null)
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
   const [ackDataLoss, setAckDataLoss] = useState(false)
@@ -58,7 +49,6 @@ export default function Account() {
   const [deleteStep, setDeleteStep] = useState<'backup' | 'confirm'>('backup')
   const backup = useAccountExport()
   const [deletingAccount, setDeletingAccount] = useState(false)
-  const [emailAlertsSaving, setEmailAlertsSaving] = useState(false)
   const { hash } = useLocation()
   const hashGroup = groupFromHash(hash)
   const [shownGroup, setShownGroup] = useState<AccountGroup>(hashGroup ?? 'profile')
@@ -88,65 +78,12 @@ export default function Account() {
   if (checkingSession && !user) return <main id="main-content" tabIndex={-1} role="status" className="ui-recovery-page">{experienceCopy[lang].loading}</main>
   if (!isAuthenticated || !user) return <Navigate to={enteredAuthenticated.current ? '/' : `/login?next=/account${encodeURIComponent(hash)}`} replace />
 
-  const startChangingPassword = () => {
-    setCurrentPassword('')
-    setNewPassword('')
-    setConfirmPassword('')
-    setPasswordMode('current')
-    setChangingPassword(true)
-  }
-
-  const cancelChangingPassword = () => setChangingPassword(false)
-
-  const onChangePassword = async (event: FormEvent) => {
-    event.preventDefault()
-    if (passwordMode === 'current' && !currentPassword) {
-      toast(tAccount.accountPasswordCurrentRequired)
-      return
-    }
-    if (passwordMode === 'code' && !passwordProof) {
-      toast(tAccount.accountCodeRequired)
-      return
-    }
-    if (newPassword.length < 8) {
-      toast(tAccount.accountPasswordTooShort)
-      return
-    }
-    if (newPassword !== confirmPassword) {
-      toast(tAccount.accountPasswordMismatch)
-      return
-    }
-    setPasswordSaving(true)
-    try {
-      await changePassword(passwordMode === 'code' && passwordProof ? passwordProof : { currentPassword }, newPassword)
-      setCurrentPassword('')
-      setNewPassword('')
-      setConfirmPassword('')
-      setChangingPassword(false)
-      toast(tAccount.accountPasswordSuccess, 'success')
-    } catch (error) {
-      toast(verificationErrorMessage(error, tAccount.accountPasswordFailed))
-    } finally {
-      setPasswordSaving(false)
-    }
-  }
-
   const openDeleteModal = () => {
     setAckDataLoss(false)
     setAckResignup(false)
     setDeleteStep('backup')
     setDeleteProof(null)
     setDeleteModalOpen(true)
-  }
-
-  // 서버 메시지는 한국어라, 인증코드 오류는 화면 언어 문구로 바꿔 보여 준다.
-  const verificationErrorMessage = (error: unknown, fallback: string) => {
-    if (error instanceof RequestError) {
-      if (error.code === 'VERIFICATION_CODE_INVALID') return tAccount.accountCodeInvalid
-      if (error.code === 'VERIFICATION_CODE_EXPIRED') return tAccount.accountCodeExpired
-      if (error.code === 'VERIFICATION_CODE_REQUIRED') return tAccount.accountCodeRequired
-    }
-    return requestErrorMessage(error, lang, fallback)
   }
 
   const onConfirmDelete = async () => {
@@ -157,42 +94,11 @@ export default function Account() {
       toast(tAccount.accountDeleteSuccess, 'success')
       navigate('/')
     } catch (error) {
-      toast(verificationErrorMessage(error, tAccount.accountDeleteFailed))
+      toast(verificationErrorMessage(error, lang, tAccount, tAccount.accountDeleteFailed))
     } finally {
       setDeletingAccount(false)
     }
   }
-
-  const setSecurityEmailAlerts = async () => {
-    const next = !(user.securityEmailNotifications ?? true)
-    setEmailAlertsSaving(true)
-    try {
-      await updateEmailPreferences({ securityEmailNotifications: next })
-      toast(next ? tAccount.accountEmailAlertsOn : tAccount.accountEmailAlertsSavedOff, 'success')
-    } catch (error) {
-      toast(requestErrorMessage(error, lang, tAccount.accountEmailAlertsFailed))
-    } finally {
-      setEmailAlertsSaving(false)
-    }
-  }
-
-  const setEmailType = async (key: keyof SecurityEmailTypes, next: boolean) => {
-    setEmailAlertsSaving(true)
-    try {
-      await updateEmailPreferences({ [key]: next })
-      toast(tAccount.accountEmailTypeSaved, 'success')
-    } catch (error) {
-      toast(requestErrorMessage(error, lang, tAccount.accountEmailAlertsFailed))
-    } finally {
-      setEmailAlertsSaving(false)
-    }
-  }
-
-  const emailTypes: [keyof SecurityEmailTypes, string][] = [
-    ['newDeviceLogin', tAccount.accountEmailTypeNewDevice],
-    ['passwordChanged', tAccount.accountEmailTypePassword],
-    ['otherSessionsSignedOut', tAccount.accountEmailTypeSessions],
-  ]
 
   const groupLabels: Record<AccountGroup, string> = {
     profile: tAccount.accountNavProfile,
@@ -231,131 +137,8 @@ export default function Account() {
 
         <section {...panel('security')}>
         {groupTitle('security')}
-        {user.hasPassword && (
-          <section className="mt-6 max-w-2xl rounded-panel border border-line bg-card p-6 sm:p-8" aria-label={tAccount.accountPasswordTitle}>
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 className="text-lg font-extrabold text-ink">{tAccount.accountPasswordTitle}</h2>
-                <p className="mt-1 text-sm text-sub">{tAccount.accountSecurityDesc}</p>
-              </div>
-              {!changingPassword && (
-                <Button
-                  type="button"
-                  onClick={startChangingPassword} variant="outline" size="sm" className="shrink-0"
-                >
-                  {tAccount.accountPasswordChangeCta}
-                </Button>
-              )}
-            </div>
-
-            {changingPassword && (
-              <form onSubmit={onChangePassword} className="mt-5 space-y-4">
-                {passwordMode === 'current' ? (
-                  <div>
-                    <label htmlFor="current-password" className="text-sm font-semibold text-sub">
-                      {tAccount.accountPasswordCurrentLabel}
-                    </label>
-                    <input
-                      id="current-password"
-                      type="password"
-                      value={currentPassword}
-                      onChange={event => setCurrentPassword(event.target.value)}
-                      maxLength={72}
-                      autoFocus
-                      autoComplete="current-password"
-                      className="mt-2 w-full rounded-control border border-line px-4 py-3 text-base font-bold text-ink outline-none transition-colors focus:border-ink"
-                    />
-                    {user.email && (
-                      <button type="button" onClick={() => { setPasswordProof(null); setPasswordMode('code') }} className="mt-2 text-xs font-semibold text-sub underline-offset-2 hover:text-ink hover:underline">
-                        {tAccount.accountPasswordUseCode}
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  <div>
-                    <VerificationCodeField purpose="change-password" onProofChange={setPasswordProof} />
-                    <button type="button" onClick={() => setPasswordMode('current')} className="mt-2 text-xs font-semibold text-sub underline-offset-2 hover:text-ink hover:underline">
-                      {tAccount.accountPasswordUseCurrent}
-                    </button>
-                  </div>
-                )}
-                <div>
-                  <label htmlFor="new-password" className="text-sm font-semibold text-sub">
-                    {tAccount.accountPasswordNewLabel}
-                  </label>
-                  <input
-                    id="new-password"
-                    type="password"
-                    value={newPassword}
-                    onChange={event => setNewPassword(event.target.value)}
-                    minLength={8}
-                    maxLength={72}
-                    autoComplete="new-password"
-                    className="mt-2 w-full rounded-control border border-line px-4 py-3 text-base font-bold text-ink outline-none transition-colors focus:border-ink"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="confirm-password" className="text-sm font-semibold text-sub">
-                    {tAccount.accountPasswordConfirmLabel}
-                  </label>
-                  <input
-                    id="confirm-password"
-                    type="password"
-                    value={confirmPassword}
-                    onChange={event => setConfirmPassword(event.target.value)}
-                    minLength={8}
-                    maxLength={72}
-                    autoComplete="new-password"
-                    className="mt-2 w-full rounded-control border border-line px-4 py-3 text-base font-bold text-ink outline-none transition-colors focus:border-ink"
-                  />
-                </div>
-                <div className="flex justify-end gap-2 pt-1">
-                  <Button type="button" onClick={cancelChangingPassword} disabled={passwordSaving} variant="outline">
-                    {tAccount.accountCancel}
-                  </Button>
-                  <Button type="submit" disabled={passwordSaving}>
-                    {passwordSaving && <Loader2 className="h-4 w-4 animate-spin" />}
-                    {tAccount.accountPasswordSubmit}
-                  </Button>
-                </div>
-              </form>
-            )}
-          </section>
-        )}
-
-        <DeviceSessions />
-
-        <LoginHistoryCard />
-
-        <section className="mt-6 max-w-2xl rounded-panel border border-line bg-card p-6 sm:p-8" aria-label={tAccount.accountEmailAlertsTitle}>
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-extrabold text-ink">{tAccount.accountEmailAlertsTitle}</h2>
-              <p className="mt-1 text-sm leading-6 text-sub">{tAccount.accountEmailAlertsDesc}</p>
-              {!(user.securityEmailNotifications ?? true) && <p className="mt-2 text-sm font-semibold text-warn">{tAccount.accountEmailAlertsOff}</p>}
-            </div>
-            <button type="button" role="switch" aria-checked={user.securityEmailNotifications ?? true} aria-label={tAccount.accountEmailAlertsTitle} disabled={emailAlertsSaving} onClick={() => void setSecurityEmailAlerts()} className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${(user.securityEmailNotifications ?? true) ? 'bg-brand' : 'bg-line'}`}>
-              {emailAlertsSaving ? <Loader2 className="mx-auto h-4 w-4 animate-spin text-white" /> : <span className={`inline-block h-6 w-6 transform rounded-full bg-white shadow transition-transform ${(user.securityEmailNotifications ?? true) ? 'translate-x-7' : 'translate-x-1'}`} />}
-            </button>
-          </div>
-          {(user.securityEmailNotifications ?? true) && (
-            <ul className="mt-5 divide-y divide-line border-t border-line">
-              {emailTypes.map(([key, label]) => {
-                const on = user.securityEmailTypes?.[key] ?? true
-                return (
-                  <li key={key} className="flex items-center justify-between gap-4 py-3">
-                    <span className="text-sm font-bold text-ink">{label}</span>
-                    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={emailAlertsSaving} onClick={() => void setEmailType(key, !on)} className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${on ? 'bg-brand' : 'bg-line'}`}>
-                      <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${on ? 'translate-x-6' : 'translate-x-1'}`} />
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
+        <SecurityPanel user={user} />
         </section>
-        </section>
-
 
         <section {...panel('preferences')}>
         {groupTitle('preferences')}

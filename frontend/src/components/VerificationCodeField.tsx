@@ -54,9 +54,9 @@ export default function VerificationCodeField({ purpose, onProofChange, disabled
   }
 
   return (
-    <div>
-      <label htmlFor={inputId} className="text-sm font-semibold text-sub">{t.accountCodeLabel}</label>
-      <div className="mt-2 flex gap-2">
+    <div className="account-code">
+      <label htmlFor={inputId}>{t.accountCodeLabel}</label>
+      <div>
         <input
           id={inputId}
           value={code}
@@ -66,18 +66,18 @@ export default function VerificationCodeField({ purpose, onProofChange, disabled
           autoComplete="one-time-code"
           placeholder="000000"
           disabled={disabled || !challenge}
-          className="min-w-0 flex-1 rounded-control border border-line px-4 py-3 text-base font-bold tracking-[0.3em] text-ink outline-none transition-colors focus:border-ink disabled:bg-surface disabled:opacity-60"
+          className="ui-input"
         />
         <Button
           type="button"
           onClick={() => { void send() }}
-          disabled={disabled || sending || cooldown > 0} variant="outline" className="shrink-0"
+          disabled={disabled || sending || cooldown > 0} variant="outline"
         >
           {sending && <Loader2 className="h-4 w-4 animate-spin" />}
           {cooldown > 0 ? t.accountCodeResendIn.replace('{s}', String(cooldown)) : challenge ? t.accountCodeResend : t.accountCodeSend}
         </Button>
       </div>
-      {challenge && <p className="mt-2 text-xs text-sub" aria-live="polite">{t.accountCodeSent.replace('{email}', sentTo)}</p>}
+      {challenge && <p className="account-hint" aria-live="polite">{t.accountCodeSent.replace('{email}', sentTo)}</p>}
     </div>
   )
 }

@@ -1,0 +1,75 @@
+/* 랜딩 "이모티콘 작업 과정" (components/landing/WorkflowStack): 정사각형이 쌓이고 설명만 바뀐다. */
+/* --flow-full은 쌓을 때의 크기다. 쌓을지는 늘 이 값으로 정한다. 줄어든 크기로 정하면 커졌다 작아지기를 되풀이한다. */
+.landing-flow { --flow-gap: 300px; --flow-full: 540px; --flow-size: var(--flow-full); }
+.landing-flow-screen { position: fixed; top: 0; width: 0; height: 100svh; visibility: hidden; pointer-events: none; }
+.landing-flow-card { position: relative; }
+.landing-flow-card > div { height: 100%; overflow: hidden; border-radius: 9%; }
+.landing-flow-card :is(video, div > img[width='720']) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.landing-flow-pause { position: absolute; right: 14px; bottom: 14px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 99px; background: rgb(17 17 17 / .62); color: #fff; }
+.landing-flow-pause[hidden] { display: none; }
+.landing-flow-pause:hover { background: rgb(17 17 17 / .8); }
+.landing-flow-pause svg { width: 18px; height: 18px; }
+.landing-flow-text h3 { font-size: 28px; font-weight: 650; line-height: 1.35; letter-spacing: -.03em; }
+.landing-flow-text p { margin-top: 10px; color: var(--color-sub); font-size: 17px; line-height: 1.6; text-wrap: pretty; }
+.landing-flow-text a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 14px; font-size: 16px; font-weight: 650; text-underline-offset: 5px; }
+.landing-flow-text a:hover { text-decoration: underline; }
+.landing-flow-text a svg { flex: none; width: 18px; height: 18px; }
+.landing-flow-nav { display: grid; justify-items: start; margin-top: 28px; }
+.landing-flow-nav button { min-height: 44px; color: var(--color-sub); font-size: 16px; font-weight: 500; text-align: start; }
+.landing-flow-nav button:hover, .landing-flow-nav [aria-pressed='true'] { color: var(--color-ink); }
+.landing-flow-nav [aria-pressed='true'] { font-weight: 650; }
+
+/* AI 문구 추천: 다른 세 영상과 같은 정사각형, 같은 색 번짐 */
+.landing-flow-suggest { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5%; height: 100%; container-type: size; background: radial-gradient(90% 80% at 12% 8%, #ffd98a, transparent 70%), radial-gradient(80% 80% at 95% 20%, #ff9f8f, transparent 72%), radial-gradient(90% 70% at 60% 105%, #8fd9b6, transparent 70%), #ffe9c9; color: #111; }
+.landing-flow-sticker { position: relative; width: 62cqw; aspect-ratio: 1; border-radius: 9cqw; background: #fff; }
+.landing-flow-sticker img { position: absolute; inset: 9% 0 auto; width: 100%; aspect-ratio: 672 / 547; object-fit: contain; }
+.landing-flow-sticker span { position: absolute; top: 27%; left: 50.5%; font-size: 5.6cqw; font-weight: 800; line-height: 1.35; white-space: nowrap; transform: translate(-50%, -50%) rotate(-3deg); }
+.landing-flow-options { display: flex; gap: 2cqw; }
+.landing-flow-options span { padding: 2.4cqw 4.4cqw; border-radius: 99px; background: rgb(255 255 255 / .55); color: #4a4a4a; font-size: max(13px, 3.4cqw); font-weight: 600; white-space: nowrap; transition: background-color .25s, color .25s; }
+.landing-flow-options [data-on='true'] { background: #fff; color: #111; }
+
+@media (min-width: 1001px) {
+  .landing-flow { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--flow-size) + 348px); gap: 48px; }
+  .landing-flow-list { display: grid; grid-template-rows: repeat(3, calc(var(--flow-size) + var(--flow-gap))) var(--flow-size); grid-template-columns: var(--flow-size) minmax(0, 1fr); column-gap: 48px; }
+  .landing-flow-list > article { display: contents; }
+  .landing-flow-card { grid-row: calc(var(--flow-index) + 1); grid-column: 1; align-self: start; height: var(--flow-size); }
+  .landing-flow-text { grid-row: calc(var(--flow-index) + 1); grid-column: 2; align-self: center; }
+  .landing-flow[data-still='false'] { .landing-heading, .landing-flow-card, .landing-flow-text { position: sticky; top: var(--flow-top, 120px); align-self: start; }
+    .landing-heading { margin: 0; padding-top: 28px; }
+    .landing-flow-card { grid-row-end: 5; }
+    .landing-flow-card > div { transform: translateY(calc(var(--depth, 0) * -16px)) scale(calc(1 - var(--depth, 0) * .05)); transform-origin: 50% 0; }
+    .landing-flow-text { grid-row: 1 / 5; padding-top: 36px; opacity: 0; pointer-events: none; transition: opacity .25s; }
+    article[data-active='true'] .landing-flow-text { opacity: 1; pointer-events: auto; } }
+  .landing-flow[data-still='true'] { --flow-size: 400px; display: block; }
+  .landing-flow[data-still='true'] .landing-flow-list { grid-template-rows: none; column-gap: 56px; row-gap: 24px; max-width: 860px; margin-inline: auto; }
+}
+@media (min-width: 1001px) and (max-width: 1250px) {
+  .landing-flow { --flow-full: 460px; grid-template-columns: minmax(0, 1fr) calc(var(--flow-size) + 268px); gap: 32px; }
+  .landing-flow-list { column-gap: 32px; }
+  .landing-flow .landing-heading h2 { font-size: 30px; }
+  .landing-flow-text h3 { font-size: 24px; }
+  .landing-flow-text p { font-size: 16px; }
+}
+/* 태블릿과 휴대폰: 그림에 설명을 붙인 한 장을 쌓는다. */
+@media (max-width: 1000px) {
+  .landing-flow { --flow-gap: 96px; }
+  .landing-flow-nav { display: none; }
+  .landing-flow-list { display: grid; gap: var(--flow-gap); }
+  .landing-flow-list > article { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; overflow: hidden; border-radius: 30px; background: var(--color-card); }
+  .landing-flow[data-still='false'] .landing-flow-list > article { position: sticky; top: calc(var(--flow-top, 72px) + var(--flow-index) * 10px); }
+  .landing-flow[data-still='true'] .landing-flow-list { gap: 32px; }
+  .landing-flow-card { aspect-ratio: 1; }
+  .landing-flow-card > div { border-radius: 30px; }
+  .landing-flow-text { padding: 28px 32px; }
+  .landing-flow-text a { margin-top: 8px; }
+}
+@media (max-width: 680px) {
+  .landing-flow { --flow-gap: 88px; }
+  .landing-flow-list > article { grid-template-columns: minmax(0, 1fr); border-radius: 26px; }
+  .landing-flow-card > div { border-radius: 26px; }
+  .landing-flow-text { padding: 18px 4px 6px; }
+  .landing-flow-text h3 { font-size: 22px; }
+  .landing-flow-text p { margin-top: 4px; font-size: 16px; }
+  .landing-flow-text a { margin-top: 2px; }
+}
+.landing-flow[data-still='true'] .landing-flow-nav { display: none; }

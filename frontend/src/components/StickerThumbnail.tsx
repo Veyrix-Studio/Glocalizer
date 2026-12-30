@@ -15,7 +15,7 @@ export default function StickerThumbnail({ image, className = '' }: { image: Gen
       <img src={image.url ?? ''} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-contain" />
       {image.caption ? (
         <span
-          className="absolute whitespace-nowrap font-black [paint-order:stroke]"
+          className="absolute artwork-text artwork-caption whitespace-nowrap [paint-order:stroke]"
           style={{
             left: `${(CAPTION_ANCHOR_X[horizontal] ?? CAPTION_ANCHOR_X.center) / 740 * 100}%`,
             top: `${(CAPTION_ANCHOR_Y[vertical] ?? CAPTION_ANCHOR_Y.top) / 640 * 100}%`,

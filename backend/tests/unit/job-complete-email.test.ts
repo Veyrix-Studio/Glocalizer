@@ -13,7 +13,8 @@ describe('renderLocalizationCompleteEmail', () => {
 
   it('falls back to a generic name when the project has none', () => {
     const email = renderLocalizationCompleteEmail({ projectName: null, imageCount: 5, siteUrl: 'http://localhost:5173' });
-    expect(email.html).toContain('프로젝트: 제목 없는 프로젝트');
+    expect(email.html).toMatch(/>프로젝트<\/td><td[^>]*>제목 없는 프로젝트<\/td>/);
+    expect(email.text).toContain('프로젝트: 제목 없는 프로젝트');
   });
 
   it('escapes the project name so it cannot inject markup', () => {

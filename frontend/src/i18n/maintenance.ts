@@ -3,6 +3,7 @@ import type { SiteLang } from './translations'
 const ko = {
   banner: '지금 점검 중이라 새 작업과 결제가 잠시 멈춰 있어요.',
   adminBanner: '점검 모드가 켜져 있어요. 관리자는 평소처럼 쓸 수 있어요.',
+  bubble: '잠깐만요!',
   title: '지금은 점검 중이에요',
   description: '점검하는 동안에는 업로드, 번역, 편집, 결제를 쓸 수 없어요. 저장된 작업은 그대로 있어요.',
   closedDescription: '점검하는 동안에는 사이트를 이용할 수 없어요. 저장된 작업은 그대로 있어요.',
@@ -18,6 +19,7 @@ export const maintenanceCopy: Record<SiteLang, typeof ko> = {
   en: {
     banner: 'We\'re under maintenance. New work and payments are paused.',
     adminBanner: 'Maintenance mode is on. Admins can work as usual.',
+    bubble: 'One moment!',
     title: 'We\'re under maintenance',
     description: 'Uploads, translation, editing and payments are unavailable during maintenance. Your saved work is safe.',
     closedDescription: 'The site is unavailable during maintenance. Your saved work is safe.',
@@ -30,6 +32,7 @@ export const maintenanceCopy: Record<SiteLang, typeof ko> = {
   ja: {
     banner: 'メンテナンス中のため、新しい作業と決済を一時停止しています。',
     adminBanner: 'メンテナンスモードがオンです。管理者は通常どおり使えます。',
+    bubble: '少し待ってね！',
     title: 'ただいまメンテナンス中です',
     description: 'メンテナンス中は、アップロード、翻訳、編集、決済を利用できません。保存した作業はそのまま残っています。',
     closedDescription: 'メンテナンス中はサイトを利用できません。保存した作業はそのまま残っています。',
@@ -42,6 +45,7 @@ export const maintenanceCopy: Record<SiteLang, typeof ko> = {
   zh: {
     banner: '正在维护，新的操作和付款已暂停。',
     adminBanner: '维护模式已开启，管理员可照常使用。',
+    bubble: '请稍等！',
     title: '正在维护',
     description: '维护期间无法使用上传、翻译、编辑和付款。已保存的作品不受影响。',
     closedDescription: '维护期间无法使用本网站。已保存的作品不受影响。',

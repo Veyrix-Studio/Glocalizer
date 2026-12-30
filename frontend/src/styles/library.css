@@ -1,0 +1,79 @@
+/* 작업 카드와 목록 도구 (components/ProjectGrid, ProjectControls: 대시보드, 보관함) */
+.project-tools { display: flex; align-items: center; gap: 12px; }
+.project-search, .project-sort { position: relative; display: flex; min-height: 48px; align-items: center; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-card); }
+.project-search { width: 260px; gap: 8px; padding-inline: 14px; color: var(--color-sub); }
+.project-search svg { width: 18px; height: 18px; flex: none; }
+.project-search input { width: 100%; min-width: 0; min-height: 46px; background: transparent; color: var(--color-ink); font-size: 16px; outline: 0; }
+.project-search input::placeholder { color: var(--color-sub); opacity: 1; }
+.project-search:focus-within { border-color: var(--color-ink); box-shadow: 0 0 0 1px var(--color-ink); }
+.project-sort select { min-height: 46px; appearance: none; padding-inline: 16px 40px; border-radius: inherit; background: transparent; color: var(--color-ink); font-size: 15px; font-weight: 550; cursor: pointer; }
+.project-sort option { background: var(--color-raised); color: var(--color-ink); }
+.project-sort svg { position: absolute; inset-inline-end: 14px; width: 16px; height: 16px; pointer-events: none; }
+.project-tools .site-icon-button svg { width: 20px; height: 20px; }
+.project-tools .site-icon-button:disabled { color: var(--color-sub); cursor: wait; }
+.project-summary { display: flex; min-height: 44px; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-bottom: 8px; color: var(--color-sub); font-size: 14px; }
+.project-summary button { min-height: 44px; color: var(--color-ink); font-weight: 550; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+.project-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); align-items: start; gap: 32px 16px; }
+.project-card { position: relative; min-width: 0; }
+.project-card-mat { position: relative; display: flex; aspect-ratio: 1; align-items: center; justify-content: center; overflow: hidden; padding: 14%; border-radius: var(--radius-thumb); background: var(--color-mat); color: #636363; transition: filter .15s ease; }
+.project-card:hover .project-card-mat { filter: brightness(.97); }
+.project-card-mat > img { width: 100%; height: 100%; object-fit: contain; }
+.project-card-mat > svg { width: 28px; height: 28px; stroke-width: 1.8; }
+.project-card-mat > .ui-progress { position: absolute; inset: auto 14px 14px; background: rgb(0 0 0 / .12); }
+.project-card-opening { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(255 255 255 / .7); color: #111; }
+.project-card-title { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+.project-card h2 { min-width: 0; flex: 1; font-size: 16px; font-weight: 650; line-height: 1.4; }
+.project-card h2 button { display: block; width: 100%; overflow: hidden; font: inherit; text-align: start; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.project-card h2 button::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-thumb); }
+.project-card h2 button:disabled { cursor: wait; }
+.project-card h2 button:focus-visible { outline: 0; }
+.project-card h2 button:focus-visible::after { outline: 2px solid var(--color-ink); outline-offset: 4px; }
+.project-card-menu { position: relative; z-index: 1; flex: none; margin-inline-end: -8px; }
+.project-card-menu:has([aria-expanded="true"]) { z-index: 3; }
+.project-card-menu > .site-icon-button { color: var(--color-sub); }
+.project-card-menu .site-pop { top: auto; bottom: calc(100% + 4px); inset-inline: auto 8px; width: max-content; min-width: 190px; padding: 8px; border-radius: var(--radius-thumb); }
+.site-pop-item.is-danger { color: var(--color-danger); }
+.project-card-status, .project-card-meta { display: flex; gap: 6px; color: var(--color-sub); font-size: 14px; line-height: 1.5; }
+.project-card-status svg { width: 16px; height: 16px; flex: none; margin-top: 2.5px; stroke-width: 2.4; }
+.project-card-status[data-state="completed"] { color: var(--color-brand-dark); }
+.project-card-status[data-state="attention"] { color: var(--color-warn); }
+.project-card-meta { flex-wrap: wrap; justify-content: space-between; gap: 0 8px; margin-top: 2px; }
+.project-card-meta time { white-space: nowrap; }
+.project-message { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 72px 16px; color: var(--color-sub); font-size: 15px; line-height: 1.6; text-align: center; word-break: keep-all; }
+.project-message p { max-width: 400px; }
+.project-message b { display: block; margin-bottom: 4px; color: var(--color-ink); font-size: 18px; font-weight: 650; }
+.project-skeleton { aspect-ratio: 1; margin-bottom: 72px; border-radius: var(--radius-thumb); background: var(--color-surface); animation: pulse 2s ease-in-out infinite; }
+
+/* 보관함 */
+.archive-page { padding-block: 40px 96px; }
+.project-library { margin-top: 28px; }
+.project-library-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.project-kinds { display: inline-flex; padding: 3px; border-radius: var(--radius-small); background: var(--color-track); }
+.project-kinds button { min-height: 44px; padding: 0 16px; border-radius: var(--radius-md); color: var(--color-sub); font-size: 14px; font-weight: 550; cursor: pointer; }
+.project-kinds button[aria-pressed="true"] { background: var(--color-thumb); color: var(--color-ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+
+@media (max-width: 1180px) {
+  .project-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  .project-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px 10px; }
+  .project-tools { flex-wrap: wrap; gap: 8px; }
+  .project-search { width: 100%; }
+  .project-sort { flex: 1; }
+  .project-sort select { width: 100%; }
+  /* 왼쪽 칸의 메뉴는 화면 밖으로 나가지 않게 오른쪽으로 펼친다. */
+  .project-card:nth-child(odd) .project-card-menu { position: static; }
+  .project-card:nth-child(odd) .project-card-menu .site-pop { bottom: auto; top: auto; inset-inline: 0 auto; transform: translateY(calc(-100% - 48px)); }
+  /* 칸이 좁아 날짜가 어떤 카드에서만 아래로 밀린다. 모두 자기 줄에 둔다. */
+  .project-card-meta { flex-direction: column; gap: 0; }
+  .project-library-bar .project-kinds { width: 100%; }
+  .project-library-bar .project-kinds button { flex: 1; padding-inline: 8px; }
+}
+@media (max-width: 360px) {
+  .project-card-status, .project-card-meta { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-skeleton { animation: none; }
+  .project-card-mat { transition: none; }
+}

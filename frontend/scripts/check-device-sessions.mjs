@@ -27,7 +27,7 @@ async function open({ lang = 'ko', theme, width = 1280, sessions, onRequest }) {
     return route.fulfill({ json: { projects: [], showcases: [] } })
   })
   const page = await context.newPage()
-  await page.goto(base + '/account', { waitUntil: 'networkidle' })
+  await page.goto(base + '/account#security', { waitUntil: 'networkidle' })
   return { context, page, calls }
 }
 
@@ -56,6 +56,11 @@ try {
     if (shots) await page.screenshot({ path: `${shots}/devices-ko.png`, fullPage: true })
 
     await section.locator('li', { hasText: 'Safari · iOS' }).getByRole('button', { name: '로그아웃', exact: true }).click()
+    // 기기 하나를 로그아웃할 때도 확인 창을 거친다.
+    const confirmOne = page.getByRole('dialog', { name: '로그아웃', exact: true })
+    await confirmOne.getByText('Safari · iOS', { exact: true }).waitFor()
+    assert.ok(!calls.includes('DELETE /auth/sessions/b'), 'nothing is signed out before confirming')
+    await confirmOne.getByRole('button', { name: '로그아웃하기' }).click()
     await section.getByText('Safari · iOS').waitFor({ state: 'detached' })
     assert.ok(calls.includes('DELETE /auth/sessions/b'))
 

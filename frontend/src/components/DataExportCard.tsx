@@ -4,6 +4,7 @@ import { useSiteLang } from '../i18n/LanguageContext'
 import { useAuth } from '../store/AuthContext'
 import { AccountCard } from './AccountCard'
 import { maskEmail, useAccountExport } from './useAccountExport'
+import Button from './Button'
 
 /** 내 데이터 ZIP 받기: 내 컴퓨터로(완성 이미지 포함) 또는 이메일 링크로(24시간, 완성 이미지 제외). */
 export default function DataExportCard() {
@@ -15,21 +16,21 @@ export default function DataExportCard() {
 
   return (
     <AccountCard title={t.accountDataTitle} description={t.accountDataDesc}>
-      <div className="mt-5 flex flex-wrap gap-2">
-        <button type="button" onClick={() => void downloadToComputer()} disabled={busy} className="flex items-center gap-1.5 rounded-control bg-action px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60">
+      <div className="account-actions">
+        <Button type="button" onClick={() => void downloadToComputer()} disabled={busy}>
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
           {t.accountDataLocal}
-        </button>
-        <button type="button" onClick={() => void emailLink()} disabled={!email || emailing} className="flex items-center gap-1.5 rounded-control border border-gray-200 px-4 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50">
+        </Button>
+        <Button type="button" onClick={() => void emailLink()} disabled={!email || emailing} variant="outline">
           {emailing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
           {t.accountDataEmail}
-        </button>
+        </Button>
       </div>
-      <p className="mt-3 text-xs font-semibold text-ink" role={busy ? 'status' : undefined} aria-live="polite">
+      <p className={busy ? 'account-hint is-now' : 'account-hint'} role={busy ? 'status' : undefined} aria-live="polite">
         {progressLabel ?? t.accountDataTimeNote}
       </p>
-      {busy && <p className="mt-1 text-xs text-sub">{t.accountDataTimeNote}</p>}
-      <p className="mt-1 text-xs text-sub">{email ? t.accountDataEmailHint.replace('{email}', maskEmail(email)) : t.accountDataNoEmail}</p>
+      {busy && <p className="account-hint">{t.accountDataTimeNote}</p>}
+      <p className="account-hint">{email ? t.accountDataEmailHint.replace('{email}', maskEmail(email)) : t.accountDataNoEmail}</p>
     </AccountCard>
   )
 }

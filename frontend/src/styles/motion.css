@@ -1,0 +1,63 @@
+/* 여러 화면이 함께 쓰는 움직임 */
+/* 토스트 등장 애니메이션 */
+@keyframes toast-in {
+  from {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.animate-toast-in {
+  animation: toast-in 0.25s ease-out;
+}
+.animate-toast-out {
+  animation: toast-out 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
+  pointer-events: none;
+}
+@keyframes toast-out {
+  to {
+    transform: translateY(6px) scale(0.98);
+    filter: blur(8px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-toast-in,
+  .animate-toast-out {
+      animation-duration: 0.01ms;
+  }
+}
+/* 모달 등장 — 배경은 페이드, 패널은 살짝 커지며 나타난다(감속 곡선). 줄인 모션에서는 페이드만. */
+@keyframes modal-overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes modal-in {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.animate-modal-overlay {
+  animation: modal-overlay-in 0.18s ease-out;
+}
+.animate-modal-in {
+  animation: modal-in 0.2s cubic-bezier(0.33, 1, 0.68, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-modal-in {
+      animation-name: modal-fade-in;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .animate-toast-in, .animate-toast-out { animation: none !important; }
+}

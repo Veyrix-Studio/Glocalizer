@@ -57,11 +57,3 @@ export interface ProofSummary {
    */
   stageDurations?: Record<LocalizationStage, ProofDurationStats | null>
 }
-
-/**
- * GET /api/v1/proof/export.csv?group=... 열 — backend/src/analytics/proof.ts CSV_COLUMNS.
- * frontend/scripts/verify-proof.mjs가 이 열로 summary를 다시 계산해 화면 숫자와 맞는지 점검한다(QA-02).
- */
-export const PROOF_CSV_COLUMNS = ['event_name', 'client_event_id', 'occurred_at', 'anonymous_session_id', 'project_id', 'experiment_group', 'duration_ms', 'image_count'] as const
-/** PR #217 이후 CSV 맨 끝에 붙는 단계별 시간 열. 기록이 없는 행은 빈 값이다. */
-export const PROOF_CSV_STAGE_COLUMNS = ['recognizing_ms', 'translating_ms', 'cleaning_ms'] as const

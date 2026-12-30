@@ -6,8 +6,9 @@ import { useAuth } from '../store/AuthContext'
 import { pollWhileVisible, STATUS_FRESH_MS, useSiteStatus } from '../store/SiteStatusContext'
 import { AppErrorBoundary } from './AppErrorBoundary'
 import Button from './Button'
-import LanguageSelect from './LanguageSelect'
+import LanguagePicker from './LanguagePicker'
 import Logo from './Logo'
+import StatusPage from './StatusPage'
 
 /**
  * 작업 화면에 들어올 때 점검 중이면 안내를 보여준다.
@@ -44,7 +45,7 @@ export function ClosedSite({ children }: { children: ReactNode }) {
     <>
       {hidden && (
         <div className="site-closed">
-          <div className="layout-wide site-closed-bar"><Logo /><LanguageSelect /></div>
+          <div className="layout-wide site-closed-bar"><Logo /><LanguagePicker /></div>
           <MaintenanceNotice closed message={status?.message ?? ''} />
         </div>
       )}
@@ -67,18 +68,18 @@ function MaintenanceNotice({ message, closed = false }: { message: string; close
   }
 
   return (
-    <main id="main-content" tabIndex={-1} className="ui-recovery-page">
-      <section>
-        <h1 className="text-2xl font-extrabold sm:text-3xl">{copy.title}</h1>
-        <p className="mt-3 break-keep text-balance text-sub">{closed ? copy.closedDescription : copy.description}</p>
-        {message && <p className="mt-5 whitespace-pre-line break-words rounded-panel border border-line bg-card p-4 text-ink">{message}</p>}
-        <div className="mt-6 flex flex-col items-center gap-2">
-          <Button disabled={checking} onClick={() => { void recheck() }}>{checking ? copy.checking : copy.recheck}</Button>
-          {!closed && isAuthenticated && <Link to="/archive" className="inline-flex min-h-11 items-center font-bold underline">{copy.archive}</Link>}
-          {/* '/'는 로그인한 사람을 대시보드로 보내 이 화면으로 되돌아오므로 쓰지 않는다. */}
-          {!closed && <Link to="/landing" className="inline-flex min-h-11 items-center font-bold underline">{copy.intro}</Link>}
-        </div>
-      </section>
-    </main>
+    <StatusPage
+      bubble={copy.bubble}
+      title={copy.title}
+      description={closed ? copy.closedDescription : copy.description}
+      actions={<Button disabled={checking} onClick={() => { void recheck() }}>{checking ? copy.checking : copy.recheck}</Button>}
+      links={!closed && <>
+        {isAuthenticated && <Link to="/archive" className="ui-link">{copy.archive}</Link>}
+        {/* '/'는 로그인한 사람을 대시보드로 보내 이 화면으로 되돌아오므로 쓰지 않는다. */}
+        <Link to="/landing" className="ui-link">{copy.intro}</Link>
+      </>}
+    >
+      {message && <p className="status-page-message">{message}</p>}
+    </StatusPage>
   )
 }

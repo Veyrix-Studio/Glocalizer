@@ -1,9 +1,10 @@
-import { ArrowLeft, Check, Loader2, Sparkles, Undo2, X } from 'lucide-react'
+import { AlertTriangle, Check, CircleHelp, Loader2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import Button from '../components/Button'
 import SessionNotice from '../components/SessionNotice'
 import { useToast } from '../components/Toast'
+import WorkflowSteps from '../components/WorkflowSteps'
 import { useAuth } from '../store/AuthContext'
 import { useSiteLang } from '../i18n/LanguageContext'
 import { workflowCopy } from '../i18n/workflow'
@@ -90,8 +91,11 @@ export default function CaptionSuggest() {
     }
   }
 
+  // 단계가 바뀌면 새 제목부터 보이게 한다.
+  const goTo = (next: Step) => { setStep(next); window.scrollTo(0, 0) }
+
   const startAnalysis = () => {
-    setStep('analyze')
+    goTo('analyze')
     setActiveFileId(textless[0]?.id ?? null)
     for (const file of textless) {
       if (!suggestions[file.id] && !analyzing[file.id]) void fetchSuggestion(file)
@@ -165,134 +169,145 @@ export default function CaptionSuggest() {
   const activeSuggestion = activeFile ? suggestions[activeFile.id] : undefined
   const activeChoice = activeFile ? choices[activeFile.id] : undefined
 
-  return <div className="min-h-screen bg-white">
-    <main id="main-content" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-      <SessionNotice />
+  const chosenCount = textless.filter(file => choices[file.id]?.text.trim()).length
+  const anyAnalyzing = textless.some(file => analyzing[file.id])
+  const isCustom = Boolean(activeChoice && !activeSuggestion?.candidates.some(candidate => candidate.text === activeChoice.text))
+  const hasResults = Object.keys(applyResults).length > 0
+  const [title, description] = {
+    detect: [t.bannerTitle.replace('{n}', String(textless.length)), t.bannerDesc],
+    analyze: [t.analyzeTitle, t.analyzeSubtitle],
+    review: [t.reviewTitle, t.reviewSubtitle.replace('{n}', String(reviewItems.length))],
+  }[step]
 
-      {step === 'detect' && <section>
-        <h1 className="text-2xl font-extrabold sm:text-3xl">{t.bannerTitle.replace('{n}', String(textless.length))}</h1>
-        <p className="mt-3 text-sm leading-6 text-sub">{t.bannerDesc}</p>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {selectedFiles.map(file => {
-            const hasCaption = (file.analysis?.regions.length ?? 0) > 0
-            return <div key={file.id} className="rounded-panel border border-gray-200 bg-white p-3">
-              <img src={file.url} loading="lazy" decoding="async" alt={file.name} className="checkerboard aspect-square w-full rounded-lg object-contain" />
-              <p className="mt-2 truncate text-xs text-sub" title={file.name}>{file.name}</p>
-              <span className={`mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold ${hasCaption ? 'bg-brand-soft text-brand-dark' : 'bg-amber-50 text-amber-700'}`}>
-                {hasCaption ? t.hasCaption : t.noCaption}
-              </span>
-            </div>
-          })}
-        </div>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Button variant="secondary" className="min-h-12 flex-1" onClick={() => navigate('/editor')}>{t.skip}</Button>
-          <Button className="min-h-12 flex-1" onClick={startAnalysis}><Sparkles className="h-4 w-4" />{t.getSuggestions}</Button>
-        </div>
-      </section>}
+  return <main id="main-content" tabIndex={-1} className="make-page caption-page">
+    <SessionNotice />
+    <div className="make-head">
+      <h1 className="page-title">{title}</h1>
+      <p className="make-desc">{description}</p>
+    </div>
+    <WorkflowSteps steps={[t.stepDetect, t.stepChoose, t.stepApply]} current={['detect', 'analyze', 'review'].indexOf(step)} />
 
-      {step === 'analyze' && <section>
-        <h1 className="text-2xl font-extrabold sm:text-3xl">{t.analyzeTitle}</h1>
-        <p className="mt-2 text-sm text-sub">{t.analyzeSubtitle}</p>
-        <div className="mt-6 grid gap-5 lg:grid-cols-[220px_1fr]">
-          <div className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
-            {textless.map(file => {
-              const done = Boolean(choices[file.id]?.text.trim())
-              return <button key={file.id} type="button" onClick={() => setActiveFileId(file.id)}
-                className={`flex shrink-0 items-center gap-2 rounded-lg border p-2 text-left text-xs font-bold lg:w-full ${activeFileId === file.id ? 'border-brand bg-brand-soft' : 'border-gray-200 bg-white'}`}>
-                <img src={file.url} loading="lazy" decoding="async" alt="" className="h-10 w-10 shrink-0 rounded object-contain" />
-                <span className="min-w-0 truncate">{file.name}</span>
-                <span className="ml-auto shrink-0 text-sub">{analyzing[file.id] ? t.analyzing : done ? <Check className="h-4 w-4 text-brand" /> : t.waiting}</span>
+    {step === 'detect' && <>
+      <ul className="caption-files">
+        {selectedFiles.map(file => {
+          const hasCaption = (file.analysis?.regions.length ?? 0) > 0
+          return <li key={file.id}>
+            <span className="make-mat"><img src={file.url} loading="lazy" decoding="async" alt="" /></span>
+            <span className="localize-name" title={file.name}>{file.name}</span>
+            <span className="caption-status" data-tone={hasCaption ? 'done' : 'warn'}>{hasCaption ? <Check aria-hidden="true" /> : <AlertTriangle aria-hidden="true" />}{hasCaption ? t.hasCaption : t.noCaption}</span>
+          </li>
+        })}
+      </ul>
+      <div className="make-actions">
+        <p>{t.skipHint}</p>
+        <div>
+          <Button size="lg" variant="outline" onClick={() => navigate('/editor')}>{t.skip}</Button>
+          <Button size="lg" onClick={startAnalysis}>{t.getSuggestions}</Button>
+        </div>
+      </div>
+    </>}
+
+    {step === 'analyze' && <>
+      <div className="caption-work">
+        <ul className="caption-picker" data-scroll>
+          {textless.map(file => {
+            const chosen = choices[file.id]?.text.trim()
+            return <li key={file.id}>
+              <button type="button" aria-pressed={activeFileId === file.id} onClick={() => setActiveFileId(file.id)}>
+                <span className="make-mat"><img src={file.url} loading="lazy" decoding="async" alt="" /></span>
+                <span>
+                  <b title={file.name}>{file.name}</b>
+                  <small data-tone={!analyzing[file.id] && chosen ? 'done' : undefined}>{analyzing[file.id] ? t.analyzingShort : chosen ? <><Check aria-hidden="true" /><span>{chosen}</span></> : analyzeErrors[file.id] ? t.notChosen : t.waiting}</small>
+                </span>
               </button>
-            })}
-          </div>
-          <div className="rounded-panel border border-gray-200 p-5">
-            {!activeFile ? null : analyzing[activeFile.id] ? (
-              <div className="flex items-center gap-2 text-sm text-sub"><Loader2 className="h-4 w-4 animate-spin" />{t.analyzing}</div>
-            ) : analyzeErrors[activeFile.id] ? (
-              <div className="text-sm text-sub">{t.analyzeFailed}<Button variant="outline" className="ml-3" onClick={() => void fetchSuggestion(activeFile)}>{t.retry}</Button></div>
-            ) : activeSuggestion ? (
-              <div className="grid gap-5 sm:grid-cols-[1fr_1.2fr]">
-                <div>
-                  <div className="relative mx-auto aspect-square max-w-xs overflow-hidden rounded-lg border border-gray-200">
-                    <img src={activeFile.url} alt={activeFile.name} className="checkerboard h-full w-full object-contain" />
-                    {activeChoice?.text && <div className={`absolute inset-x-3 flex justify-center ${activeChoice.anchor === 'top' ? 'top-3' : 'bottom-3'}`}>
-                      <span className="rounded-full bg-black/75 px-3 py-1 text-sm font-bold text-white">{activeChoice.text}</span>
-                    </div>}
-                  </div>
-                </div>
-                <div>
-                  <h2 className="text-sm font-bold text-sub">{t.aiAnalysis}</h2>
-                  <dl className="mt-2 space-y-1 text-sm">
-                    <div><dt className="inline font-bold">{t.emotionLabel}: </dt><dd className="inline">{activeSuggestion.emotion}</dd></div>
-                    <div><dt className="inline font-bold">{t.actionLabel}: </dt><dd className="inline">{activeSuggestion.action}</dd></div>
-                    <div><dt className="inline font-bold">{t.situationLabel}: </dt><dd className="inline">{activeSuggestion.situations.join(', ')}</dd></div>
-                  </dl>
-
-                  <h2 className="mt-5 text-sm font-bold text-sub">{t.suggestedCaptions}</h2>
-                  <div className="mt-2 space-y-2">
-                    {activeSuggestion.candidates.map((candidate, index) => <button key={index} type="button"
-                      onClick={() => setChoiceText(activeFile.id, candidate.text)}
-                      className={`flex w-full items-center justify-between rounded-lg border p-2.5 text-left text-sm ${activeChoice?.text === candidate.text ? 'border-brand bg-brand-soft font-bold' : 'border-gray-200'}`}>
+            </li>
+          })}
+        </ul>
+        {activeFile && <div className="caption-preview make-mat">
+          <img src={activeFile.url} alt={activeFile.name} />
+          {activeChoice?.text && <span data-anchor={activeChoice.anchor}>{activeChoice.text}</span>}
+        </div>}
+        {activeFile && <div className="caption-choose">
+          {analyzing[activeFile.id] ? <p role="status" className="make-status"><Loader2 className="animate-spin" aria-hidden="true" />{t.analyzing}</p>
+            : analyzeErrors[activeFile.id] ? <div role="alert" className="caption-failed"><p>{t.analyzeFailed}</p><Button variant="outline" onClick={() => void fetchSuggestion(activeFile)}>{t.retry}</Button></div>
+              : activeSuggestion ? <>
+                <section>
+                  <h2>{t.suggestedCaptions}</h2>
+                  <div className="caption-candidates">
+                    {activeSuggestion.candidates.map((candidate, index) => <button key={index} type="button" className="make-option" aria-pressed={activeChoice?.text === candidate.text} onClick={() => setChoiceText(activeFile.id, candidate.text)}>
                       <span>{candidate.text}</span>
-                      {candidate.best && <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">{t.recommended}</span>}
+                      {candidate.best && <span className="make-badge">{t.recommended}</span>}
+                      <Check aria-hidden="true" />
                     </button>)}
                   </div>
-
-                  <label className="mt-4 block text-sm font-bold text-sub">{t.customInput}</label>
-                  <input type="text" maxLength={12} placeholder={t.customPlaceholder} value={activeChoice && !activeSuggestion.candidates.some(candidate => candidate.text === activeChoice.text) ? activeChoice.text : ''}
-                    onChange={event => setChoiceText(activeFile.id, event.target.value)}
-                    className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
-
-                  <label className="mt-4 block text-sm font-bold text-sub">{t.position}</label>
-                  <div className="mt-1 flex gap-2">
-                    <Button variant={activeChoice?.anchor === 'top' ? 'primary' : 'outline'} size="sm" onClick={() => setChoiceAnchor(activeFile.id, 'top')}>{t.positionTop}</Button>
-                    <Button variant={activeChoice?.anchor === 'bottom' ? 'primary' : 'outline'} size="sm" onClick={() => setChoiceAnchor(activeFile.id, 'bottom')}>{t.positionBottom}</Button>
+                </section>
+                <section>
+                  <label className="make-label" htmlFor="caption-custom">{t.customInput}</label>
+                  <input id="caption-custom" type="text" className="ui-input" maxLength={12} placeholder={t.customPlaceholder} value={isCustom ? activeChoice!.text : ''} onChange={event => setChoiceText(activeFile.id, event.target.value)} />
+                </section>
+                <section role="group" aria-labelledby="caption-position" className="caption-position">
+                  <p id="caption-position" className="make-label">{t.position}</p>
+                  <div className="make-segment">
+                    {(['top', 'bottom'] as const).map(anchor => <button key={anchor} type="button" aria-pressed={(activeChoice?.anchor ?? 'top') === anchor} onClick={() => setChoiceAnchor(activeFile.id, anchor)}>{anchor === 'top' ? t.positionTop : t.positionBottom}</button>)}
                   </div>
-                </div>
-              </div>
-            ) : null}
-          </div>
+                </section>
+                <section className="caption-analysis">
+                  <h2>{t.aiAnalysis}</h2>
+                  <dl>
+                    <div><dt>{t.emotionLabel}</dt><dd>{activeSuggestion.emotion}</dd></div>
+                    <div><dt>{t.actionLabel}</dt><dd>{activeSuggestion.action}</dd></div>
+                    <div><dt>{t.situationLabel}</dt><dd>{activeSuggestion.situations.join(', ')}</dd></div>
+                  </dl>
+                </section>
+              </> : null}
+        </div>}
+      </div>
+      <div className="make-actions">
+        <p role="status">{canReview ? t.chosenCount.replace('{done}', String(chosenCount)).replace('{total}', String(textless.length)) : anyAnalyzing ? t.analyzing : t.needChoice}</p>
+        <div>
+          <Button size="lg" variant="outline" onClick={() => goTo('detect')}>{t.backToDetect}</Button>
+          <Button size="lg" disabled={!canReview} onClick={() => { setReviewFiles([...textless]); goTo('review') }}>{t.reviewAllAtOnce}</Button>
         </div>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Button variant="secondary" className="min-h-12 flex-1" onClick={() => setStep('detect')}><ArrowLeft className="h-4 w-4" />{t.backToDetect}</Button>
-          <Button className="min-h-12 flex-1" disabled={!canReview} onClick={() => { setReviewFiles([...textless]); setStep('review') }}>{t.reviewAllAtOnce}</Button>
-        </div>
-      </section>}
+      </div>
+    </>}
 
-      {step === 'review' && <section>
-        <h1 className="text-2xl font-extrabold sm:text-3xl">{t.reviewTitle}</h1>
-        <p className="mt-2 text-sm text-sub">{t.reviewSubtitle.replace('{n}', String(reviewItems.length))}</p>
-        <div className="mt-6 space-y-3">
-          {reviewPool.map(file => {
-            const isRemoved = removed.has(file.id)
-            const choice = choices[file.id]
-            if (!choice?.text.trim() && !isRemoved) return null
-            return <div key={file.id} className="flex items-center gap-3 rounded-panel border border-gray-200 p-3">
-              <img src={file.url} loading="lazy" decoding="async" alt={file.name} className="checkerboard h-14 w-14 shrink-0 rounded-lg object-contain" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold" title={file.name}>{file.name}</p>
-                <p className="text-sm text-sub">{isRemoved ? t.removedNotice : choice?.text}</p>
-                {applyResults[file.id] && <p role="status" className="mt-1 text-sm text-sub">{applyResults[file.id] === 'applied' ? t.applySuccess : applyResults[file.id] === 'pending' ? t.applyPending : t.applyError}</p>}
-              </div>
-              {isRemoved ? (
-                <Button variant="outline" size="sm" disabled={applying} onClick={() => setRemoved(prev => { const next = new Set(prev); next.delete(file.id); return next })}><Undo2 className="h-4 w-4" />{t.undoRemove}</Button>
-              ) : (
-                <div className="flex shrink-0 gap-2">
-                  <Button variant="outline" size="sm" disabled={applying || submitted.current.has(file.id)} onClick={() => { setStep('analyze'); setActiveFileId(file.id) }}>{t.changeCaption}</Button>
-                  <Button variant="outline" size="sm" disabled={applying || submitted.current.has(file.id)} onClick={() => setRemoved(prev => new Set(prev).add(file.id))}><X className="h-4 w-4" />{t.removeCaption}</Button>
-                </div>
-              )}
+    {step === 'review' && <>
+      <ul className="caption-review">
+        {reviewPool.map(file => {
+          const isRemoved = removed.has(file.id)
+          const choice = choices[file.id]
+          const result = applyResults[file.id]
+          if (!choice?.text.trim() && !isRemoved) return null
+          return <li key={file.id}>
+            <span className="make-mat"><img src={file.url} loading="lazy" decoding="async" alt="" /></span>
+            <div>
+              {isRemoved ? <p className="make-hint">{t.removedNotice}</p> : <b>{choice?.text}</b>}
+              <small title={file.name}>{file.name}</small>
+              {result && <p role="status" className="caption-status" data-tone={result === 'applied' ? 'done' : result === 'pending' ? 'warn' : 'danger'}>{result === 'applied' ? <Check aria-hidden="true" /> : result === 'pending' ? <CircleHelp aria-hidden="true" /> : <AlertTriangle aria-hidden="true" />}<span>{result === 'applied' ? t.applySuccess : result === 'pending' ? t.applyPending : t.applyError}</span></p>}
             </div>
-          })}
-        </div>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Button variant="secondary" className="min-h-12 flex-1" disabled={applying || submitted.current.size > 0} onClick={() => setStep('analyze')}><ArrowLeft className="h-4 w-4" />{t.backToAnalyze}</Button>
-          {Object.keys(applyResults).length > 0 && <Button variant="outline" className="min-h-12 flex-1" disabled={applying} onClick={() => navigate('/editor')}>{t.openEditor}</Button>}
-          <Button className="min-h-12 flex-1" disabled={applying} onClick={() => void handleApply()}>
-            {applying ? <><Loader2 className="h-4 w-4 animate-spin" />{t.applying.replace('{done}', String(applyProgress.done)).replace('{total}', String(applyProgress.total))}</> : submitted.current.size > 0 ? t.checkStatus : t.applyAndContinue.replace('{n}', String(reviewItems.length))}
+            <div>
+              {isRemoved
+                ? <Button variant="outline" size="sm" disabled={applying} onClick={() => setRemoved(prev => { const next = new Set(prev); next.delete(file.id); return next })}>{t.undoRemove}</Button>
+                : <>
+                  <Button variant="outline" size="sm" disabled={applying || submitted.current.has(file.id)} onClick={() => { goTo('analyze'); setActiveFileId(file.id) }}>{t.changeCaption}</Button>
+                  <Button variant="outline" size="sm" disabled={applying || submitted.current.has(file.id)} onClick={() => setRemoved(prev => new Set(prev).add(file.id))}>{t.removeCaption}</Button>
+                </>}
+            </div>
+          </li>
+        })}
+      </ul>
+      <div className="make-actions">
+        {applying && <span className="ui-progress" aria-hidden="true"><i style={{ width: `${applyProgress.done / Math.max(1, applyProgress.total) * 100}%` }} /></span>}
+        <p role="status">{applying ? t.applyingHint : hasResults ? t.resultHint : t.applyHint}</p>
+        <div>
+          {hasResults
+            ? <Button size="lg" variant="outline" disabled={applying} onClick={() => navigate('/editor')}>{t.openEditor}</Button>
+            : <Button size="lg" variant="outline" disabled={applying || submitted.current.size > 0} onClick={() => goTo('analyze')}>{t.backToAnalyze}</Button>}
+          <Button size="lg" disabled={applying} onClick={() => void handleApply()}>
+            {applying ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{t.applying.replace('{done}', String(applyProgress.done)).replace('{total}', String(applyProgress.total))}</> : submitted.current.size > 0 ? t.checkStatus : t.applyAndContinue.replace('{n}', String(reviewItems.length))}
           </Button>
         </div>
-      </section>}
-    </main>
-  </div>
+      </div>
+    </>}
+  </main>
 }

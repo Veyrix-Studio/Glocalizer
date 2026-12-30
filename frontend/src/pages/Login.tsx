@@ -1,9 +1,10 @@
 import { requestErrorMessage } from '../lib/requestError'
-import { Eye, EyeOff, Loader2 } from 'lucide-react'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Eye, EyeOff, Loader2, Mail } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import AuthBackdrop from '../components/AuthBackdrop'
 import Button from '../components/Button'
+import LoginMosaic from '../components/LoginMosaic'
+import MiniFooter from '../components/MiniFooter'
 import StateNotice from '../components/StateNotice'
 import NaverIcon from '../components/NaverIcon'
 import KakaoIcon from '../components/KakaoIcon'
@@ -17,11 +18,13 @@ import { buildKakaoAuthUrl } from '../lib/kakaoAuth'
 import { safeLoginReturn, rememberLoginReturn } from '../lib/loginReturn'
 import { workflowCopy } from '../i18n/workflow'
 import { preloadGoogleLogin, startGoogleLogin } from '../lib/googleAuth'
-import { legalUi } from '../i18n/legalUi'
+import { lastLoginMethod, type LoginMethod } from '../lib/lastLogin'
 import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import '../login.css'
 
 type Mode = 'login' | 'signup'
+/** 먼저 네 가지 방법을 보여주고, 이메일을 고르면 입력 양식으로 바꾼다. */
+type View = 'ways' | 'email'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -34,6 +37,10 @@ export default function Login() {
   const toast = useToast()
 
   const [mode, setMode] = useState<Mode>('login')
+  const [view, setView] = useState<View>('ways')
+  const [recent] = useState(lastLoginMethod)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const emailRef = useRef<HTMLInputElement>(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
@@ -46,15 +53,26 @@ export default function Login() {
   const [consent, setConsent] = useState(false)
   const consentRef = useRef<HTMLInputElement>(null)
   const busy = submitting || googleSubmitting
-  const legal = legalUi[lang]
   useDocumentMeta(mode === 'login' ? t.loginTitle : t.loginTabSignup, mode === 'login' ? t.loginSubtitle : t.loginSignupSubtitle)
 
   const switchMode = (nextMode: Mode) => {
     setMode(nextMode)
+    setView('ways')
     setError(null)
     setShowPassword(false)
     setConsent(false)
+    headingRef.current?.focus()
   }
+
+  /** 방법을 바꿔도 적은 내용과 약관 동의는 그대로 둔다. */
+  const switchView = (nextView: View) => {
+    setView(nextView)
+    setError(null)
+    if (nextView === 'ways') headingRef.current?.focus()
+  }
+
+  // 양식이 나타나면 바로 적을 수 있게 이메일 칸으로 옮긴다.
+  useEffect(() => { if (view === 'email') emailRef.current?.focus() }, [view])
 
   /** 가입 탭에서 동의하지 않았다면 안내하고 체크박스로 포커스를 옮긴다. */
   const requireConsent = () => {
@@ -142,42 +160,76 @@ export default function Login() {
   if (checkingSession) return <main id="main-content" tabIndex={-1} role="status" className="ui-recovery-page">{w.checkingSession}</main>
   if (isAuthenticated && sessionError) return <main id="main-content" tabIndex={-1} className="ui-recovery-page"><h1 className="page-title">{t.loginTitle}</h1><StateNotice error className="mt-5" action={<Button onClick={() => { void refreshUser() }}>{w.retry}</Button>}>{w.sessionRetry}</StateNotice></main>
 
+  const signup = mode === 'signup'
+  const describedBy = error ? 'login-error' : undefined
+  const errorNotice = error && <div id="login-error"><StateNotice error>{error}</StateNotice></div>
+  const consentField = signup && (
+    <label className="login-consent" htmlFor="login-consent">
+      <input
+        id="login-consent"
+        ref={consentRef}
+        name="consent"
+        type="checkbox"
+        checked={consent}
+        onChange={event => {
+          setConsent(event.target.checked)
+          if (event.target.checked && error === t.loginConsentRequired) setError(null)
+        }}
+        required
+        disabled={busy}
+        aria-describedby={describedBy}
+      />
+      <span>
+        {t.loginConsentBefore}
+        <Link to="/terms" target="_blank" rel="noopener noreferrer">{t.loginConsentTerms}</Link>
+        {t.loginConsentBetween}
+        <Link to="/privacy" target="_blank" rel="noopener noreferrer">{t.loginConsentPrivacy}</Link>
+        {t.loginConsentAfter}
+      </span>
+    </label>
+  )
+  const label = (method: LoginMethod, text: string): ReactNode => (
+    <>{text}{!signup && recent === method && <span className="login-recent">{t.loginRecent}</span>}</>
+  )
+
   return (
-    <div className="studio-login">
-      <main id="main-content" tabIndex={-1} className="login-stage">
-        <AuthBackdrop />
-        <div className="login-content">
-          <section className="login-panel" aria-labelledby="login-title">
-            <div className="login-heading">
-              <h1 id="login-title">{mode === 'login' ? t.loginTitle : t.loginTabSignup}</h1>
-              <p>{mode === 'login' ? t.loginSubtitle : t.loginSignupSubtitle}</p>
-            </div>
+    <div className="login-page" data-view={view}>
+      <LoginMosaic />
+      <div className="login-side">
+        <main id="main-content" tabIndex={-1} className="login-panel" aria-labelledby="login-title">
+          <h1 id="login-title" ref={headingRef} tabIndex={-1}>{signup ? t.loginTabSignup : t.loginHeading}</h1>
 
-            <div className="login-mode">
-              <button
-                type="button"
-                aria-pressed={mode === 'login'}
-                disabled={busy}
-                onClick={() => switchMode('login')}
+          {view === 'ways' ? (
+            <div className="login-ways">
+              {consentField}
+              {errorNotice}
+              <Button
+                variant="outline"
+                onClick={handleGoogleLogin}
+                disabled={googlePreparing || busy}
+                aria-busy={googlePreparing || googleSubmitting}
+                className="login-provider login-provider--google"
               >
-                {t.loginTabLogin}
-              </button>
-              <button
-                type="button"
-                aria-pressed={mode === 'signup'}
-                disabled={busy}
-                onClick={() => switchMode('signup')}
-              >
-                {t.loginTabSignup}
-              </button>
+                {googlePreparing || googleSubmitting
+                  ? <Loader2 className="animate-spin" aria-hidden="true" />
+                  : <GoogleIcon />}
+                {googlePreparing ? t.loginGooglePreparing : googleSubmitting ? t.loginGoogleProcessing : label('google', signup ? t.signupWithGoogle : t.loginWithGoogle)}
+              </Button>
+              <Button variant="outline" onClick={handleNaverLogin} disabled={busy} className="login-provider login-provider--naver">
+                <NaverIcon className="" />{label('naver', signup ? t.signupWithNaver : t.loginWithNaver)}
+              </Button>
+              <Button variant="outline" onClick={handleKakaoLogin} disabled={busy} className="login-provider login-provider--kakao">
+                <KakaoIcon className="" />{label('kakao', t.loginWithKakao)}
+              </Button>
+              <Button variant="outline" onClick={() => switchView('email')} disabled={busy} className="login-provider login-provider--email">
+                <Mail aria-hidden="true" />{label('email', signup ? t.signupWithEmail : t.loginWithEmail)}
+              </Button>
             </div>
-
+          ) : (
             <form onSubmit={handleSubmit} className="login-form" aria-labelledby="login-title" aria-busy={submitting}>
-              {mode === 'signup' && (
+              {signup && (
                 <label className="login-field" htmlFor="login-name">
-                  <span>
-                    {t.loginNameLabel} <small>{t.loginNameOptional}</small>
-                  </span>
+                  <span>{t.loginNameLabel} <small>{t.loginNameOptional}</small></span>
                   <input
                     id="login-name"
                     name="name"
@@ -197,6 +249,7 @@ export default function Login() {
                 <span>{t.loginEmailLabel}</span>
                 <input
                   id="login-email"
+                  ref={emailRef}
                   name="email"
                   type="email"
                   value={email}
@@ -208,13 +261,13 @@ export default function Login() {
                   spellCheck={false}
                   inputMode="email"
                   disabled={busy}
-                  aria-describedby={error ? 'login-error' : undefined}
+                  aria-describedby={describedBy}
                   className="login-input"
                 />
               </label>
 
               <div className="login-field">
-                <label htmlFor="login-password" className="login-password-label">{t.loginPasswordLabel}</label>
+                <label htmlFor="login-password">{t.loginPasswordLabel}</label>
                 <div className="login-password">
                   <input
                     id="login-password"
@@ -222,12 +275,12 @@ export default function Login() {
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={event => setPassword(event.target.value)}
-                    placeholder={t.loginPasswordPlaceholder}
+                    placeholder={signup ? t.loginPasswordPlaceholder : undefined}
                     required
-                    minLength={mode === 'signup' ? 8 : undefined}
-                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                    minLength={signup ? 8 : undefined}
+                    autoComplete={signup ? 'new-password' : 'current-password'}
                     disabled={busy}
-                    aria-describedby={error ? 'login-error' : undefined}
+                    aria-describedby={describedBy}
                     className="login-input"
                   />
                   <button
@@ -242,86 +295,28 @@ export default function Login() {
                 </div>
               </div>
 
-              {mode === 'signup' && (
-                <label className="login-consent" htmlFor="login-consent">
-                  <input
-                    id="login-consent"
-                    ref={consentRef}
-                    name="consent"
-                    type="checkbox"
-                    checked={consent}
-                    onChange={event => {
-                      setConsent(event.target.checked)
-                      if (event.target.checked && error === t.loginConsentRequired) setError(null)
-                    }}
-                    required
-                    disabled={busy}
-                    aria-describedby={error ? 'login-error' : undefined}
-                  />
-                  <span>
-                    {t.loginConsentBefore}
-                    <Link to="/terms" target="_blank" rel="noopener noreferrer">{t.loginConsentTerms}</Link>
-                    {t.loginConsentBetween}
-                    <Link to="/privacy" target="_blank" rel="noopener noreferrer">{t.loginConsentPrivacy}</Link>
-                    {t.loginConsentAfter}
-                  </span>
-                </label>
-              )}
+              {consentField}
+              {errorNotice}
 
-              {error && (
-                <div id="login-error"><StateNotice error>{error}</StateNotice></div>
-              )}
-
-              <Button type="submit" size="lg" disabled={busy} aria-busy={submitting} className="login-submit">
+              <Button type="submit" disabled={busy} aria-busy={submitting} className="login-submit">
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                {submitting ? (mode === 'login' ? t.loginSubmitting : t.signupSubmitting) : (mode === 'login' ? t.loginSubmitLogin : t.loginSubmitSignup)}
+                {submitting ? (signup ? t.signupSubmitting : t.loginSubmitting) : (signup ? t.loginSubmitSignup : t.loginSubmitLogin)}
               </Button>
-            </form>
-
-            <div className="login-divider">{t.loginDivider}</div>
-
-            <div className="login-providers">
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                onClick={handleGoogleLogin}
-                disabled={googlePreparing || busy}
-                aria-busy={googlePreparing || googleSubmitting}
-                className="login-provider"
-              >
-                {googlePreparing || googleSubmitting
-                  ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-                  : <GoogleIcon className="h-5 w-5" />}
-                {googlePreparing ? t.loginGooglePreparing : googleSubmitting ? t.loginGoogleProcessing : t.loginGoogleCta}
-              </Button>
-              <Button type="button" variant="outline" size="lg" onClick={handleNaverLogin} disabled={busy} className="login-provider login-provider--naver">
-                <NaverIcon className="h-[18px] w-[18px]" />
-                {t.loginNaverCta}
-              </Button>
-              <Button type="button" variant="outline" size="lg" onClick={handleKakaoLogin} disabled={busy} className="login-provider login-provider--kakao">
-                <KakaoIcon className="h-[18px] w-[18px]" />
-                {t.loginKakaoCta}
-              </Button>
-            </div>
-
-            <div className="login-switch">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => switchMode(mode === 'login' ? 'signup' : 'login')}
-              >
-                {mode === 'login' ? t.loginSwitchToSignup : t.loginSwitchToLogin}
+              <button type="button" className="login-link login-other" disabled={busy} onClick={() => switchView('ways')}>
+                {signup ? t.signupOtherWays : t.loginOtherWays}
               </button>
-            </div>
-          </section>
-          <nav className="login-links" aria-label={legal.footerLinks}>
-            <Link to="/">{t.loginBackHome}</Link>
-            <Link to="/privacy">{legal.privacy}</Link>
-            <Link to="/terms">{legal.terms}</Link>
-          </nav>
-        </div>
-      </main>
+            </form>
+          )}
+
+          <p className="login-switch">
+            {signup ? t.loginHasAccount : t.loginNoAccount}
+            <button type="button" className="login-link" disabled={busy} onClick={() => switchMode(signup ? 'login' : 'signup')}>
+              {signup ? t.loginSubmitLogin : t.loginTabSignup}
+            </button>
+          </p>
+        </main>
+        <MiniFooter />
+      </div>
     </div>
   )
 }

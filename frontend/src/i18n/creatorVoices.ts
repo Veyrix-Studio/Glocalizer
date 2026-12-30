@@ -20,14 +20,14 @@ interface CreatorVoicesDict {
 export const creatorVoices: Record<SiteLang, CreatorVoicesDict> = {
   ko: {
     title: '작가님들의 피드백, 그리고 바뀐 것',
-    description: '이모티콘 작가님 세 분이 직접 써 보고 남긴 의견과, 그에 맞춰 고친 내용입니다.',
+    description: '이모티콘 작가님 세 분이 직접 써 보고 남긴 의견과, 그에 맞춰 고친 내용이에요.',
     role: '이모티콘 작가',
     changeLabel: '이렇게 고쳤어요',
     dateLabel: date => `${date} 피드백`,
     listLabel: '작가님 피드백 카드 목록 (좌우로 넘겨 보기)',
     previousLabel: '이전 피드백 보기',
     nextLabel: '다음 피드백 보기',
-    note: '아직 반영하지 못한 의견은 계속 개선하고 있습니다.',
+    note: '아직 반영하지 못한 의견은 계속 개선하고 있어요.',
     cards: {
       'jp-reading': {
         quote: '일본어 한자를 읽기 어려워 번역 표현을 판단할 때 활용할 수 있는 발음 듣기를 요청합니다.',

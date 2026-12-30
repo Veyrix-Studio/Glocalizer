@@ -1,0 +1,14 @@
+/* 랜딩의 OGQ 스티커 (components/OgqStickerGallery) */
+.ogq-gallery-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+/* 스티커 원본에 흰 배경이 있어, 다크 모드에서도 밝은 받침을 쓴다. */
+.ogq-gallery-card { aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-panel); background: var(--color-mat); }
+.ogq-gallery-card img { width: 100%; height: 100%; padding: 12%; object-fit: contain; }
+.ogq-gallery-card[data-loading='true'] { background: var(--color-surface); animation: ogq-gallery-wait 1.6s ease-in-out infinite; }
+@keyframes ogq-gallery-wait { 50% { opacity: .5; } }
+.ogq-gallery-error { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding-block: 28px; border-block: 1px solid var(--color-line); color: var(--color-sub); }
+.ogq-gallery-error button { min-height: 44px; padding: 8px 20px; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-card); color: var(--color-ink); font-weight: 550; }
+.ogq-gallery-error button:hover { background: var(--color-hover); }
+.ogq-gallery-credit { margin-top: 16px; color: var(--color-sub); font-size: 14px; }
+@media (max-width: 1000px) { .ogq-gallery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .ogq-gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .ogq-gallery-card { border-radius: 16px; } }
+@media (prefers-reduced-motion: reduce) { .ogq-gallery-card[data-loading='true'] { animation: none; } }

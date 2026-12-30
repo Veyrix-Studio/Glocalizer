@@ -10,10 +10,12 @@ import { SiteLangProvider } from './i18n/LanguageContext'
 import LandingRemake from './pages/LandingRemake'
 import { AccountExportProvider } from './store/AccountExportContext'
 import { AuthProvider, useAuth } from './store/AuthContext'
+import { ProjectsProvider } from './store/ProjectsContext'
 import { SiteStatusProvider } from './store/SiteStatusContext'
 import { ThemeProvider } from './store/ThemeContext'
 import { UploadProvider } from './store/uploads'
 import Header from './components/Header'
+import MiniFooter from './components/MiniFooter'
 import { useSiteLang } from './i18n/LanguageContext'
 import { experienceCopy } from './i18n/experience'
 
@@ -73,16 +75,16 @@ function RouteFallback() {
   const { lang } = useSiteLang()
   const copy = experienceCopy[lang]
   return (
-    <main id="main-content" tabIndex={-1} role="status" aria-label={copy.loading} aria-busy="true" className="min-h-screen bg-[#FAFBFC]">
+    <main id="main-content" tabIndex={-1} role="status" aria-label={copy.loading} aria-busy="true" className="min-h-screen bg-card">
       <span className="sr-only">{copy.loading}</span>
 
       <div aria-hidden="true" className="layout-app animate-pulse py-10 motion-reduce:animate-none">
-        <div className="h-4 w-24 rounded-full bg-brand-soft" />
-        <div className="mt-5 h-10 w-3/5 max-w-md rounded-panel bg-gray-200" />
-        <div className="mt-4 h-4 w-2/5 max-w-sm rounded-full bg-gray-100" />
+        <div className="h-4 w-24 rounded-full bg-surface" />
+        <div className="mt-5 h-10 w-3/5 max-w-md rounded-panel bg-line" />
+        <div className="mt-4 h-4 w-2/5 max-w-sm rounded-full bg-surface" />
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }, (_, index) => (
-            <div key={index} className="h-56 rounded-panel border border-gray-100 bg-white" />
+            <div key={index} className="h-56 rounded-panel border border-line bg-card" />
           ))}
         </div>
       </div>
@@ -91,9 +93,18 @@ function RouteFallback() {
 }
 
 function HomeEntry() {
-  const { isAuthenticated, checkingSession, sessionError } = useAuth()
-  if (isAuthenticated && !checkingSession && !sessionError) return <Navigate to="/dashboard" replace />
+  const { isAuthenticated } = useAuth()
+  // 세션 확인을 기다리는 동안 랜딩을 보여주지 않는다. 만료와 서버 오류는 대시보드가 안내한다.
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />
   return <LandingRemake />
+}
+
+// 큰 바닥글이 없는 작업 화면. 로그인하면 프로필 메뉴에서 언어를 바꾼다. 로그인 화면은 자기 안에 작은 바닥글을 둔다.
+const GUEST_FOOTER_PATHS = ['/dashboard', '/generate', '/localize', '/caption-suggest', '/review', '/archive', '/account']
+function GuestFooter() {
+  const { pathname } = useLocation()
+  const { isAuthenticated } = useAuth()
+  return isAuthenticated || !GUEST_FOOTER_PATHS.includes(pathname) ? null : <MiniFooter />
 }
 
 function ScrollToTop() {
@@ -171,6 +182,7 @@ export function AppRoutes() {
                 <AccountExportProvider>
                 <UploadProvider>
                   <ClosedSite>
+                  <ProjectsProvider>
                   <Header />
                   <Suspense fallback={<RouteFallback />}>
                     <Routes>
@@ -207,6 +219,8 @@ export function AppRoutes() {
                       <Route path="*" element={<NotFound />} />
                     </Routes>
                   </Suspense>
+                  <GuestFooter />
+                  </ProjectsProvider>
                   </ClosedSite>
                   <BlockedAccountDialog />
                 </UploadProvider>

@@ -10,6 +10,7 @@ const fixturePort = Number(process.env.LOGIN_QA_PORT ?? 5175)
 const fixtureBase = `http://127.0.0.1:${fixturePort}`
 const output = process.env.LOGIN_QA_OUTPUT ?? '/tmp/glocalizer-login-redesign'
 const user = { id: 'login-fixture-user', email: 'creator@example.test', name: 'Creator', avatarUrl: null, signupMethod: 'email' }
+const headings = { ko: '창작자들을 위한 Glocalizer', en: 'Glocalizer for creators', ja: 'クリエイターのための Glocalizer', zh: '为创作者打造的 Glocalizer' }
 const errors = []
 const layouts = []
 const viewportFits = []
@@ -100,15 +101,21 @@ function hold(state) {
   return release
 }
 
+/** 첫 화면은 로그인 방법 네 개다. 입력칸은 이메일을 고른 뒤에 나온다. */
+async function openEmail(page) {
+  await page.locator('.login-provider--email').click()
+  await page.locator('#login-email').waitFor()
+  assert.equal(await page.locator('#login-email').evaluate(node => node === document.activeElement), true)
+}
+
 async function geometry(page, label) {
   const sizes = await page.evaluate(() => ({ width: innerWidth, scroll: document.documentElement.scrollWidth, height: innerHeight }))
   const card = await page.locator('.login-panel').boundingBox()
+  const side = await page.locator('.login-side').boundingBox()
   assert.ok(sizes.scroll <= sizes.width + 1, `${label}: horizontal overflow`)
-  assert.ok(Math.abs(card.x + card.width / 2 - sizes.width / 2) < 1, `${label}: card must be centered`)
+  assert.ok(Math.abs(card.x + card.width / 2 - side.x - side.width / 2) < 1, `${label}: panel must be centered in its column`)
   assert.equal(await page.locator('header').count(), 1)
   assert.equal(await page.locator('main#main-content').count(), 1)
-  assert.equal(await page.locator('.auth-backdrop[aria-hidden="true"][inert]').count(), 1)
-  assert.equal(await page.locator('.auth-backdrop').evaluate(node => getComputedStyle(node).pointerEvents), 'none')
   for (const input of await page.locator('.login-panel input').all()) {
     // 체크박스는 18px 칸이 아니라 문구를 포함한 라벨 전체가 누르는 영역이다.
     const checkbox = (await input.getAttribute('type')) === 'checkbox'
@@ -116,21 +123,10 @@ async function geometry(page, label) {
     assert.ok(target.height >= (checkbox ? 44 : 48), `${label}: touch target too small`)
     assert.ok(await input.evaluate(node => node.labels?.length))
   }
-  const uncovered = await page.locator('.login-panel input').first().evaluate(node => {
-    const rect = node.getBoundingClientRect()
-    return rect.top >= 0 && rect.top < innerHeight ? document.elementFromPoint(rect.x + 16, rect.y + rect.height / 2) === node : true
-  })
-  assert.equal(uncovered, true, `${label}: artwork must not cover inputs`)
-  assert.equal(await page.locator('.login-panel button').evaluateAll(nodes => nodes.every(node => node.getBoundingClientRect().height >= 44)), true)
-  const overlaps = await page.locator('.auth-greeting').evaluateAll(nodes => {
-    const card = document.querySelector('.login-panel').getBoundingClientRect()
-    return nodes.filter(node => {
-      if (getComputedStyle(node).display === 'none') return false
-      const r = node.getBoundingClientRect()
-      return r.left < card.right && r.right > card.left && r.top < card.bottom && r.bottom > card.top
-    }).length
-  })
-  assert.equal(overlaps, 0, `${label}: greeting overlap`)
+  assert.equal(await page.locator('.login-page button').evaluateAll(nodes => nodes.every(node => { const r = node.getBoundingClientRect(); return !r.height || r.height >= 44 })), true)
+  // 그림이 로그인 방법이나 입력칸을 가리지 않아야 한다.
+  const art = await page.locator('.login-mosaic').boundingBox()
+  if (art) assert.ok(art.x + art.width <= card.x + 1 || art.y + art.height <= card.y + 1, `${label}: artwork overlaps the panel`)
   return { ...sizes, card }
 }
 
@@ -151,27 +147,34 @@ try {
       await page.goto(base + '/login', { waitUntil: 'networkidle' })
       await page.locator('.login-panel').waitFor()
       await page.evaluate(() => document.fonts.ready)
-      assert.equal(await page.locator('#login-title').innerText(), labels[lang][0])
+      assert.equal(await page.locator('#login-title').innerText(), headings[lang])
       assert.equal(await page.title(), `${labels[lang][0]} | Glocalizer`)
+      assert.equal(await page.locator('.login-provider').count(), 4)
+      layouts.push({ width, lang, mode: 'login', ...await geometry(page, `login ${width} ${lang}`) })
+      if (lang === 'ko') await page.screenshot({ path: `${output}/login-${width}.png`, fullPage: true })
+      await openEmail(page)
       assert.equal(await page.locator('#login-password').getAttribute('autocomplete'), 'current-password')
       await page.locator('#login-password').fill('Retained password')
       await page.getByRole('button', { name: labels[lang][2], exact: true }).click()
       assert.equal(await page.locator('#login-password').getAttribute('type'), 'text')
       assert.equal(await page.locator('#login-password').inputValue(), 'Retained password')
       await page.getByRole('button', { name: labels[lang][3], exact: true }).click()
-      layouts.push({ width, lang, mode: 'login', ...await geometry(page, `login ${width} ${lang}`) })
-      if (lang === 'ko') await page.screenshot({ path: `${output}/login-${width}.png`, fullPage: true })
-      await page.locator('.login-mode button').nth(1).click()
-      await page.locator('#login-name').waitFor()
+      layouts.push({ width, lang, mode: 'login-email', ...await geometry(page, `login email ${width} ${lang}`) })
+      await page.locator('.login-switch button').click()
       assert.equal(await page.locator('#login-title').innerText(), labels[lang][1])
+      layouts.push({ width, lang, mode: 'signup', ...await geometry(page, `signup ${width} ${lang}`) })
+      await page.locator('#login-consent').check()
+      await openEmail(page)
+      assert.equal(await page.locator('#login-consent').isChecked(), true, 'Consent survives choosing email')
+      assert.equal(await page.locator('#login-name').count(), 1)
       assert.equal(await page.locator('#login-password').getAttribute('autocomplete'), 'new-password')
       assert.equal(await page.locator('#login-password').getAttribute('minlength'), '8')
       assert.equal(await page.locator('#login-password').getAttribute('type'), 'password')
-      layouts.push({ width, lang, mode: 'signup', ...await geometry(page, `signup ${width} ${lang}`) })
+      layouts.push({ width, lang, mode: 'signup-email', ...await geometry(page, `signup email ${width} ${lang}`) })
       if (lang === 'ko' && [390, 1440].includes(width)) await page.screenshot({ path: `${output}/signup-${width}.png`, fullPage: true })
       await page.locator('.login-switch button').click()
       await page.locator('#login-name').waitFor({ state: 'detached' })
-      assert.equal(await page.locator('.login-mode button[aria-pressed="true"]').innerText(), labels[lang][0])
+      assert.equal(await page.locator('#login-title').innerText(), headings[lang])
       await context.close()
     }
     console.log(`PASS: login/signup layout and labels at ${width}px in four languages`)
@@ -188,7 +191,7 @@ try {
       await page.setViewportSize({ width, height })
       const sizes = await geometry(page, `viewport fit ${width}x${height} ${lang}`)
       const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight)
-      const links = await page.locator('.login-links').boundingBox()
+      const links = await page.locator('.login-page .mini-footer').boundingBox()
       const header = await page.locator('header').boundingBox()
       assert.ok(pageHeight <= height + 1, `${width}x${height} ${lang}: unnecessary vertical scroll`)
       assert.ok(sizes.card.y >= header.height, `${width}x${height} ${lang}: card hidden behind header`)
@@ -205,9 +208,9 @@ try {
     const { context, page, state } = await setup({ reducedMotion: 'reduce' })
     await page.goto(fixtureBase + '/login?next=%2Freview%3Ffrom%3Dlogin%23workspace')
     await page.locator('.login-panel').waitFor()
-    await page.locator('.login-mode button').first().focus()
-    await page.keyboard.press('Tab')
-    await page.keyboard.press('Tab')
+    await page.locator('.login-provider--email').focus()
+    await page.keyboard.press('Enter')
+    await page.locator('#login-email').waitFor()
     assert.equal(await page.locator('#login-email').evaluate(node => node === document.activeElement), true)
     await page.keyboard.type(user.email)
     await page.keyboard.press('Tab')
@@ -236,6 +239,7 @@ try {
   {
     const { context, page, state } = await setup()
     await page.goto(fixtureBase + '/login?next=%2Farchive')
+    await openEmail(page)
     await page.locator('#login-email').fill('invalid')
     await page.locator('#login-password').fill('original-password')
     await page.locator('.login-submit').click()
@@ -248,9 +252,10 @@ try {
     assert.equal(await page.locator('#login-password').getAttribute('aria-describedby'), 'login-error')
     assert.equal(await page.locator('.login-submit').isEnabled(), true)
     await page.screenshot({ path: `${output}/login-error-mobile.png`, fullPage: true })
-    await page.locator('.login-mode button').nth(1).click()
-    await page.locator('#login-name').waitFor()
+    await page.locator('.login-switch button').click()
     assert.equal(await page.locator('#login-error').count(), 0)
+    await openEmail(page)
+    assert.equal(await page.locator('#login-email').inputValue(), user.email)
     await page.locator('#login-name').fill('  Creator  ')
     await page.locator('#login-password').fill('short')
     await page.locator('.login-submit').click()
@@ -264,14 +269,18 @@ try {
     await page.locator('.login-submit').click()
     assert.equal(state.requests.length, 1)
     assert.equal(await page.locator('#login-consent').evaluate(node => node.validity.valueMissing), true)
+    await page.locator('.login-other').click()
     await page.locator('.login-provider').first().click()
     await page.getByRole('alert').filter({ hasText: /동의/ }).waitFor()
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'login-consent')
     assert.equal(state.requests.length, 1)
     await page.locator('#login-consent').check()
     assert.equal(await page.locator('#login-error').count(), 0)
+    await openEmail(page)
+    assert.equal(await page.locator('#login-password').inputValue(), 'signup-password')
     await page.locator('.login-submit').click()
     await page.waitForURL('**/archive')
+    assert.equal(await page.evaluate(() => localStorage.getItem('glocalizer:lastLogin')), 'email')
     assert.deepEqual(state.requests[1], { path: '/auth/signup', body: { email: user.email, password: 'signup-password', name: 'Creator' } })
     checks.push('native validation, visible linked server errors, signup consent gate (email and social), name trimming and original API payload')
     await context.close()
@@ -288,7 +297,7 @@ try {
     const release = hold(state)
     await google.click()
     await page.waitForFunction(() => document.querySelector('.login-provider')?.getAttribute('aria-busy') === 'true')
-    assert.equal(await page.locator('.login-submit').isDisabled(), true)
+    assert.equal(await page.locator('.login-provider--email').isDisabled(), true)
     release()
     await page.waitForURL('**/generate?new=1')
     assert.equal(state.exchanges[0].provider, 'google')
@@ -314,11 +323,32 @@ try {
     if (valid) {
       await page.waitForURL('**/generate?new=1')
       assert.deepEqual(state.requests[0], { path: '/auth/naver/callback', body: { code: 'fixture-code', state: oauthState } })
+      // 성공한 방법만 기억하고, 다음 로그인 화면에서 표시한다.
+      assert.equal(await page.evaluate(() => localStorage.getItem('glocalizer:lastLogin')), 'naver')
     } else {
       await page.getByRole('button', { name: '로그인 화면으로 돌아가기', exact: true }).waitFor()
       assert.equal(state.requests.length, 0)
+      assert.equal(await page.evaluate(() => localStorage.getItem('glocalizer:lastLogin')), null)
     }
     checks.push(`Naver authorization, return and ${valid ? 'valid' : 'rejected'} state with fixtures`)
+    await context.close()
+  }
+
+  // 로그인한 사람이 첫 주소로 들어오면, 서버가 답하기 전에도 랜딩 없이 대시보드가 바로 뜬다.
+  for (const path of ['/', '/?from=link']) {
+    const { context, page } = await setup({ signedIn: true })
+    let answer
+    const held = new Promise(resolve => { answer = resolve })
+    await context.route('**/api/v1/auth/me', async route => { await held; await route.fallback() })
+    await context.addInitScript(() => {
+      new MutationObserver(() => { if (document.querySelector('.landing-hero')) sessionStorage.setItem('sawLanding', '1') }).observe(document, { childList: true, subtree: true })
+    })
+    await page.goto(fixtureBase + path, { waitUntil: 'commit' })
+    await page.waitForURL('**/dashboard')
+    await page.locator('.dashboard-heading').waitFor()
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('sawLanding')), null, 'Signed-in home never renders the landing page')
+    answer()
+    checks.push(`signed-in ${path} opens the dashboard before the session check answers`)
     await context.close()
   }
 
@@ -327,7 +357,7 @@ try {
     await page.goto(fixtureBase + '/login?next=%2Farchive')
     if (me === 200) await page.waitForURL('**/archive')
     if (me === 401) {
-      await page.locator('#login-email').waitFor()
+      await page.locator('.login-provider--email').waitFor()
       assert.equal(await page.evaluate(() => localStorage.getItem('glocalizer:authToken')), null)
     }
     if (me === 503) {
@@ -344,6 +374,7 @@ try {
   {
     const { context, page } = await setup()
     await page.goto(fixtureBase + '/login?next=https%3A%2F%2Fevil.example')
+    await openEmail(page)
     await page.locator('#login-email').fill(user.email)
     await page.locator('#login-password').fill('original-password')
     await page.locator('.login-submit').click()
@@ -357,17 +388,18 @@ try {
     const { context, page } = await setup({ height: 420 })
     await page.goto(base + '/login')
     for (const mode of ['login', 'signup']) {
-      if (mode === 'signup') await page.locator('.login-mode button').nth(1).click()
+      if (mode === 'signup') await page.locator('.login-switch button').click()
+      const inView = async selector => {
+        await page.locator(selector).last().scrollIntoViewIfNeeded()
+        const box = await page.locator(selector).last().boundingBox()
+        assert.ok(box.y >= 60 && box.y + box.height <= 421, `${mode} ${selector}`)
+      }
+      await inView('.login-provider--naver')
+      await inView('.mini-footer a')
+      await openEmail(page)
       await page.locator('#login-password').focus()
-      await page.locator('#login-password').scrollIntoViewIfNeeded()
-      const password = await page.locator('#login-password').boundingBox()
-      assert.ok(password.y >= 112 && password.y + password.height <= 420)
-      await page.locator('.login-provider--naver').scrollIntoViewIfNeeded()
-      const provider = await page.locator('.login-provider--naver').boundingBox()
-      assert.ok(provider.y >= 112 && provider.y + provider.height <= 420)
-      await page.locator('.login-links a').last().scrollIntoViewIfNeeded()
-      const link = await page.locator('.login-links a').last().boundingBox()
-      assert.ok(link.y >= 112 && link.y + link.height <= 420)
+      await inView('#login-password')
+      await inView('.login-submit')
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
     }
     checks.push('small visual viewport: login/signup fields, social buttons and legal links remain scrollable')

@@ -70,7 +70,7 @@ async function setup({ width = 1280, count = 8, me = 200, signedIn = true, voice
       state.generation.images.push(...slots.map(slot => ({ id: `queued-${slot}`, slot, status: 'queued', caption: '', prompt: '', url: null })))
       return route.abort('connectionreset') // server accepted the paid jobs, response was lost
     }
-    if (path === '/projects') return reply({ projects: Array.from({length:3},(_,i)=>({id:'workflow-project'+i,name:['첫 번째 작품','일상 속 작은 행복','오늘도 파이팅'][i],status:'completed',resultReady:false,targetLanguages:['en','ja'],imageCount:8,createdAt:'2026-10-07T08:00:00Z',updatedAt:'2026-10-07T08:00:00Z',thumbnailUrl:'/src/assets/studio/hero-character.webp'})) })
+    if (path === '/projects') return reply({ projects: Array.from({length:3},(_,i)=>({id:'workflow-project'+i,name:['첫 번째 작품','일상 속 작은 행복','오늘도 파이팅'][i],status:'completed',resultReady:false,targetLanguages:['en','ja'],imageCount:8,createdAt:'2026-10-07T08:00:00Z',updatedAt:'2026-10-07T08:00:00Z',thumbnailUrl:'/src/assets/landing/hello-ko.webp'})) })
     if (path === '/ogq/stickers') return reply({stickers: []}); if (path === '/landing/showcases') return reply({ showcases: [] })
     return reply({})
   })
@@ -89,21 +89,24 @@ for (const width of (process.env.VIEWPORT_WIDTHS ?? '360,390,768,1280,1440').spl
   await context.addInitScript(lang=>localStorage.setItem('glocalizer:siteLang',lang),lang);
   for (const path of ['/','/dashboard','/editor','/result','/generate','/review','/localize','/account','/archive']) {
    await page.goto(base+path,{waitUntil:'domcontentloaded'});
-   if(path!=='/') await page.locator('header .site-nav-trigger[aria-current="location"]').waitFor();
+   await page.locator('header .site-bell').waitFor();
    await page.locator('h1,textarea').first().waitFor();
    await page.evaluate(()=>document.fonts.ready);
    await page.waitForTimeout(100);
    const sizes=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));
    assert.ok(sizes.scroll<=sizes.width+1,JSON.stringify({path,lang,...sizes}));
-   assert.equal(await page.locator('header').count(),1,`${path}: one global header`);
+   assert.equal(await page.getByRole('banner').count(),1,`${path}: one global header`);
    const header=page.locator('.site-header');
-   assert.equal((await header.boundingBox()).height,width>=1024?72:112);
-   assert.deepEqual(await header.locator('#workspace-nav-panel a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),['/generate','/localize','/review']);
-   assert.equal(await header.locator('.site-nav-entry > a[href="/dashboard"]').count(),1);
-   assert.equal(await header.locator('.site-nav-entry > a[href="/service"]').count(),1);
-   assert.equal(await header.locator('button[aria-haspopup="listbox"]').count(),1);
-   assert.equal(await header.locator('.site-nav-toggle[aria-controls]').count(),2);
-   if(path!=='/') assert.equal(await header.locator('.site-nav-trigger[aria-current="location"]').count(),1);
+   assert.equal((await header.boundingBox()).height,width>680?72:60);
+   // 로그인한 헤더에는 로고, 알림, 프로필만 있다. 메뉴 링크와 언어는 프로필 창에 있다.
+   assert.equal(await header.locator('.site-nav,.site-mobile-menu,a[href="/login"]').count(),0);
+   await header.locator('.site-bell').click();
+   await page.locator('#site-alerts').waitFor();
+   await header.locator('button.site-avatar').click();
+   await page.locator('#site-alerts').waitFor({state:'detached'});
+   assert.deepEqual(await page.locator('#site-account-menu a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),['/dashboard','/archive','/account','/service','/pricing']);
+   assert.deepEqual(await page.locator('.site-pop').evaluateAll(nodes=>nodes.filter(n=>{const r=n.getBoundingClientRect();return r.left<0||r.right>innerWidth}).length),0);
+   await page.keyboard.press('Escape');
    assert.equal(await page.locator('main#main-content').count(), 1);
    assert.deepEqual(await header.locator('a,button').evaluateAll(nodes=>nodes.filter(n=>{const r=n.getBoundingClientRect();return r.left<0||r.right>innerWidth+1}).map(n=>n.textContent)),[]);
 

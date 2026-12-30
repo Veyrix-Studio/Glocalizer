@@ -1,0 +1,54 @@
+/* 여러 화면이 함께 쓰는 부품 */
+.studio-button { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.studio-button > svg { flex-shrink: 0; }
+/* 투명 PNG 스티커/썸네일 받침. 검은 외곽선 스티커가 다크 카드 위에서 사라지지 않도록 두 테마 모두 밝게 둔다. */
+/* 에디터 캔버스 투명 배경 표시용 체커보드 */
+.checkerboard {
+  background: repeating-conic-gradient(#e9ecef 0% 25%, #ffffff 0% 50%) 0 0 / 20px 20px;
+}
+/* ── 레이아웃 리듬 토큰 ───────────────────────────────────────────────
+   페이지 유형별 컨테이너 폭 + 좌우 패딩, 마케팅 문서 섹션 간격.
+   값 변경 시 이 한 곳만 수정한다. */
+@layer components {
+  .layout-wide {
+    @apply mx-auto w-full max-w-[1400px] px-4 md:px-10;
+  }
+  .layout-app {
+    @apply mx-auto w-full max-w-[880px] px-4 sm:px-6;
+  }
+}
+@layer components {
+  .page-title { font-size: 26px; font-weight: 700; line-height: 1.5; letter-spacing: -.035em; }
+  @media (min-width: 768px) {
+    .page-title { font-size: 30px; }
+  }
+}
+.ui-input { display: block; width: 100%; min-width: 0; min-height: 48px; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-card); padding: 10px 14px; color: var(--color-ink); font: inherit; font-size: 16px; }
+.ui-input:focus { border-color: var(--color-ink); }
+/* 기본 select 화살표는 오른쪽 끝에 붙어 어색해서, 화살표를 직접 그리고 안쪽 여백을 둔다. */
+select.ui-input { appearance: none; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 16px 16px; }
+.dark select.ui-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+.ui-link { display: inline-flex; min-height: 44px; align-items: center; color: var(--color-ink); font-weight: 550; text-decoration: underline; text-underline-offset: 3px; }
+.state-notice { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--color-line); border-radius: var(--radius-panel); background: var(--color-card); color: var(--color-ink); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.state-notice > svg { flex-shrink: 0; color: var(--color-sub); }
+.state-notice.is-error > svg { color: var(--color-warn); }
+.state-notice > .studio-button { flex-shrink: 0; }
+.ui-recovery-page { display: flex; flex-direction: column; text-align: center; min-height: calc(100svh - var(--site-header-height)); align-items: center; justify-content: center; padding: 48px 24px; background: var(--color-card); }
+.ui-recovery-page > section { width: min(100%,520px); }
+.workflow-steps { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-block: 24px; padding-block: 16px; border-block: 1px solid var(--color-line); color: var(--color-sub); font-size: 14px; }
+.workflow-steps > li { display: flex; align-items: center; gap: 8px; }
+.workflow-steps > li > span { font-variant-numeric: tabular-nums; }
+.workflow-steps [aria-current="step"] { color: var(--color-ink); font-weight: 650; }
+.workflow-steps [data-complete="true"] { color: var(--color-brand-dark); }
+@media (max-width:767px) {
+  .state-notice { flex-wrap: wrap; }
+  .state-notice > .studio-button { margin-left: 30px; }
+  .workflow-steps { gap: 12px; font-size: 13px; }
+}
+
+/* 이모티콘 그림 위의 글자. 저장되는 PNG와 맞춰 둔 값이라 화면용 자간, 줄바꿈, 굵기 토큰을 물려받지 않게 고정한다. */
+.artwork-text { letter-spacing: -.32px; word-break: normal; }
+.artwork-caption { font-weight: 900; }
+/* 진행 막대. 안쪽 <i>의 너비로 정도를 나타낸다. */
+.ui-progress { display: block; height: 6px; overflow: hidden; border-radius: 99px; background: var(--color-line); }
+.ui-progress > i { display: block; height: 100%; border-radius: inherit; background: var(--color-brand); transition: width .3s ease; }

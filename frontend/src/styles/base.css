@@ -1,0 +1,38 @@
+/* 모든 화면에 걸리는 바탕 규칙 */
+/* 에디터에서 작품에 쓰는 Pretendard. 화면 글꼴(Pretendard Variable)과는 별개다. */
+@font-face { font-family: Pretendard; src: url('../assets/fonts/Pretendard-Regular.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: Pretendard; src: url('../assets/fonts/Pretendard-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: Pretendard; src: url('../assets/fonts/Pretendard-ExtraBold.woff2') format('woff2'); font-weight: 800 900; font-display: swap; }
+button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+:where(button, a, input, textarea, select):focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+/* 화면이 바뀔 때 읽기 순서만 옮기려고 초점을 주는 제목은 누를 수 없으므로 테두리를 그리지 않는다. */
+:where(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
+html {
+  font-family: var(--font-sans);
+  /* 모달이 body를 fixed로 고정하는 동안 드러나는 canvas가 흰색으로 튀지 않게 한다. */
+  background-color: var(--color-card);
+}
+body {
+  @apply bg-card text-ink antialiased;
+  letter-spacing: -0.015em;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  /* 가로로 눕힌 휴대폰에서 화면 옆 카메라 자리를 피한다(index.html의 viewport-fit=cover). */
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+/* 한국어는 낱말 중간에서 줄을 바꾸지 않는다. 일본어와 중국어는 띄어쓰기가 없어 적용하면 줄이 안 바뀐다. */
+html:lang(ko) body { word-break: keep-all; }
+@layer base {
+  h1, h2, h3 { text-wrap: balance; }
+  ::placeholder { color: var(--color-sub); opacity: 1; }
+}
+/* 16px보다 작으면 아이폰에서 입력칸을 누를 때 화면이 확대된다. */
+@media (pointer: coarse), (max-width: 767px) {
+  input, select, textarea { font-size: 16px; }
+}
+.skip-link { position: fixed; top: 8px; left: 16px; z-index: 100; transform: translateY(-180%); border-radius: var(--radius-small); background: var(--color-action); color: var(--color-on-action); padding: 12px 16px; }
+.skip-link:focus { transform: none; }
+main[tabindex="-1"]:focus, [role="dialog"][tabindex="-1"]:focus { outline: none; }

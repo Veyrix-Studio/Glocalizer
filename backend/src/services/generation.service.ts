@@ -6,8 +6,9 @@ import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import { supabase } from '../config/supabase.js';
 import { AppError } from '../errors/app-error.js';
-import { createSignedUrl, downloadFromStorage, uploadToStorage } from '../repositories/storage.repository.js';
+import { createSignedUrls, downloadFromStorage, uploadToStorage } from '../repositories/storage.repository.js';
 import { unwrapList, unwrapNullableRow, unwrapRow, unwrapVoid } from '../utils/db-result.js';
+import { groupBy, listByIds } from '../utils/paged-list.js';
 import { reportError } from '../config/monitoring.js';
 
 export interface StickerPlanItem { slot: number; pose: string; caption: string }
@@ -20,10 +21,18 @@ export async function ownedGeneration(id: string, owner: string, allowDeleting =
  return row;
 }
 export async function generationWorkspace(project: GenerationProject) {
- const images = unwrapList<GenerationImage>(await supabase.from('generation_images').select().eq('project_id',project.id).order('created_at'), '생성 결과 조회 실패');
- const { deleting_at: _deleting, ...publicProject } = project;
- return { ...publicProject, referenceUrl: project.reference_path ? await createSignedUrl(project.reference_path) : null,
- images: await Promise.all(images.map(async image => { const { lease_token: _lease, worker_id: _worker, heartbeat_at: _heartbeat, artifact_path: _artifact, artifact_removed_at: _removed, ...publicImage } = image; return { ...publicImage, url: image.path ? await createSignedUrl(image.path) : null }; })) };
+ return (await generationWorkspaces([project]))[0];
+}
+/** 목록은 화면마다 알림을 위해 부른다. 작업과 이미지가 늘어도 요청 수가 늘지 않게 한꺼번에 읽는다. */
+export async function generationWorkspaces(projects: GenerationProject[]) {
+ const images = groupBy(await listByIds<GenerationImage>(projects.map(project => project.id), (ids, from, to) => supabase.from('generation_images').select().in('project_id',ids).order('created_at').order('id').range(from,to), '생성 결과 조회 실패'), image => image.project_id);
+ const urls = await createSignedUrls([...projects.map(project => project.reference_path), ...[...images.values()].flat().map(image => image.path)].filter((path): path is string => Boolean(path)));
+ const urlOf = (path: string | null) => path ? urls.get(path) ?? null : null;
+ return projects.map(project => {
+  const { deleting_at: _deleting, ...publicProject } = project;
+  return { ...publicProject, referenceUrl: urlOf(project.reference_path),
+  images: (images.get(project.id) ?? []).map(image => { const { lease_token: _lease, worker_id: _worker, heartbeat_at: _heartbeat, artifact_path: _artifact, artifact_removed_at: _removed, ...publicImage } = image; return { ...publicImage, url: urlOf(image.path) }; }) };
+ });
 }
 export async function enqueueGeneration(owner: string, project: string, slot: number, prompt: string) {
  if (!env.ENABLE_IMAGE_GENERATION || !env.OPENAI_API_KEY) throw new AppError('GENERATION_DISABLED');

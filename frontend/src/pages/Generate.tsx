@@ -305,8 +305,8 @@ export default function Generate() {
   useEffect(() => {
     const before = previousStage.current
     previousStage.current = { stage, id: project?.id }
-    const pressed = ({ base: ['noPlan', 'plan'], noPlan: ['plan'], plan: ['making'], remaining: ['making'], ready: ['done'] } as Partial<Record<string, string[]>>)[before.stage]
-    if (!batchActive && before.id === project?.id && pressed?.includes(stage)) window.scrollTo(0, 0)
+    const pressed = ({ new: ['drawing', 'baseEmpty'], base: ['noPlan', 'plan'], noPlan: ['plan'], plan: ['making'], remaining: ['making'], ready: ['done'] } as Partial<Record<string, string[]>>)[before.stage]
+    if (!batchActive && (before.stage === 'new' || before.id === project?.id) && pressed?.includes(stage)) window.scrollTo(0, 0)
   }, [stage, project?.id, batchActive])
   // 저장된 로그인 정보가 있으면 서버 확인(/auth/me)을 기다리지 않고 바로 그린다. 만료됐다면 확인 결과가 logout()으로 이어져 아래 로그인 이동이 처리한다.
   if (checkingSession && !user) return <main id="main-content" tabIndex={-1} role="status" className="ui-recovery-page">{w.checkingSession}</main>

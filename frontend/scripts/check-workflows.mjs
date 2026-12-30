@@ -469,18 +469,19 @@ try {
     await page.goto(base + '/generate?project=gen-project')
     await page.locator('main summary').filter({ hasText: '표정·문구 23개 편집' }).click()
     await page.locator('.generation-plan-list input').first().waitFor()
-    await page.locator('details input').nth(4).fill('Unsaved pose')
+    const pose = page.getByLabel('표정과 포즈 4', { exact: true })
+    await pose.fill('Unsaved pose')
     // Wait for a real 4-second poll and prove the local edit remains.
     await page.waitForTimeout(4500)
-    assert.equal(await page.locator('details input').nth(4).inputValue(), 'Unsaved pose')
+    assert.equal(await pose.inputValue(), 'Unsaved pose')
     const queued = await page.evaluate(async plan => {
       const { enqueueRemainingGeneration } = await import('/src/lib/generationApi.ts')
-      return enqueueRemainingGeneration('workflow-token', 'gen-project', plan)
+      return enqueueRemainingGeneration('workflow-token', 'gen-project', plan, plan.map(item => item.slot))
     }, state.generation.plan)
     assert.equal(queued.recovered, true)
     assert.equal(state.batchPosts, 1)
     assert.deepEqual(state.queuedSlots, Array.from({ length: 21 }, (_, i) => i + 3))
-    await page.evaluate(async plan => (await import('/src/lib/generationApi.ts')).enqueueRemainingGeneration('workflow-token', 'gen-project', plan), state.generation.plan)
+    await page.evaluate(async plan => (await import('/src/lib/generationApi.ts')).enqueueRemainingGeneration('workflow-token', 'gen-project', plan, plan.map(item => item.slot)), state.generation.plan)
     assert.equal(state.batchPosts, 1)
     await context.close()
   }

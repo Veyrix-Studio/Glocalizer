@@ -14,7 +14,9 @@ export default function EditorInspector({ editor }: { editor: EditorController }
   useEffect(() => { paneRef.current?.scrollTo({ top: 0, behavior: 'instant' }) }, [mobileTab, current.id, activeLanguage.code])
 
   // 마지막 이모티콘에서는 다음으로 갈 곳이 없으므로 오른쪽 위 다운로드 창을 열어 준다.
+  // 화면이 낮으면 페이지가 내려가 있어 창이 고정 머리글에 가려지므로 맨 위로 올린다.
   const openDownload = () => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
     document.querySelector<HTMLElement>('[data-editor-download]')?.focus()
     setDownloadMenuOpen(true)
   }

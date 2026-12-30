@@ -1204,7 +1204,6 @@ export function useEditor() {
     canvasStageBackground,
     canvasStageChecker,
     files,
-    targetLangs,
     outputPreset,
     setOutputPreset,
     cloudSaving,

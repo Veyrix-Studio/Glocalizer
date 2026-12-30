@@ -189,7 +189,7 @@ export default function EditorCanvas({ editor }: { editor: EditorController }) {
 
         {/* AI 추천 그대로의 자동 처리 결과 — 읽기 전용, 수정 결과와의 비교 대상 */}
         <article hidden={mobileCanvasTab !== '자동'}>
-          <div className={`studio-canvas-stage${canvasStageChecker} relative`} style={canvasStageBackground}>
+          <div ref={mobileCanvasTab === '자동' ? canvasViewportRef : undefined} className={`studio-canvas-stage${canvasStageChecker} relative`} style={canvasStageBackground}>
             <div className="studio-logical-canvas relative flex shrink-0 items-center justify-center" style={canvasZoomStyle}>
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-2">
                 <PngPreview item={current} overlays={pristineOverlays} baseStyle={pristineBaseStyle} preset={outputPreset} />

@@ -1,6 +1,6 @@
 /* 에디터 (pages/Editor, components/editor). 왼쪽 이미지 목록, 가운데 캔버스, 오른쪽 패널을 한 화면에 맞춘다.
    900px 이하에서는 위에서부터 목록, 캔버스, 패널 순서로 쌓고 패널 안에서만 스크롤해 그림이 늘 보이게 한다. */
-.studio-editor { display: flex; flex-direction: column; height: calc(100svh - var(--site-header-height)); min-height: 330px; background: var(--color-card); }
+main.studio-editor { display: flex; flex-direction: column; height: calc(100svh - var(--site-header-height)); min-height: 330px; background: var(--color-card); }
 .studio-editor > .state-notice { flex: none; margin: 8px 16px 0; }
 .ed-work { display: grid; flex: 1; min-height: 0; grid-template-columns: 200px minmax(0,1fr) 360px; border-top: 1px solid var(--color-line); }
 .ed-narrow { display: none; }
@@ -211,7 +211,7 @@ p.ed-strip { min-height: 44px; }
 }
 /* 세로로 긴 태블릿과 휴대폰. 휴대폰을 가로로 눕히면 높이가 모자라 위의 세 칸 배치를 그대로 쓴다. */
 @media (max-width: 900px) and (min-height: 501px) {
-  .studio-editor { min-height: 620px; }
+  main.studio-editor { min-height: 620px; }
   .ed-work { display: flex; flex-direction: column; }
   .ed-rail { flex: none; grid-template: auto auto / minmax(0,1fr) auto; border: 0; }
   .ed-rail-head { display: flex; grid-column: 1 / -1; align-items: center; gap: 14px; padding: 8px 20px 0; }
@@ -240,7 +240,7 @@ p.ed-strip { min-height: 44px; }
 }
 /* 눕힌 휴대폰: 페이지를 내리면 그림과 패널이 화면을 채운다. */
 @media (max-width: 1000px) and (max-height: 500px) {
-  .studio-editor { min-height: 400px; }
+  main.studio-editor { min-height: 400px; }
   .ed-tools { padding-block: 6px; }
   .ed-step, .ed-hint { display: none; }
   .ed-foot { padding-block: 8px; }
@@ -264,7 +264,7 @@ p.ed-strip { min-height: 44px; }
 }
 @media (max-width: 680px) and (min-height: 501px) {
   /* 화면이 낮으면 페이지를 조금 내려 그림과 패널만 남길 수 있다. */
-  .studio-editor { min-height: 660px; }
+  main.studio-editor { min-height: 660px; }
   .studio-editor-inspector { flex-basis: 40%; }
   .ed-rail-head { padding: 6px 16px 0; }
   .ed-frames { gap: 8px; padding: 8px 16px; }
@@ -275,15 +275,17 @@ p.ed-strip { min-height: 44px; }
   .ed-tools { padding: 0 6px 8px 16px; }
   .ed-tools .ed-segment button { padding-inline: 10px; }
   .ed-strip { width: calc(100% - 32px); margin-bottom: 8px; padding: 2px 6px 2px 12px; font-size: 13px; }
+  .ed-strip:has(.studio-button + .studio-button) { justify-content: flex-start; }
+  .ed-strip:has(.studio-button + .studio-button) > p { flex-basis: 100%; padding-top: 6px; }
   .ed-tabs { padding-inline: 16px 6px; }
   .ed-pane { padding: 10px 16px 20px; }
   .ed-foot { padding: 8px 16px max(8px,env(safe-area-inset-bottom)); }
   .ed-foot > .studio-button { min-height: 48px; }
 }
-@media (max-width: 360px) and (min-height: 501px) { .studio-editor { min-height: 720px; } }
+@media (max-width: 360px) and (min-height: 501px) { main.studio-editor { min-height: 720px; } }
 
 /* 휴대폰 키보드가 올라온 동안(useTypingLayout). 키보드 위 남은 자리에 그림과 패널만 둔다. */
-.studio-editor[data-typing] { position: fixed; z-index: 60; top: var(--typing-top); inset-inline: 0; height: var(--typing-height); min-height: 0; }
+main.studio-editor[data-typing] { position: fixed; z-index: 60; top: var(--typing-top); inset-inline: 0; height: var(--typing-height); min-height: 0; }
 .studio-editor[data-typing] :is(.ed-top, .ed-rail, .ed-tools, .ed-strip, .ed-original-tools, .ed-hint, .ed-step, .ed-tabs, .ed-foot) { display: none; }
 .studio-editor[data-typing] .ed-work { display: flex; flex-direction: column; border: 0; }
 .studio-editor[data-typing] .ed-canvas { flex: 0 0 48%; padding-block: 8px; }

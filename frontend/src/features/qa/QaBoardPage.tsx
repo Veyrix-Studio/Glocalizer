@@ -189,7 +189,7 @@ export default function QaBoardPage() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setFilter(value)}
-                    className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-bold transition ${active ? 'border-brand bg-brand-soft text-ink' : 'border-gray-200 text-sub hover:border-brand/50'}`}
+                    className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-bold transition ${active ? 'border-brand bg-card ring-1 ring-inset ring-brand text-ink' : 'border-line text-sub hover:border-sub'}`}
                   >
                     {value === 'all' ? copy.qaFilterAll : <VerdictBadge verdict={value} copy={copy} />}
                     <span>{count}</span>
@@ -212,7 +212,7 @@ export default function QaBoardPage() {
                       if (projectStatus?.projectId === projectId) setStorePreset(next)
                       else saveSavedPreset(projectId, next)
                     }}
-                    className="min-h-10 rounded-control border border-gray-200 bg-white px-3 text-sm font-bold text-ink"
+                    className="min-h-10 rounded-control border border-line bg-card px-3 text-sm font-bold text-ink"
                   >
                     {PRESET_OPTIONS.map(([value, label]) => (
                       <option key={value} value={value}>{copy[label]} · {OUTPUT_PRESETS[value].width}×{OUTPUT_PRESETS[value].height}</option>
@@ -247,7 +247,7 @@ export default function QaBoardPage() {
                   />
                 )}
                 {!selectedImage && images.length > 0 && (
-                  <p className="rounded-panel border border-dashed border-gray-200 p-5 text-sm text-sub">
+                  <p className="rounded-panel border border-dashed border-line p-5 text-sm text-sub">
                     {copy.qaDrawerTitle} — {images.filter(image => ['fail', 'review'].includes(imageVerdict(image, grouped.get(image.id)))).length} / {images.length}
                   </p>
                 )}

@@ -3,6 +3,7 @@ import { legalUi } from '../i18n/legalUi'
 import githubMark from '../assets/github-mark.svg'
 import { Link } from 'react-router-dom'
 import InstagramIcon from './InstagramIcon'
+import LanguagePicker from './LanguagePicker'
 import Logo from './Logo'
 import '../footer.css'
 
@@ -14,10 +15,10 @@ export default function Footer({ showPaymentAttribution = false }: { showPayment
   const copy = legalUi[lang]
   const linkClass = 'inline-flex min-h-11 items-center underline underline-offset-2 transition-colors hover:text-ink'
   return (
-    <footer className="landing-footer landing-footer-compact border-t border-gray-200 bg-white">
+    <footer className="landing-footer landing-footer-compact border-t border-line bg-card">
       <div className="relative layout-wide landing-footer-inner py-5">
         {/* 이용 안내: 서비스가 AI로 결과를 만든다는 점과 이용자 확인 책임을 한곳에서 알린다(자세한 내용은 약관). */}
-        <div role="note" aria-label={copy.useNoticeTitle} className="landing-footer-notice mx-auto mb-6 max-w-3xl border-b border-gray-200 pb-6 text-center">
+        <div role="note" aria-label={copy.useNoticeTitle} className="landing-footer-notice mx-auto mb-6 max-w-3xl border-b border-line pb-6 text-center">
           <p className="text-sm font-extrabold text-ink">{copy.useNoticeTitle}</p>
           <p className="mt-2 break-keep text-xs leading-6 text-sub sm:text-[13px]">
             {copy.useNotice}{' '}
@@ -53,9 +54,10 @@ export default function Footer({ showPaymentAttribution = false }: { showPayment
             <Link to="/terms" className={linkClass}>{copy.terms}</Link>
             <Link to="/support" className={linkClass}>{copy.customerSupport}</Link>
             <a href="https://github.com/Veyrix-Studio/Glocalizer?tab=Apache-2.0-1-ov-file" target="_blank" rel="noreferrer" className={linkClass}>Apache License 2.0</a>
+            <LanguagePicker />
           </nav>
         </div>
-        <div className="landing-footer-meta mt-4 border-t border-gray-200 pt-3 text-center text-xs font-bold leading-relaxed text-sub sm:text-sm md:text-left">
+        <div className="landing-footer-meta mt-4 border-t border-line pt-3 text-center text-xs font-bold leading-relaxed text-sub sm:text-sm md:text-left">
           <p>{copy.school}</p>
           <p className="mt-1">{copy.team}</p>
           <p className="mt-1 flex flex-wrap justify-center gap-x-3 md:justify-start">

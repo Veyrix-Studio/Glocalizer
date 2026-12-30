@@ -22,6 +22,7 @@ import { accountCopy } from '../i18n/account'
 import type { ProfileUpdate, SecurityEmailTypes, VerificationProof } from '../lib/authApi'
 import { useAuth } from '../store/AuthContext'
 import { useTheme } from '../store/ThemeContext'
+import Button from '../components/Button'
 
 const NAME_MAX_LENGTH = 30
 const PHOTO_MAX_BYTES = 10 * 1024 * 1024
@@ -303,27 +304,27 @@ export default function Account() {
   const groupClass = 'account-group account-anchor'
 
   return (
-    <div className="studio-account min-h-screen bg-[#FAFBFC]">
+    <div className="studio-account min-h-screen bg-card">
       <main id="main-content" tabIndex={-1} className="layout-app py-10 sm:py-16">
         {/* 패널 폭(max-w-2xl)이 layout-app(880px)보다 좁아 왼쪽에 붙지 않도록 가운데에 둔다. */}
         <div className="mx-auto max-w-2xl">
         <SessionNotice />
-        <h1 className="mt-3 text-[30px] font-extrabold tracking-tight sm:text-[38px]">{tAccount.accountTitle}</h1>
+        <h1 className="page-title mt-3">{tAccount.accountTitle}</h1>
         <p className="mt-3 text-base text-sub">{tAccount.accountDesc}</p>
         <nav ref={quickNavRef} data-stuck={quickNavStuck} aria-label={tAccount.accountQuickNavLabel} className="account-quick-nav -mx-4 flex max-w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 sm:mx-0 sm:max-w-2xl sm:px-0">
           {ACCOUNT_GROUPS.map(id => (
-            <button key={id} type="button" onClick={() => jumpToSection(id)} aria-current={activeSection === id ? 'true' : undefined} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold transition-colors ${activeSection === id ? 'bg-brand-soft text-brand-dark' : 'bg-surface text-sub hover:text-ink'}`}>
+            <button key={id} type="button" onClick={() => jumpToSection(id)} aria-current={activeSection === id ? 'true' : undefined} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold transition-colors ${activeSection === id ? 'bg-track text-ink' : 'text-sub hover:bg-hover hover:text-ink'}`}>
               {groupLabels[id]}
             </button>
           ))}
         </nav>
         <section id="profile" className={groupClass} aria-labelledby="profile-group-title">
         {groupTitle('profile')}
-        <form onSubmit={onSubmit} className="mt-6 max-w-2xl rounded-panel border border-gray-200/70 bg-white p-6 sm:p-8" aria-label={tAccount.accountTitle}>
+        <form onSubmit={onSubmit} className="mt-6 max-w-2xl rounded-panel border border-line bg-card p-6 sm:p-8" aria-label={tAccount.accountTitle}>
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="relative h-20 w-20 shrink-0">
-                <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-brand-soft text-2xl font-extrabold text-brand-dark">
+                <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-surface text-2xl font-extrabold text-ink">
                   {shownAvatar ? <img src={shownAvatar} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" /> : initial}
                 </div>
                 {editing && (
@@ -331,7 +332,7 @@ export default function Account() {
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     aria-label={tAccount.accountChangePhoto}
-                    className="absolute -bottom-1.5 -right-1.5 flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-card bg-action text-white shadow-md transition-opacity hover:opacity-85"
+                    className="absolute -bottom-1.5 -right-1.5 flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-card bg-action text-on-action shadow-md transition-opacity hover:opacity-85"
                   >
                     <Camera className="h-[18px] w-[18px]" />
                   </button>
@@ -352,13 +353,13 @@ export default function Account() {
               <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={onPickPhoto} />
             </div>
             {!editing && (
-              <button type="button" onClick={startEditing} className="shrink-0 rounded-control border border-gray-200 px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-surface">
+              <Button type="button" onClick={startEditing} variant="outline" size="sm" className="shrink-0">
                 {tAccount.accountEdit}
-              </button>
+              </Button>
             )}
           </div>
 
-          <dl className="mt-7 divide-y divide-gray-100">
+          <dl className="mt-7 divide-y divide-line">
             <div className="pb-5">
               <dt className="text-sm font-semibold text-sub">
                 <label htmlFor="account-name">{tAccount.accountName}</label>
@@ -372,7 +373,7 @@ export default function Account() {
                       onChange={event => setName(event.target.value)}
                       maxLength={NAME_MAX_LENGTH}
                       autoFocus
-                      className="w-full rounded-control border border-gray-200 px-4 py-3 pr-16 text-base font-bold text-ink outline-none transition-colors focus:border-brand"
+                      className="w-full rounded-control border border-line px-4 py-3 pr-16 text-base font-bold text-ink outline-none transition-colors focus:border-ink"
                     />
                     <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-sub">
                       {name.length}/{NAME_MAX_LENGTH}
@@ -432,13 +433,13 @@ export default function Account() {
 
           {editing && (
             <div className="mt-8 flex justify-end gap-2">
-              <button type="button" onClick={cancelEditing} disabled={saving} className="rounded-control border border-gray-200 px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-surface disabled:opacity-50">
+              <Button type="button" onClick={cancelEditing} disabled={saving} variant="outline">
                 {tAccount.accountCancel}
-              </button>
-              <button type="submit" disabled={saving} className="flex items-center gap-1.5 rounded-control bg-action px-5 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60">
+              </Button>
+              <Button type="submit" disabled={saving}>
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 {tAccount.accountSave}
-              </button>
+              </Button>
             </div>
           )}
         </form>
@@ -448,23 +449,23 @@ export default function Account() {
 
         <section id="plan" className={groupClass} aria-labelledby="plan-group-title">
         {groupTitle('plan')}
-        <section className="mt-6 max-w-2xl rounded-panel border border-gray-200/70 bg-white p-6 sm:p-8" aria-label={tAccount.accountPlanTitle}>
+        <section className="mt-6 max-w-2xl rounded-panel border border-line bg-card p-6 sm:p-8" aria-label={tAccount.accountPlanTitle}>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h2 className="text-lg font-extrabold text-ink">{tAccount.accountPlanTitle}</h2>
               <p className="mt-1 text-sm text-sub">{tAccount.accountPlanDesc}</p>
             </div>
-            <span className="inline-flex w-fit rounded-full bg-brand-soft px-3 py-1 text-sm font-bold text-brand-dark">
+            <span className="inline-flex w-fit rounded-full bg-surface px-3 py-1 text-sm font-bold text-brand-dark">
               {tAccount.accountPlanStatus}
             </span>
           </div>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-            <button type="button" onClick={() => navigate('/pricing')} className="rounded-control bg-action px-5 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90">
+            <Button type="button" variant="outline" onClick={() => navigate('/pricing')}>
               {tAccount.accountPlanPricing}
-            </button>
-            <button type="button" disabled className="rounded-control border border-gray-200 px-5 py-2.5 text-sm font-bold text-sub disabled:cursor-not-allowed disabled:opacity-70">
+            </Button>
+            <Button type="button" disabled variant="outline">
               {tAccount.accountPlanManage} · {tAccount.accountPlanComingSoon}
-            </button>
+            </Button>
           </div>
         </section>
 
@@ -474,20 +475,19 @@ export default function Account() {
         <section id="security" className={groupClass} aria-labelledby="security-group-title">
         {groupTitle('security')}
         {user.hasPassword && (
-          <section className="mt-6 max-w-2xl rounded-panel border border-gray-200/70 bg-white p-6 sm:p-8" aria-label={tAccount.accountPasswordTitle}>
+          <section className="mt-6 max-w-2xl rounded-panel border border-line bg-card p-6 sm:p-8" aria-label={tAccount.accountPasswordTitle}>
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-lg font-extrabold text-ink">{tAccount.accountPasswordTitle}</h2>
                 <p className="mt-1 text-sm text-sub">{tAccount.accountSecurityDesc}</p>
               </div>
               {!changingPassword && (
-                <button
+                <Button
                   type="button"
-                  onClick={startChangingPassword}
-                  className="shrink-0 rounded-control border border-gray-200 px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-surface"
+                  onClick={startChangingPassword} variant="outline" size="sm" className="shrink-0"
                 >
                   {tAccount.accountPasswordChangeCta}
-                </button>
+                </Button>
               )}
             </div>
 
@@ -506,7 +506,7 @@ export default function Account() {
                       maxLength={72}
                       autoFocus
                       autoComplete="current-password"
-                      className="mt-2 w-full rounded-control border border-gray-200 px-4 py-3 text-base font-bold text-ink outline-none transition-colors focus:border-brand"
+                      className="mt-2 w-full rounded-control border border-line px-4 py-3 text-base font-bold text-ink outline-none transition-colors focus:border-ink"
                     />
                     {user.email && (
                       <button type="button" onClick={() => { setPasswordProof(null); setPasswordMode('code') }} className="mt-2 text-xs font-semibold text-sub underline-offset-2 hover:text-ink hover:underline">
@@ -534,7 +534,7 @@ export default function Account() {
                     minLength={8}
                     maxLength={72}
                     autoComplete="new-password"
-                    className="mt-2 w-full rounded-control border border-gray-200 px-4 py-3 text-base font-bold text-ink outline-none transition-colors focus:border-brand"
+                    className="mt-2 w-full rounded-control border border-line px-4 py-3 text-base font-bold text-ink outline-none transition-colors focus:border-ink"
                   />
                 </div>
                 <div>
@@ -549,17 +549,17 @@ export default function Account() {
                     minLength={8}
                     maxLength={72}
                     autoComplete="new-password"
-                    className="mt-2 w-full rounded-control border border-gray-200 px-4 py-3 text-base font-bold text-ink outline-none transition-colors focus:border-brand"
+                    className="mt-2 w-full rounded-control border border-line px-4 py-3 text-base font-bold text-ink outline-none transition-colors focus:border-ink"
                   />
                 </div>
                 <div className="flex justify-end gap-2 pt-1">
-                  <button type="button" onClick={cancelChangingPassword} disabled={passwordSaving} className="rounded-control border border-gray-200 px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-surface disabled:opacity-50">
+                  <Button type="button" onClick={cancelChangingPassword} disabled={passwordSaving} variant="outline">
                     {tAccount.accountCancel}
-                  </button>
-                  <button type="submit" disabled={passwordSaving} className="flex items-center gap-1.5 rounded-control bg-action px-5 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60">
+                  </Button>
+                  <Button type="submit" disabled={passwordSaving}>
                     {passwordSaving && <Loader2 className="h-4 w-4 animate-spin" />}
                     {tAccount.accountPasswordSubmit}
-                  </button>
+                  </Button>
                 </div>
               </form>
             )}
@@ -570,14 +570,14 @@ export default function Account() {
 
         <LoginHistoryCard />
 
-        <section className="mt-6 max-w-2xl rounded-panel border border-gray-200/70 bg-white p-6 sm:p-8" aria-label={tAccount.accountEmailAlertsTitle}>
+        <section className="mt-6 max-w-2xl rounded-panel border border-line bg-card p-6 sm:p-8" aria-label={tAccount.accountEmailAlertsTitle}>
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-lg font-extrabold text-ink">{tAccount.accountEmailAlertsTitle}</h2>
               <p className="mt-1 text-sm leading-6 text-sub">{tAccount.accountEmailAlertsDesc}</p>
-              {!(user.securityEmailNotifications ?? true) && <p className="mt-2 text-sm font-semibold text-amber-700 dark:text-amber-300">{tAccount.accountEmailAlertsOff}</p>}
+              {!(user.securityEmailNotifications ?? true) && <p className="mt-2 text-sm font-semibold text-warn">{tAccount.accountEmailAlertsOff}</p>}
             </div>
-            <button type="button" role="switch" aria-checked={user.securityEmailNotifications ?? true} aria-label={tAccount.accountEmailAlertsTitle} disabled={emailAlertsSaving} onClick={() => void setSecurityEmailAlerts()} className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${(user.securityEmailNotifications ?? true) ? 'bg-action' : 'bg-gray-200'}`}>
+            <button type="button" role="switch" aria-checked={user.securityEmailNotifications ?? true} aria-label={tAccount.accountEmailAlertsTitle} disabled={emailAlertsSaving} onClick={() => void setSecurityEmailAlerts()} className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${(user.securityEmailNotifications ?? true) ? 'bg-brand' : 'bg-line'}`}>
               {emailAlertsSaving ? <Loader2 className="mx-auto h-4 w-4 animate-spin text-white" /> : <span className={`inline-block h-6 w-6 transform rounded-full bg-white shadow transition-transform ${(user.securityEmailNotifications ?? true) ? 'translate-x-7' : 'translate-x-1'}`} />}
             </button>
           </div>
@@ -588,7 +588,7 @@ export default function Account() {
                 return (
                   <li key={key} className="flex items-center justify-between gap-4 py-3">
                     <span className="text-sm font-bold text-ink">{label}</span>
-                    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={emailAlertsSaving} onClick={() => void setEmailType(key, !on)} className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${on ? 'bg-action' : 'bg-gray-200'}`}>
+                    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={emailAlertsSaving} onClick={() => void setEmailType(key, !on)} className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${on ? 'bg-brand' : 'bg-line'}`}>
                       <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${on ? 'translate-x-6' : 'translate-x-1'}`} />
                     </button>
                   </li>
@@ -602,7 +602,7 @@ export default function Account() {
 
         <section id="preferences" className={groupClass} aria-labelledby="preferences-group-title">
         {groupTitle('preferences')}
-        <section className="mt-6 max-w-2xl rounded-panel border border-gray-200/70 bg-white p-6 sm:p-8" aria-label={tAccount.accountThemeTitle}>
+        <section className="mt-6 max-w-2xl rounded-panel border border-line bg-card p-6 sm:p-8" aria-label={tAccount.accountThemeTitle}>
           <div className="flex items-center justify-between gap-4 border-b border-line pb-5">
             <div>
               <h2 className="text-lg font-extrabold text-ink">{tAccount.accountLanguageTitle}</h2>
@@ -622,7 +622,7 @@ export default function Account() {
               aria-checked={theme === 'dark'}
               aria-label={theme === 'dark' ? tAccount.accountThemeLight : tAccount.accountThemeDark}
               onClick={toggleTheme}
-              className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors ${theme === 'dark' ? 'bg-action' : 'bg-gray-200'}`}
+              className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors ${theme === 'dark' ? 'bg-brand' : 'bg-line'}`}
             >
               <span className={`inline-block h-6 w-6 transform rounded-full bg-[#ffffff] shadow transition-transform ${theme === 'dark' ? 'translate-x-7' : 'translate-x-1'}`} />
             </button>
@@ -632,17 +632,17 @@ export default function Account() {
 
         <section id="privacy" className={groupClass} aria-labelledby="privacy-group-title">
         {groupTitle('privacy')}
-        <section className="mt-6 max-w-2xl rounded-panel border border-gray-200/70 bg-white p-6 sm:p-8" aria-label={tAccount.accountPolicyTitle}>
+        <section className="mt-6 max-w-2xl rounded-panel border border-line bg-card p-6 sm:p-8" aria-label={tAccount.accountPolicyTitle}>
           <h2 className="text-lg font-extrabold text-ink">{tAccount.accountPolicyTitle}</h2>
           <p className="mt-1 text-sm text-sub">{tAccount.accountPolicyDesc}</p>
-          <div className="mt-5 divide-y divide-gray-100">
-            <button type="button" onClick={() => navigate('/privacy')} className="flex w-full items-center gap-3 py-4 text-left font-bold text-ink transition-colors hover:text-brand-dark">
-              <ShieldCheck aria-hidden="true" className="h-5 w-5 text-brand-dark" />
+          <div className="mt-5 divide-y divide-line">
+            <button type="button" onClick={() => navigate('/privacy')} className="flex w-full items-center gap-3 py-4 text-left font-bold text-ink transition-colors hover:text-ink">
+              <ShieldCheck aria-hidden="true" className="h-5 w-5 text-ink" />
               <span className="flex-1">{t.privacyPolicy}</span>
               <ChevronRight aria-hidden="true" className="h-5 w-5 text-sub" />
             </button>
-            <button type="button" onClick={() => navigate('/terms')} className="flex w-full items-center gap-3 py-4 text-left font-bold text-ink transition-colors hover:text-brand-dark">
-              <FileText aria-hidden="true" className="h-5 w-5 text-brand-dark" />
+            <button type="button" onClick={() => navigate('/terms')} className="flex w-full items-center gap-3 py-4 text-left font-bold text-ink transition-colors hover:text-ink">
+              <FileText aria-hidden="true" className="h-5 w-5 text-ink" />
               <span className="flex-1">{t.termsOfService}</span>
               <ChevronRight aria-hidden="true" className="h-5 w-5 text-sub" />
             </button>
@@ -651,19 +651,18 @@ export default function Account() {
 
         <DataExportCard />
 
-        <section className="mt-6 max-w-2xl rounded-panel border border-red-200 bg-red-50/40 p-6 dark:border-red-900/50 dark:bg-red-950/20 sm:p-8" aria-label={tAccount.accountDangerZoneTitle}>
-          <h2 className="text-lg font-extrabold text-red-600 dark:text-red-400">{tAccount.accountDangerZoneTitle}</h2>
-          <p className="mt-2 text-sm text-red-900/70 dark:text-red-300/70">{tAccount.accountDangerZoneDesc}</p>
-          <button
+        <section className="mt-6 max-w-2xl rounded-panel border border-danger/40 bg-surface p-6 sm:p-8" aria-label={tAccount.accountDangerZoneTitle}>
+          <h2 className="text-lg font-extrabold text-danger">{tAccount.accountDangerZoneTitle}</h2>
+          <p className="mt-2 text-sm text-danger">{tAccount.accountDangerZoneDesc}</p>
+          <Button
             type="button"
-            onClick={openDeleteModal}
-            className="mt-5 inline-flex items-center justify-center gap-2 rounded-control border border-red-300 bg-white px-5 py-[11px] text-sm font-bold text-red-600 transition-colors hover:bg-red-100 dark:border-red-800 dark:bg-transparent dark:text-red-400 dark:hover:bg-red-950/40"
+            onClick={openDeleteModal} variant="outline" className="mt-5 text-danger"
           >
             <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center">
               <img src={profileDeleteIcon} alt="" />
             </span>
             {tAccount.accountDeleteButton}
-          </button>
+          </Button>
         </section>
         </section>
         </div>
@@ -677,7 +676,7 @@ export default function Account() {
         >
           {deletingAccount ? (
             <div className="flex flex-col items-center py-6 text-center">
-              <Loader2 className="h-8 w-8 animate-spin text-red-600 dark:text-red-400" />
+              <Loader2 className="h-8 w-8 animate-spin text-danger" />
               <h2 id="delete-account-title" className="mt-4 text-lg font-extrabold text-ink">{tAccount.accountDeleteProcessingTitle}</h2>
               <p className="mt-2 text-sm text-sub">{tAccount.accountDeleteProcessingDesc}</p>
             </div>
@@ -685,18 +684,17 @@ export default function Account() {
             <>
               <h2 id="delete-account-title" className="text-lg font-extrabold text-ink">{tAccount.accountDeleteBackupTitle}</h2>
               <p className="mt-2 text-sm text-sub">{tAccount.accountDeleteBackupDesc}</p>
-              <div className="mt-5 rounded-control border border-gray-200 p-4">
+              <div className="mt-5 rounded-control border border-line p-4">
                 <p className="text-sm font-bold text-ink">{tAccount.accountDataTitle}</p>
                 <p className="mt-1 text-xs text-sub">{tAccount.accountDataDesc}</p>
-                <button
+                <Button
                   type="button"
                   onClick={() => { void backup.downloadToComputer() }}
-                  disabled={backup.busy}
-                  className="mt-3 flex items-center gap-1.5 rounded-control border border-gray-200 bg-white px-4 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-surface disabled:opacity-60"
+                  disabled={backup.busy} variant="outline" size="sm" className="mt-3"
                 >
                   {backup.busy ? <Loader2 className="h-4 w-4 animate-spin" /> : backup.downloaded ? <Check className="h-4 w-4" /> : <Download className="h-4 w-4" />}
                   {backup.downloaded ? tAccount.accountDeleteBackupDone : tAccount.accountDataLocal}
-                </button>
+                </Button>
                 <p className="mt-2 text-xs font-semibold text-ink" role={backup.busy ? 'status' : undefined} aria-live="polite">{backup.progressLabel ?? tAccount.accountDataTimeNote}</p>
                 {backup.busy && <p className="mt-1 text-xs text-sub">{tAccount.accountDataTimeNote}</p>}
                 <p className="mt-1 text-xs text-sub">{tAccount.accountDeleteBackupEmailNote}</p>
@@ -712,22 +710,20 @@ export default function Account() {
                     {tAccount.accountDeleteBackupSkip}
                   </button>
                 )}
-                <button
+                <Button
                   type="button"
                   disabled={backup.busy}
-                  onClick={() => setDeleteModalOpen(false)}
-                  className="rounded-control border border-gray-200 px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-surface disabled:opacity-50"
+                  onClick={() => setDeleteModalOpen(false)} variant="outline"
                 >
                   {tAccount.accountCancel}
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   disabled={!backup.downloaded}
                   onClick={() => setDeleteStep('confirm')}
-                  className="rounded-control bg-action px-5 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {tAccount.accountDeleteBackupNext}
-                </button>
+                </Button>
               </div>
             </>
           ) : (
@@ -741,7 +737,7 @@ export default function Account() {
                     type="checkbox"
                     checked={ackDataLoss}
                     onChange={event => setAckDataLoss(event.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-red-600 focus:ring-red-500"
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-line text-danger focus:ring-danger"
                   />
                   {tAccount.accountDeleteAckData}
                 </label>
@@ -750,7 +746,7 @@ export default function Account() {
                     type="checkbox"
                     checked={ackResignup}
                     onChange={event => setAckResignup(event.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-red-600 focus:ring-red-500"
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-line text-danger focus:ring-danger"
                   />
                   {tAccount.accountDeleteAckResignup}
                 </label>
@@ -771,21 +767,19 @@ export default function Account() {
                 >
                   {tAccount.accountDeleteBack}
                 </button>
-                <button
+                <Button
                   type="button"
-                  onClick={() => setDeleteModalOpen(false)}
-                  className="rounded-control border border-gray-200 px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-surface"
+                  onClick={() => setDeleteModalOpen(false)} variant="outline"
                 >
                   {tAccount.accountCancel}
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   disabled={!ackDataLoss || !ackResignup || (Boolean(user.email) && !deleteProof)}
-                  onClick={() => { void onConfirmDelete() }}
-                  className="rounded-control bg-red-600 px-5 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-red-700"
+                  onClick={() => { void onConfirmDelete() }} variant="danger"
                 >
                   {tAccount.accountDeleteConfirmCta}
-                </button>
+                </Button>
               </div>
             </>
           )}

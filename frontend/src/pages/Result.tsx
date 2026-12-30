@@ -88,16 +88,16 @@ export default function Result() {
   if (!files.length || !projectStatus) return <Navigate to="/localize" replace />
   if (!['completed', 'failed'].includes(projectStatus.status) || !resultReady) return <Navigate to="/editor" replace />
 
-  return <div className="studio-result min-h-screen bg-white">
-    <div className="workspace-stepbar"><div className="layout-app text-sm font-bold text-brand-dark">3 · {t.stepDownload}</div></div>
+  return <div className="studio-result min-h-screen bg-card">
+    <div className="workspace-stepbar"><div className="layout-app text-sm font-bold text-ink">3 · {t.stepDownload}</div></div>
     <main id="main-content" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
       <SessionNotice />
       <section className="studio-result-summary"><div>
         <div className="flex items-center gap-2.5">
           {!lastDownload && (failedCount > 0
-            ? <AlertTriangle aria-hidden className="h-7 w-7 shrink-0 text-amber-500" />
-            : <CheckCircle2 aria-hidden className="h-7 w-7 shrink-0 text-brand" />)}
-          <h1 className="text-2xl font-extrabold sm:text-3xl">{lastDownload ? w.downloadStarted : failedCount > 0 ? w.readyWithFailures.replace('{n}', String(failedCount)) : w.ready}</h1>
+            ? <AlertTriangle aria-hidden className="h-7 w-7 shrink-0 text-warn" />
+            : <CheckCircle2 aria-hidden className="h-7 w-7 shrink-0 text-brand-dark" />)}
+          <h1 className="page-title">{lastDownload ? w.downloadStarted : failedCount > 0 ? w.readyWithFailures.replace('{n}', String(failedCount)) : w.ready}</h1>
         </div>
         <p role="status" aria-live="polite" className="mt-3 text-sm text-sub">{busy ? w.preparing : lastDownload ? w.downloadHint : manualCleanupCount > 0 ? w.previewHintManual.replace('{n}', String(manualCleanupCount)) : w.previewHint}</p>
         <p className="mt-2 text-sm text-sub">{copy.resultCount.replace('{n}', String(entries.length)).replace('{languages}', String(groups.length))}</p>
@@ -112,10 +112,10 @@ export default function Result() {
         <div className="mt-5 space-y-8">{groups.map(({ language, items }) => <section key={language.code}>
           <h3 className="font-bold">{language.label}</h3>
           {/* 미리보기가 작다는 실사용 피드백(W5/W6)을 반영해 열 수를 줄이고 카드를 키웠다(기존 2/3/4열 → 2/3열). */}
-          <div className="studio-result-gallery mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">{items.map(item => <article key={item.id} className="min-w-0 rounded-panel border border-gray-200 bg-white p-3">
+          <div className="studio-result-gallery mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">{items.map(item => <article key={item.id} className="min-w-0 rounded-panel border border-line bg-card p-3">
             <PngPreview item={item} overlays={textOverlaysForItem(item, language.code, styles)} baseStyle={imageStyleForItem(item, language.code, styles)} preset={outputPreset} onEnlarge={() => setEnlarged(entries.findIndex(entry => entry.item.id === item.id && entry.language.code === language.code))} />
             <p className="mt-2 truncate text-xs text-sub" title={item.name}>{item.name}</p>
-            {item.analysis?.needsManualCleanup && <button type="button" className="mt-2 flex w-full items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50 p-2 text-left text-xs font-bold text-amber-900" onClick={() => navigate(`/editor?cleanup=${encodeURIComponent(item.id)}`)}><AlertTriangle aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />{w.cleanupAction}</button>}
+            {item.analysis?.needsManualCleanup && <button type="button" className="mt-2 flex w-full items-start gap-1.5 rounded-lg border border-line bg-surface p-2 text-left text-xs font-bold text-warn" onClick={() => navigate(`/editor?cleanup=${encodeURIComponent(item.id)}`)}><AlertTriangle aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />{w.cleanupAction}</button>}
           </article>)}</div>
         </section>)}</div>
       </section>

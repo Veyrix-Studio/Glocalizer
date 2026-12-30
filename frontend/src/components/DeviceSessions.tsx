@@ -7,9 +7,10 @@ import { requestErrorMessage } from '../lib/requestError'
 import { useAuth } from '../store/AuthContext'
 import Modal from './Modal'
 import { useToast } from './Toast'
+import Button from './Button'
 
 function DeviceIcon({ label }: { label: string | null }) {
-  const className = 'h-5 w-5 text-brand-dark'
+  const className = 'h-5 w-5 text-ink'
   if (label?.endsWith('iPadOS')) return <Tablet aria-hidden="true" className={className} />
   if (label?.endsWith('iOS') || label?.endsWith('Android')) return <Smartphone aria-hidden="true" className={className} />
   return <Laptop aria-hidden="true" className={className} />
@@ -105,11 +106,11 @@ export default function DeviceSessions() {
   const hasLegacy = sessions?.some(session => session.legacy) ?? false
 
   return (
-    <section className="mt-6 max-w-2xl rounded-panel border border-gray-200/70 bg-white p-6 sm:p-8" aria-label={t.accountSessionsTitle}>
+    <section className="mt-6 max-w-2xl rounded-panel border border-line bg-card p-6 sm:p-8" aria-label={t.accountSessionsTitle}>
       <h2 className="text-lg font-extrabold text-ink">{t.accountSessionsTitle}</h2>
       <p className="mt-1 text-sm text-sub">{t.accountSessionsDesc}</p>
 
-      {sessions && <p className="mt-3 text-sm font-semibold text-brand-dark">{t.accountSessionsSummary.replace('{count}', String(sessions.length))}</p>}
+      {sessions && <p className="mt-3 text-sm font-semibold text-ink">{t.accountSessionsSummary.replace('{count}', String(sessions.length))}</p>}
 
       {sessions === null && !loadFailed && (
         <SessionsSkeleton label={t.accountSessionsLoading} />
@@ -118,7 +119,7 @@ export default function DeviceSessions() {
       {loadFailed && (
         <div role="alert" className="mt-5 flex flex-wrap items-center gap-3 text-sm text-sub">
           <span>{t.accountSessionsLoadFailed}</span>
-          <button type="button" onClick={() => void load()} className="rounded-control border border-gray-200 px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-surface">{t.accountSessionsRetry}</button>
+          <Button type="button" onClick={() => void load()} variant="outline" size="sm">{t.accountSessionsRetry}</Button>
         </div>
       )}
 
@@ -131,7 +132,7 @@ export default function DeviceSessions() {
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 font-bold text-ink">
                     <span className="truncate">{session.legacy ? t.accountSessionsLegacy : session.deviceLabel ?? t.accountSessionsUnknownDevice}</span>
-                    {session.current && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand-dark">{t.accountSessionsCurrent}</span>}
+                    {session.current && <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-bold text-brand-dark">{t.accountSessionsCurrent}</span>}
                   </p>
                   {!session.legacy && (
                     <p className="mt-0.5 text-xs text-sub">
@@ -141,14 +142,13 @@ export default function DeviceSessions() {
                   )}
                 </div>
                 {!session.current && (
-                  <button
+                  <Button
                     type="button"
                     onClick={() => setConfirmingSession(session)}
-                    disabled={busyId !== null}
-                    className="flex shrink-0 items-center gap-1.5 rounded-control border border-gray-200 px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-surface disabled:opacity-50"
+                    disabled={busyId !== null} variant="outline" size="sm" className="shrink-0"
                   >
                     {t.accountSessionsSignOut}
-                  </button>
+                  </Button>
                 )}
               </li>
             ))}
@@ -158,7 +158,7 @@ export default function DeviceSessions() {
 
           {(hasOthers || hasLegacy) && (
             <div className="mt-5">
-              <button type="button" onClick={() => setConfirmingOthers(true)} className="rounded-control border border-gray-200 px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-surface">{t.accountSessionsSignOutOthers}</button>
+              <Button type="button" onClick={() => setConfirmingOthers(true)} variant="outline" size="sm">{t.accountSessionsSignOutOthers}</Button>
             </div>
           )}
         </>
@@ -174,11 +174,11 @@ export default function DeviceSessions() {
           <p className="mt-2 text-sm font-bold text-ink">{confirmingSession.legacy ? t.accountSessionsLegacy : confirmingSession.deviceLabel ?? t.accountSessionsUnknownDevice}</p>
           <p className="mt-1 text-sm text-sub">{t.accountSessionsSignOutOneAsk}</p>
           <div className="mt-6 flex justify-end gap-2">
-            <button type="button" onClick={() => setConfirmingSession(null)} disabled={busyId !== null} className="rounded-control border border-gray-200 px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-surface disabled:opacity-50">{t.accountCancel}</button>
-            <button type="button" onClick={() => void signOut(confirmingSession)} disabled={busyId !== null} className="flex items-center gap-1.5 rounded-control bg-action px-5 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60">
+            <Button type="button" onClick={() => setConfirmingSession(null)} disabled={busyId !== null} variant="outline">{t.accountCancel}</Button>
+            <Button type="button" onClick={() => void signOut(confirmingSession)} disabled={busyId !== null}>
               {busyId === confirmingSession.id && <Loader2 className="h-4 w-4 animate-spin" />}
               {t.accountSessionsConfirm}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}
@@ -192,11 +192,11 @@ export default function DeviceSessions() {
           <h2 id="sign-out-other-devices-title" className="pr-8 text-lg font-extrabold text-ink">{t.accountSessionsSignOutOthers}</h2>
           <p className="mt-2 text-sm text-sub">{t.accountSessionsSignOutOthersAsk}</p>
           <div className="mt-6 flex justify-end gap-2">
-            <button type="button" onClick={() => setConfirmingOthers(false)} disabled={busyId !== null} className="rounded-control border border-gray-200 px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-surface disabled:opacity-50">{t.accountCancel}</button>
-            <button type="button" onClick={() => void signOutOthers()} disabled={busyId !== null} className="flex items-center gap-1.5 rounded-control bg-action px-5 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60">
+            <Button type="button" onClick={() => setConfirmingOthers(false)} disabled={busyId !== null} variant="outline">{t.accountCancel}</Button>
+            <Button type="button" onClick={() => void signOutOthers()} disabled={busyId !== null}>
               {busyId === 'others' && <Loader2 className="h-4 w-4 animate-spin" />}
               {t.accountSessionsConfirm}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}

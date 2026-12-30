@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 interface ModalProps {
@@ -14,8 +14,9 @@ export default function Modal({ onClose, children, labelledBy, closeLabel, class
   const dialogRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
+  // 창 안의 입력칸이 초점을 가져가기 전에 연 버튼을 기억한다.
+  const [previousFocus] = useState(() => typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null)
   useEffect(() => {
-    const previousFocus = document.activeElement as HTMLElement | null
     if (!dialogRef.current?.contains(document.activeElement)) dialogRef.current?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { event.preventDefault(); onCloseRef.current() }
@@ -29,7 +30,7 @@ export default function Modal({ onClose, children, labelledBy, closeLabel, class
     }
     document.addEventListener('keydown', onKeyDown)
     return () => { document.removeEventListener('keydown', onKeyDown); previousFocus?.focus() }
-  }, [])
+  }, [previousFocus])
 
   // 모달이 떠 있는 동안 배경 페이지 스크롤을 막는다. iOS Safari는 overflow:hidden만으로는
   // 텍스트 입력창 포커스 시 키보드가 뜨면서 배경 페이지를 스크롤시켜버리는 경우가 있어,
@@ -44,9 +45,9 @@ export default function Modal({ onClose, children, labelledBy, closeLabel, class
     body.style.top = `-${scrollY}px`
     body.style.width = '100%'
     body.style.overflow = 'hidden'
-    // bg-black/40을 앱 배경 위에 얹은 색. 오버레이가 닿지 못한 띠도 딤처럼 보인다.
-    // 라이트는 #fafbfc, 다크는 --ui-page(#121417) 기준으로 각각 계산.
-    root.style.backgroundColor = root.classList.contains('dark') ? '#2b2d2f' : '#969797'
+    // bg-black/45을 앱 배경 위에 얹은 색. 오버레이가 닿지 못한 띠도 딤처럼 보인다.
+    // 화면 바탕(--color-card)의 라이트 #fff, 다크 #111 기준으로 각각 계산.
+    root.style.backgroundColor = root.classList.contains('dark') ? '#090909' : '#8c8c8c'
     return () => {
       body.style.position = prevStyle.position
       body.style.top = prevStyle.top
@@ -62,7 +63,7 @@ export default function Modal({ onClose, children, labelledBy, closeLabel, class
   // 포털해 조상 영향을 끊는다.
   return createPortal(
     <div
-      className="animate-modal-overlay fixed inset-0 z-[70] min-h-[100dvh] overflow-y-auto bg-black/40"
+      className="animate-modal-overlay fixed inset-0 z-[70] min-h-[100dvh] overflow-y-auto bg-black/45"
       onClick={onClose}
     >
       {/* min-h-full + 이 wrapper에서 중앙 정렬해야, 모달이 화면보다 커도 위쪽이 잘리지 않고
@@ -75,7 +76,7 @@ export default function Modal({ onClose, children, labelledBy, closeLabel, class
           aria-modal="true"
           aria-labelledby={labelledBy}
           onClick={event => event.stopPropagation()}
-          className={`animate-modal-in relative w-full min-w-0 rounded-dialog border border-line bg-card p-6 shadow-lg sm:p-8 ${className}`}
+          className={`animate-modal-in relative w-full min-w-0 rounded-dialog bg-raised p-6 sm:p-8 ${className}`}
         >
           <button
             type="button"

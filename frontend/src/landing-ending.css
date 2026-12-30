@@ -3,8 +3,8 @@
 .main-restyle .landing-ending h2 { margin: 0; font-size: clamp(38px,3.6vw,52px); font-weight: 800; letter-spacing: -.055em; line-height: 1.18; word-break: keep-all; }
 .main-restyle .landing-ending h2 span, .main-restyle .landing-ending p span { display: block; }
 .main-restyle .landing-ending p { margin: 26px 0 0; color: var(--color-sub); font-size: 17px; line-height: 1.8; word-break: keep-all; }
-.main-restyle .landing-ending-cta { display: inline-flex; min-height: 56px; align-items: center; justify-content: center; gap: 18px; margin-top: 32px; padding: 14px 24px; border-radius: 6px; background: #15803d; color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; transition: background-color .2s; }
-.main-restyle .landing-ending-cta:hover { background: #116b33; }
+.main-restyle .landing-ending-cta { display: inline-flex; min-height: 56px; align-items: center; justify-content: center; gap: 18px; margin-top: 32px; padding: 14px 24px; border-radius: var(--radius-control); background: var(--color-action); color: var(--color-on-action); font-size: 16px; font-weight: 550; text-decoration: none; transition: opacity .15s; }
+.main-restyle .landing-ending-cta:hover { opacity: .86; }
 .main-restyle .landing-ending-devices { position: relative; width: 100%; aspect-ratio: 1.4; }
 .main-restyle .landing-ending-laptop { position: absolute; z-index: 1; top: 18%; left: 27%; width: 73%; aspect-ratio: 2048 / 1250; }
 .main-restyle .landing-ending-laptop-screen { position: absolute; inset: 2.2% 9% 10.5%; overflow: hidden; border-radius: 2.7% 2.7% 0 0; background: #fff; }

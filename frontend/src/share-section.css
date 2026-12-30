@@ -4,11 +4,11 @@
 .share-copy h2 span { display: block; }
 .share-copy > p { margin: 20px 0 0; color: var(--color-sub); font-size: 17px; line-height: 1.75; word-break: keep-all; }
 .share-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-.share-button { display: inline-flex; min-height: 54px; align-items: center; justify-content: center; gap: 10px; padding: 12px 22px; border: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent); border-radius: 6px; background: var(--color-card); color: var(--color-ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: background-color .2s, border-color .2s; }
-.share-button:hover { background: var(--color-brand-soft); }
-.share-button:focus-visible { outline: 3px solid var(--color-brand); outline-offset: 2px; }
-.share-button.share-button-primary { border-color: transparent; background: #15803d; color: #fff; }
-.share-button.share-button-primary:hover { background: #116b33; }
+.share-button { display: inline-flex; min-height: 54px; align-items: center; justify-content: center; gap: 10px; padding: 12px 22px; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-card); color: var(--color-ink); font: inherit; font-size: 16px; font-weight: 550; cursor: pointer; transition: background-color .2s, border-color .2s; }
+.share-button:hover { background: var(--color-hover); }
+.share-button:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+.share-button.share-button-primary { border-color: transparent; background: var(--color-action); color: var(--color-on-action); }
+.share-button.share-button-primary:hover { opacity: .86; }
 
 /* 기기 분기: 넓은 화면은 노트북, 좁은 화면(휴대폰)은 폰 목업 하나만 보인다. */
 .share-devices { position: relative; width: 100%; }
@@ -32,7 +32,7 @@
 .share-dialog .share-preview span { margin-top: .5cqw; font-size: 2cqw; }
 .share-field { display: flex; align-items: center; justify-content: space-between; gap: 1.6cqw; margin-top: 3cqw; padding: 1cqw 1cqw 1cqw 1.8cqw; border: .25cqw solid #d5dae1; border-radius: 1cqw; background: #f6f7f9; font-size: 2.1cqw; }
 .share-field span { min-width: 0; overflow: hidden; color: #4b5563; text-overflow: ellipsis; white-space: nowrap; }
-.share-field b { flex: none; padding: 1cqw 2cqw; border-radius: .8cqw; background: #15803d; color: #fff; font-weight: 700; }
+.share-field b { flex: none; padding: 1cqw 2cqw; border-radius: .8cqw; background: #111; color: #fff; font-weight: 550; }
 .share-dialog-qr { margin: 0; text-align: center; }
 .share-dialog-qr div { width: 23cqw; height: 23cqw; padding: 1.4cqw; border: .25cqw solid #d5dae1; border-radius: 1.2cqw; background: #fff; box-sizing: border-box; }
 .share-dialog-qr svg { display: block; width: 100%; height: 100%; }
@@ -60,14 +60,14 @@
 .share-devices[data-reveal="wait"] .share-dialog { scale: .94; opacity: 0; }
 
 @media (min-width: 768px) and (max-width: 1000px) {
-  .share-inner { grid-template-columns: 1fr; gap: 32px; }
+  .share-inner { grid-template-columns: minmax(0,1fr); gap: 32px; }
   .share-copy { text-align: center; }
   .share-actions { justify-content: center; }
   .share-devices { width: min(100%,640px); margin: auto; }
 }
 @media (max-width: 767px) {
   .share-section { padding: 52px 0 64px; }
-  .share-inner { width: calc(100% - 32px); grid-template-columns: 1fr; gap: 40px; }
+  .share-inner { width: calc(100% - 32px); grid-template-columns: minmax(0,1fr); gap: 40px; }
   .share-copy > p { font-size: 15px; }
   .share-actions { flex-direction: column; gap: 8px; }
   .share-button { width: 100%; }

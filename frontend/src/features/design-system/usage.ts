@@ -119,7 +119,7 @@ export const componentFiles = tsxFiles
 const outsideButton = tsxFiles.filter(file => file.path !== 'components/Button.tsx')
 export const sharedButtons = jsxUse('Button')
 export const rawButtons = countIn(/<button\b/g, outsideButton)
-export const selectedStyles = countIn(/border-brand bg-brand-soft/g, tsxFiles)
+export const selectedStyles = countIn(/border-brand bg-card/g, tsxFiles)
 export const switches = countIn(/role="switch"/g, tsxFiles)
 export const cardStyles = tally(/rounded-panel border border-(?:gray-\d+(?:\/70)?|line) bg-(?:white|card)(?: p-\d+)?(?=[\s"'`])/g, tsxFiles, match => match[0])
 export const sharedInputs = countIn(/\bui-input\b/g, tsxFiles)

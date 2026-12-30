@@ -39,12 +39,20 @@ export function libraryProjects(localized: CloudProject[], generated: Generation
   ]
 }
 
-export function filterProjects(projects: LibraryProject[], options: { archive: boolean; q: string; kind: string; status: string; sort: string }, locale: string): LibraryProject[] {
+/** 'active'는 끝나지 않은 작업을 한데 묶은 것이다. 만드는 중에 실패한 이미지가 있으면 '확인 필요'에도 함께 든다. */
+export function inStatus(project: LibraryProject, status: string): boolean {
+  if (status === 'all') return true
+  if (status === 'active') return ['draft', 'running', 'editing'].includes(project.status)
+  return status === 'attention' ? project.needsAttention : project.status === status
+}
+
+/** archive면 완료한 작업만, 아니면 모든 작업에서 고른다. */
+export function filterProjects(projects: LibraryProject[], options: { archive?: boolean; q: string; kind: string; status: string; sort: string }, locale: string): LibraryProject[] {
   const query = options.q.trim().toLocaleLowerCase(locale)
-  return projects.filter(project => project.archived === options.archive &&
+  return projects.filter(project => (!options.archive || project.archived) &&
     (!query || project.searchText.toLocaleLowerCase(locale).includes(query)) &&
     (options.kind === 'all' || project.kind === options.kind) &&
-    (options.status === 'all' || (options.status === 'attention' ? project.needsAttention : project.status === options.status)))
+    inStatus(project, options.status))
     .sort((a, b) => {
       if (options.sort === 'name') return a.name.localeCompare(b.name, locale) || a.key.localeCompare(b.key)
       const delta = (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)

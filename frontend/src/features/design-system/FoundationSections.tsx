@@ -6,21 +6,22 @@ import {
 } from './usage'
 
 const TOKEN_ROLE: Record<string, string> = {
-  '--color-brand': '브랜드 초록. 선택 테두리, 진행 표시',
-  '--color-brand-dark': '초록 글자',
-  '--color-action': '주요 버튼 배경',
-  '--color-brand-soft': '선택된 항목의 연한 배경',
-  '--color-ink': '본문 글자',
+  '--color-ink': '제목과 본문 글자',
   '--color-sub': '보조 글자',
-  '--color-surface': '면 구분용 회색',
-  '--color-card': '카드 배경',
+  '--color-card': '화면 바탕',
+  '--color-raised': '떠 있는 면',
+  '--color-surface': '안내 상자, 칩',
+  '--color-mat': '이모티콘 받침',
+  '--color-hover': '마우스를 올린 상태',
+  '--color-track': '전환 단추의 홈',
+  '--color-thumb': '전환 단추의 손잡이',
   '--color-line': '테두리',
-  '--ui-page': '페이지 배경',
-  '--ui-line': '테두리',
-  '--ui-muted': '면 구분용 회색',
-  '--studio-line': '테두리',
-  '--studio-paper': '대시보드 배경',
-  '--studio-canvas': '에디터 작업 배경',
+  '--color-action': '주요 버튼 배경',
+  '--color-on-action': '주요 버튼 글자',
+  '--color-brand': '선택 테두리, 진행 막대',
+  '--color-brand-dark': '완료 글자와 체크',
+  '--color-warn': '확인이 필요한 곳',
+  '--color-danger': '삭제와 오류',
 }
 
 function luminance(hex: string): number {
@@ -128,7 +129,6 @@ export function TypeSection() {
 
 const LAYOUTS = [
   { name: 'layout-wide', width: 1400, use: '헤더, 랜딩' },
-  { name: 'layout-doc', width: 960, use: '문서형 페이지' },
   { name: 'layout-app', width: 880, use: '작업 화면' },
 ]
 

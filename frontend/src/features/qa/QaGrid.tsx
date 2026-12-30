@@ -5,9 +5,9 @@ import { effectiveSeverity, imageVerdict, normalizeRegion, type QaImage, type Qa
 import { VerdictBadge } from './SeverityBadge'
 
 const REGION_TONE: Record<QaSeverity, string> = {
-  pass: 'border-emerald-500',
-  review: 'border-amber-500',
-  fail: 'border-red-500',
+  pass: 'border-brand',
+  review: 'border-warn',
+  fail: 'border-danger/40',
 }
 
 interface QaGridProps {
@@ -24,7 +24,7 @@ interface QaGridProps {
 /** 24장 그리드. 이미지마다 판정 배지와, 영역이 있는 finding의 위치를 썸네일 위에 표시한다. */
 export default function QaGrid({ images, grouped, copy, filter = 'all', selectedId = null, onSelect }: QaGridProps) {
   const visible = images.filter(image => filter === 'all' || imageVerdict(image, grouped.get(image.id)) === filter)
-  if (visible.length === 0) return <p className="rounded-panel border border-dashed border-gray-200 p-8 text-center text-sm text-sub">{copy.qaFilteredEmpty}</p>
+  if (visible.length === 0) return <p className="rounded-panel border border-dashed border-line p-8 text-center text-sm text-sub">{copy.qaFilteredEmpty}</p>
 
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
@@ -64,12 +64,12 @@ export default function QaGrid({ images, grouped, copy, filter = 'all', selected
                   type="button"
                   onClick={() => onSelect(image.id)}
                   aria-pressed={selected}
-                  className={`block w-full rounded-panel border bg-white p-2 text-left transition hover:border-brand/60 focus-visible:outline-2 focus-visible:outline-brand ${selected ? 'border-brand ring-2 ring-brand/30' : 'border-gray-100'}`}
+                  className={`block w-full rounded-panel border bg-card p-2 text-left transition hover:border-sub focus-visible:outline-2 focus-visible:outline-ink ${selected ? 'border-brand ring-2 ring-brand/30' : 'border-line'}`}
                 >
                   {card}
                 </button>
               )
-              : <div className="rounded-panel border border-gray-100 bg-white p-2">{card}</div>}
+              : <div className="rounded-panel border border-line bg-card p-2">{card}</div>}
           </li>
         )
       })}

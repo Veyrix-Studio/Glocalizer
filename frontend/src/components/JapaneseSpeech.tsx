@@ -2,6 +2,7 @@ import { Square, Volume2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useSiteLang } from '../i18n/LanguageContext'
 import { workflowCopy } from '../i18n/workflow'
+import Button from './Button'
 
 export default function JapaneseSpeech({ text, itemKey }: { text: string; itemKey: string }) {
   const { lang } = useSiteLang()
@@ -52,9 +53,9 @@ export default function JapaneseSpeech({ text, itemKey }: { text: string; itemKe
     try { synth.speak(next) } catch { utterance.current = null; setPlaying(false); setFailed(true) }
   }
   return <div className="mt-3">
-    <button type="button" onClick={toggle} disabled={!supported || !text.trim() || hasVoice === false} aria-pressed={playing} className="flex min-h-11 items-center gap-2 rounded-control border border-gray-200 px-3 text-sm font-bold disabled:opacity-50">
+    <Button type="button" onClick={toggle} disabled={!supported || !text.trim() || hasVoice === false} aria-pressed={playing} variant="outline" size="sm">
       {playing ? <Square className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}{playing ? w.stop : w.listen}
-    </button>
+    </Button>
     <label className="mt-2 flex min-h-11 items-center gap-2 text-xs"><input type="checkbox" checked={slow} disabled={playing} onChange={event => setSlow(event.target.checked)} />{{ ko: '느리게 듣기', en: 'Listen slowly', ja: 'ゆっくり聞く', zh: '慢速播放' }[lang]}</label>
     {(!supported || hasVoice === false || failed) && <p role="status" className="mt-2 text-xs text-sub">{failed ? w.speechFailed : w.noVoice}</p>}
   </div>

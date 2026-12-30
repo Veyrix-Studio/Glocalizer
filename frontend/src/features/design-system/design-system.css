@@ -71,7 +71,7 @@
 .ds-specimen > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
 .ds-specimen h3 { font-size: 17px; font-weight: 600; }
 .ds-source { color: var(--color-sub); font-size: 14px; }
-.ds-bench { margin-top: 12px; padding: 32px; border: 1px solid var(--color-line); background: var(--ui-page); } /* 실제 화면과 같은 페이지 배경 */
+.ds-bench { margin-top: 12px; padding: 32px; border: 1px solid var(--color-line); background: var(--color-card); } /* 실제 화면과 같은 페이지 배경 */
 .ds-stack { display: grid; gap: 20px; }
 .ds-stack > * { min-width: 0; }
 .ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }

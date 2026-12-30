@@ -1,8 +1,9 @@
 import type { ReactNode, Ref } from 'react'
 import { accountCopy } from '../i18n/account'
 import { useSiteLang } from '../i18n/LanguageContext'
+import Button from './Button'
 
-const ACCOUNT_CARD_CLASS = 'mt-6 max-w-2xl rounded-panel border border-gray-200/70 bg-white p-6 sm:p-8'
+const ACCOUNT_CARD_CLASS = 'mt-6 max-w-2xl rounded-panel border border-line bg-card p-6 sm:p-8'
 
 /** 설정 페이지의 카드 껍데기. 제목·설명과, 불러오는 중·실패 상태를 같은 모양으로 보여 준다. */
 export function AccountCard({ title, description, children, sectionRef }: { title: string; description?: string; children: ReactNode; sectionRef?: Ref<HTMLElement> }) {
@@ -29,7 +30,7 @@ export function CardLoadFailed({ onRetry }: { onRetry: () => void }) {
   return (
     <div role="alert" className="mt-5 flex flex-wrap items-center gap-3 text-sm text-sub">
       <span>{t.accountLoadFailed}</span>
-      <button type="button" onClick={onRetry} className="rounded-control border border-gray-200 px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-surface">{t.accountSessionsRetry}</button>
+      <Button type="button" onClick={onRetry} variant="outline" size="sm">{t.accountSessionsRetry}</Button>
     </div>
   )
 }

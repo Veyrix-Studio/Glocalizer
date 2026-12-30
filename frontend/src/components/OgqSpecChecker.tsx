@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Loader2, X, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, ImageUp, Loader2, X, XCircle } from 'lucide-react'
 import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { useSiteLang } from '../i18n/LanguageContext'
 import { reviewCopy, type ReviewCopy } from '../i18n/review'
@@ -7,7 +7,6 @@ import Button from './Button'
 import StateNotice from './StateNotice'
 import { experienceCopy } from '../i18n/experience'
 import { useToast } from './Toast'
-import dragNDropImage from '../assets/GCFrontendUI/DragNDropIMG.svg'
 
 function formatBytes(bytes: number): string {
   return bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)}KB` : `${(bytes / (1024 * 1024)).toFixed(2)}MB`
@@ -62,14 +61,14 @@ function describeItem(t: ReviewCopy, result: OgqSpecCheckResult, item: OgqSpecCh
 
 function StatusIcon({ status }: { status: OgqSpecCheckItem['status'] }) {
   if (status === 'pass') return <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-dark" />
-  if (status === 'fail') return <XCircle className="h-4 w-4 shrink-0 text-red-500" />
-  return <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" />
+  if (status === 'fail') return <XCircle className="h-4 w-4 shrink-0 text-danger" />
+  return <AlertTriangle className="h-4 w-4 shrink-0 text-warn" />
 }
 
 const STATUS_BG: Record<OgqSpecCheckItem['status'], string> = {
-  pass: 'bg-brand-soft/60',
-  fail: 'bg-red-50',
-  warn: 'bg-amber-50',
+  pass: 'bg-surface',
+  fail: 'bg-surface',
+  warn: 'bg-surface',
 }
 
 function ResultCard({ result }: { result: OgqSpecCheckResult }) {
@@ -78,15 +77,15 @@ function ResultCard({ result }: { result: OgqSpecCheckResult }) {
   const issueCount = result.items.filter(item => item.status !== 'pass').length
 
   return (
-    <div className="overflow-hidden rounded-panel border border-gray-100 bg-white">
-      <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
+    <div className="overflow-hidden rounded-panel border border-line bg-card">
+      <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
         <p className="truncate text-sm font-bold">{result.fileName}</p>
-        <span className={`shrink-0 text-xs font-bold ${issueCount === 0 ? 'text-brand-dark' : 'text-red-500'}`}>
+        <span className={`shrink-0 text-xs font-bold ${issueCount === 0 ? 'text-brand-dark' : 'text-danger'}`}>
           {issueCount === 0 ? t.reviewCheckAllPass : t.reviewCheckIssues.replace('{n}', String(issueCount))}
         </span>
       </div>
       <div className="flex flex-col gap-4 p-4 sm:flex-row">
-        <img src={result.previewUrl} alt="" className="h-32 w-32 shrink-0 self-center rounded-panel border border-gray-100 bg-[repeating-conic-gradient(#f3f4f6_0%_25%,white_0%_50%)] bg-[length:16px_16px] object-contain sm:self-start" />
+        <img src={result.previewUrl} alt="" className="h-32 w-32 shrink-0 self-center rounded-panel border border-line bg-[repeating-conic-gradient(#f3f4f6_0%_25%,white_0%_50%)] bg-[length:16px_16px] object-contain sm:self-start" />
         <ul className="flex min-w-0 flex-1 flex-col gap-2">
           {result.items.map(item => {
             const { label, message } = describeItem(t, result, item)
@@ -209,11 +208,11 @@ export default function OgqSpecChecker({ projectImages = [] }: { projectImages?:
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         className={`mt-4 flex flex-col items-center gap-3 rounded-panel border-2 border-dashed px-4 py-8 text-center transition-colors ${
-          dragging ? 'border-brand bg-brand-soft' : 'border-gray-200 bg-[#FAFBFC] hover:border-brand/70'
+          dragging ? 'border-brand bg-card' : 'border-line bg-card hover:border-sub'
         }`}
       >
-        <span className="flex h-12 w-12 items-center justify-center rounded-panel bg-brand-soft">
-          {checking ? <Loader2 className="h-6 w-6 animate-spin text-brand-dark" /> : <img src={dragNDropImage} alt="" aria-hidden="true" className="h-10 w-10" />}
+        <span className="flex h-12 w-12 items-center justify-center rounded-panel bg-surface">
+          {checking ? <Loader2 className="h-6 w-6 animate-spin text-brand-dark" /> : <ImageUp className="h-7 w-7 text-sub" strokeWidth={1.8} aria-hidden="true" />}
         </span>
         <p className="text-sm font-bold">{tReview.reviewUploadDrop}</p>
         <p className="text-xs font-medium text-sub">{tReview.reviewUploadHint}</p>
@@ -243,7 +242,7 @@ export default function OgqSpecChecker({ projectImages = [] }: { projectImages?:
                 onClick={() => removeResult(index)}
                 aria-label={tReview.reviewUploadRemove}
                 title={tReview.reviewUploadRemove}
-                className="absolute -right-2 -top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 bg-white text-sub shadow-sm hover:text-ink"
+                className="absolute -right-2 -top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-line bg-card text-sub hover:text-ink"
               >
                 <X className="h-4 w-4" />
               </button>

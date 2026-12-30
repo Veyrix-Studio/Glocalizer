@@ -1,0 +1,18 @@
+/* 서비스 소개 (pages/ServiceIntro) */
+.service-feature-card { background: var(--color-card); }
+#service-workflow { scroll-margin-top: calc(var(--site-header-height) + 24px); }
+/* Service page scroll reveals and direct interaction feedback. */
+.service-page[data-motion-ready="true"] .service-reveal:not(.is-visible) { opacity: 0; transform: translateY(16px); filter: blur(2px); }
+.service-reveal { transition: opacity .55s ease, transform .55s cubic-bezier(.22,1,.36,1), filter .55s ease; transition-delay: var(--reveal-delay, 0ms); }
+.service-reveal.is-visible { opacity: 1; transform: translateY(0); filter: blur(0); }
+.service-feature-card { transition: opacity .55s ease, transform .55s cubic-bezier(.22,1,.36,1), filter .55s ease, border-color .2s ease; }
+.service-feature-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.service-arrow { transition: transform .22s cubic-bezier(.22,1,.36,1); }
+.service-feature-link:hover .service-arrow, .service-feature-link:focus-visible .service-arrow, .service-cta:hover .service-arrow { transform: translate(3px,-2px); }
+.service-workflow-progress { height: 3px; overflow: hidden; margin-top: 26px; border-radius: 99px; background: var(--color-track); }
+.service-workflow-progress span { display: block; width: 100%; height: 100%; transform: scaleX(var(--workflow-progress, 0)); transform-origin: left center; background: var(--color-brand); transition: transform .12s linear; }
+.service-workflow-step { transition: opacity .55s ease, transform .55s cubic-bezier(.22,1,.36,1), filter .55s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .service-reveal, .service-feature-card, .service-arrow, .service-workflow-progress span, .service-workflow-step { transition: none !important; animation: none !important; }
+  .service-page .service-reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
+}

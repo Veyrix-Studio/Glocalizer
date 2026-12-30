@@ -19,7 +19,7 @@ export default function PersonaFields({ value, onChange, disabled }: { value: Pe
   const [open, setOpen] = useState(() => personaPayload(value) !== null)
 
   return (
-    <div className="mt-6 rounded-panel border border-gray-200 bg-white">
+    <div className="mt-6 rounded-panel border border-line bg-card">
       <button
         type="button"
         aria-expanded={open}
@@ -35,7 +35,7 @@ export default function PersonaFields({ value, onChange, disabled }: { value: Pe
         <ChevronDown aria-hidden="true" className={`h-5 w-5 shrink-0 text-sub transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div id={`${id}-panel`} className="border-t border-gray-100 px-5 pb-5 pt-4">
+        <div id={`${id}-panel`} className="border-t border-line px-5 pb-5 pt-4">
           <p className="text-sm font-medium text-sub">{copy.personaDesc}</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {FIELDS.map(field => (
@@ -47,7 +47,7 @@ export default function PersonaFields({ value, onChange, disabled }: { value: Pe
                   placeholder={copy[field.placeholder]}
                   maxLength={field.maxLength}
                   disabled={disabled}
-                  className="mt-1.5 w-full rounded-control border border-gray-200 px-4 py-3 text-[15px] font-medium text-ink outline-none transition-colors focus:border-brand"
+                  className="mt-1.5 w-full rounded-control border border-line px-4 py-3 text-[15px] font-medium text-ink outline-none transition-colors focus:border-ink"
                 />
               </label>
             ))}

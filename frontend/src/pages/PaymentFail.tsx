@@ -25,13 +25,13 @@ export default function PaymentFail() {
     <div className="flex min-h-svh flex-col">
       <main id="main-content" tabIndex={-1} className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-10 text-center sm:py-20">
         <p className="payment-test-notice" role="note">{t.test}</p>
-        <span className="grid h-16 w-16 place-items-center rounded-full bg-red-100 text-red-600"><X className="h-8 w-8" /></span>
+        <span className="grid h-16 w-16 place-items-center rounded-full bg-surface text-danger"><X className="h-8 w-8" /></span>
         <div>
-          <h1 ref={titleRef} tabIndex={-1} className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t.title}</h1>
+          <h1 ref={titleRef} tabIndex={-1} className="page-title">{t.title}</h1>
           {message && <p className="mt-2 font-medium text-sub">{message}</p>}
           {code && <p className="mt-1 text-xs text-sub">{code}</p>}
         </div>
-        <Link to="/pricing" className="font-bold text-brand underline">{t.goPricing}</Link>
+        <Link to="/pricing" className="font-semibold text-ink underline underline-offset-4">{t.goPricing}</Link>
       </main>
       <Footer />
     </div>

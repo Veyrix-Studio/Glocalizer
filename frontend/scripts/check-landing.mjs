@@ -141,12 +141,13 @@ for(const state of ['success','empty','failure']){
 // Header navigation, hero CTA, workflow links, and language switching stay usable.
 {
  const {page,context}=await setup({width:390})
- for(const [lang,label] of [['en','EN'],['ja','JP'],['zh','ZH'],['ko','KR']]){
-  await page.locator('button[aria-haspopup="listbox"]').click();await page.getByRole('option').filter({hasText:label}).click()
+ for(const lang of ['en','ja','zh','ko']){
+  await page.locator('footer .language-picker select').selectOption(lang)
   assert.equal(await page.locator('html').getAttribute('lang'),lang);await overflow(page,'switch '+lang)
  }
- for(const [selector,path] of [['.remake-hero-actions > button:first-child','/dashboard'],['header a[href="/service"]','/service'],['header a[href="/login"]','/login'],['.remake-workflow-link:nth-of-type(1)','/login?next=%2Fgenerate%3F']]){
+ for(const [selector,path] of [['.remake-hero-actions > button:first-child','/dashboard'],['#site-mobile-menu a[href="/service"]','/service'],['#site-mobile-menu a[href="/login"]','/login'],['.remake-workflow-link:nth-of-type(1)','/login?next=%2Fgenerate%3F']]){
   await page.goto(base+'/',{waitUntil:'networkidle'});
+  if(selector.startsWith('#site-mobile-menu'))await page.locator('.site-mobile-menu > button').click()
   await page.locator(selector).first().click();await page.waitForURL(url=>url.pathname+url.search===path)
  }
  for(const i of [1,2]){await page.goto(base+'/',{waitUntil:'networkidle'});await page.locator('.remake-workflow-link').nth(i).click();await page.waitForURL('**'+['/generate','/localize','/review'][i])}

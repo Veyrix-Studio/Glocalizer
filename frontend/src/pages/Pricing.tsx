@@ -17,7 +17,7 @@ export default function Pricing() {
   if (searchParams.get('checkout') === 'creator') return <MaintenanceGate><PaymentPreview /></MaintenanceGate>
 
   return (
-    <div className="pricing-page flex min-h-svh flex-col bg-white">
+    <div className="pricing-page flex min-h-svh flex-col bg-card">
       <main id="main-content" tabIndex={-1} className="pricing-main">
         <section className="pricing-intro" aria-labelledby="pricing-title">
           <p className="pricing-eyebrow">MEMBERSHIP</p>

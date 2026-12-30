@@ -1,0 +1,17 @@
+/* 설정 (pages/Account) */
+@media (min-width: 768px) and (max-width: 1366px) {
+  .studio-account > #main-content > :is(h1,p,nav,form,section,#security) { max-width: 42rem; margin-inline: auto; }
+  .studio-account > #main-content > :is(h1,p) { width: 100%; }
+}
+/* 설정 페이지 바로가기 칩: 헤더 바로 아래에 붙어 따라오고, 페이지 배경을 양옆 끝까지 깔아 지나가는 카드가 비치지 않게 한다. */
+.account-quick-nav { position: sticky; top: var(--site-header-height); z-index: 20; margin-top: 14px; padding-block: 10px; background: var(--color-card); box-shadow: 0 0 0 100vmax var(--color-card); clip-path: inset(0 -100vmax); scrollbar-width: none; }
+.account-quick-nav::-webkit-scrollbar { display: none; }
+.account-quick-nav[data-stuck='true'] { box-shadow: 0 0 0 100vmax var(--color-card), 0 1px 0 100vmax var(--color-line); clip-path: inset(0 -100vmax -1px); }
+.account-anchor { scroll-margin-top: calc(var(--site-header-height) + 76px); }
+/* 설정 카드를 계정·플랜·보안·환경설정·개인정보 그룹으로 묶는다. 그룹 안은 촘촘하게, 그룹 사이는 넓게 띄운다.
+   카드 컴포넌트마다 붙은 mt-6을 여기서 덮는다(이 파일은 Tailwind 레이어 밖이라 유틸리티보다 우선한다). */
+.account-group { margin-top: 48px; }
+.account-quick-nav + .account-group { margin-top: 20px; }
+.account-group-title { margin: 0 0 12px; padding-inline: 4px; font-size: 14px; font-weight: 550; color: var(--color-sub); }
+.account-group > * + * { margin-top: 12px; }
+.account-group > .account-group-title + * { margin-top: 0; }

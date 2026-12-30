@@ -1,15 +1,19 @@
 import { useUploads } from '../store/uploads'
 import { useToast } from './Toast'
-import { LayoutDashboard, Loader2, LogOut, MessageSquare, Settings } from 'lucide-react'
+import { ChevronDown, Loader2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { usePopover } from '../hooks/usePopover'
 import { useSiteLang } from '../i18n/LanguageContext'
 import { accountCopy } from '../i18n/account'
 import { cloudCopy } from '../i18n/cloud'
-import type { Dict } from '../i18n/translations'
+import { legalUi } from '../i18n/legalUi'
+import { SITE_LANGS, type Dict } from '../i18n/translations'
 import { submitFeedback, type FeedbackCategory } from '../lib/authApi'
 import { useAuth } from '../store/AuthContext'
 import Modal from './Modal'
+import Button from './Button'
+import { LanguageChoice } from './LanguagePicker'
 
 const FEEDBACK_MIN_LENGTH = 10
 const FEEDBACK_CATEGORIES: FeedbackCategory[] = ['bug', 'feature', 'other']
@@ -33,34 +37,25 @@ export default function AccountMenu() {
   const tAccount = accountCopy(lang)
   const tCloud = cloudCopy(lang)
   const [open, setOpen] = useState(false)
-  const rootRef = useRef<HTMLDivElement>(null)
+  const [languageOpen, setLanguageOpen] = useState(false)
+  const close = () => { setOpen(false); setLanguageOpen(false) }
+  const rootRef = usePopover<HTMLDivElement>(open, close)
+  const avatarRef = useRef<HTMLButtonElement>(null)
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [feedbackCategory, setFeedbackCategory] = useState<FeedbackCategory>('bug')
   const [feedbackMessage, setFeedbackMessage] = useState('')
   const [feedbackSending, setFeedbackSending] = useState(false)
 
-  useEffect(() => {
-    if (!open) return
-    const onPointerDown = (event: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false)
-    }
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('pointerdown', onPointerDown)
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [open])
+  useEffect(() => { setOpen(false); setLanguageOpen(false) }, [location.key])
 
   if (!user) return null
 
   const displayName = user.name ?? user.email ?? '사용자'
 
   const openFeedback = () => {
-    setOpen(false)
+    // 창을 닫으면 초점이 프로필 버튼으로 돌아온다.
+    avatarRef.current?.focus()
+    close()
     setFeedbackCategory('bug')
     setFeedbackMessage('')
     setFeedbackOpen(true)
@@ -85,75 +80,65 @@ export default function AccountMenu() {
     }
   }
 
+  const picture = user.avatarUrl
+    ? <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" />
+    : initialOf(displayName)
+  const link = (path: string, label: string) => (
+    <Link to={path} className="site-pop-item" aria-current={location.pathname === path ? 'page' : undefined} onClick={close}>{label}</Link>
+  )
+
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className="site-pop-anchor">
       <button
+        ref={avatarRef}
         type="button"
-        onClick={() => setOpen(prev => !prev)}
+        className="site-avatar"
+        onClick={() => open ? close() : setOpen(true)}
         aria-label={tAccount.accountMenu}
         aria-expanded={open}
-        aria-haspopup="true"
-        className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-action text-sm font-bold text-white transition-opacity hover:opacity-90"
+        aria-controls="site-account-menu"
       >
-        {user.avatarUrl ? (
-          <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
-        ) : (
-          initialOf(displayName)
-        )}
+        {picture}
       </button>
 
       {open && (
-        <div
-          role="menu"
-          className="absolute right-0 top-[calc(100%+10px)] z-40 w-64 overflow-hidden rounded-panel border border-line bg-card shadow-[0_20px_60px_rgba(0,0,0,0.12)]"
-        >
-          <div className="flex items-center gap-3 px-4 py-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-action text-base font-bold text-white">
-              {user.avatarUrl ? (
-                <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
-              ) : (
-                initialOf(displayName)
-              )}
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-extrabold text-ink">{displayName}</p>
-              {user.email && <p className="truncate text-xs font-medium text-sub">{user.email}</p>}
+        <section id="site-account-menu" className="site-pop site-account" aria-label={tAccount.accountMenu}>
+          <div className="site-account-who">
+            <span className="site-avatar" aria-hidden="true">{picture}</span>
+            <div>
+              <p>{displayName}</p>
+              {user.email && user.email !== displayName && <small>{user.email}</small>}
             </div>
           </div>
-          <div className="border-t border-line p-1.5">
-            {[
-              { label: t.navWorkspace, path: '/dashboard', Icon: LayoutDashboard },
-              { label: tCloud.cloudArchive, path: '/archive', Icon: LayoutDashboard },
-              { label: tAccount.accountTitle, path: '/account', Icon: Settings },
-            ].map(({ label, path, Icon }) => (
-              <button key={path} type="button" role="menuitem" onClick={() => { setOpen(false); navigate(path) }} className="flex w-full items-center gap-2 rounded-control px-3 py-2.5 text-left text-sm font-bold text-ink transition-colors hover:bg-surface">
-                <Icon className="h-4 w-4 text-sub" />{label}
-              </button>
-            ))}
-
-            <button type="button" role="menuitem" onClick={openFeedback} className="flex w-full items-center gap-2 rounded-control px-3 py-2.5 text-left text-sm font-bold text-ink transition-colors hover:bg-surface">
-              <MessageSquare className="h-4 w-4 text-sub" />{t.feedbackMenuLabel}
-            </button>
-
-            <button
-              type="button"
-              role="menuitem"
-              disabled={cloudSaving}
-              onClick={async () => {
-                try {
-                  await flushCloudWork()
-                  setOpen(false)
-                  if (['/account', '/archive'].includes(location.pathname)) navigate('/', { replace: true })
-                  logout()
-                } catch (error) { toast(error instanceof Error ? error.message : tCloud.cloudSaveFailed) }
-              }}
-              className="flex w-full items-center gap-2 rounded-control px-3 py-2.5 text-left text-sm font-bold text-ink transition-colors hover:bg-surface"
-            >
-              <LogOut className="h-4 w-4 text-sub" />
-              {t.navLogout}
-            </button>
-          </div>
-        </div>
+          {link('/dashboard', t.navWorkspace)}
+          {link('/archive', tCloud.cloudArchive)}
+          {link('/account', tAccount.accountTitle)}
+          <button type="button" className="site-pop-item" onClick={openFeedback}>{t.feedbackMenuLabel}</button>
+          <hr />
+          {link('/service', t.navService)}
+          {link('/pricing', t.navPrice)}
+          <button type="button" className="site-pop-item" aria-expanded={languageOpen} onClick={() => setLanguageOpen(value => !value)}>
+            <span className="sr-only">{legalUi[lang].language}: </span>
+            {SITE_LANGS.find(item => item.code === lang)?.label}<ChevronDown aria-hidden="true" />
+          </button>
+          {languageOpen && <LanguageChoice />}
+          <hr />
+          <button
+            type="button"
+            className="site-pop-item"
+            disabled={cloudSaving}
+            onClick={async () => {
+              try {
+                await flushCloudWork()
+                close()
+                if (['/account', '/archive'].includes(location.pathname)) navigate('/', { replace: true })
+                logout()
+              } catch (error) { toast(error instanceof Error ? error.message : tCloud.cloudSaveFailed) }
+            }}
+          >
+            {t.navLogout}
+          </button>
+        </section>
       )}
 
       {feedbackOpen && (
@@ -182,16 +167,16 @@ export default function AccountMenu() {
             placeholder={t.feedbackPlaceholder}
             rows={5}
             autoFocus
-            className="mt-4 w-full resize-none rounded-control border border-line px-4 py-3 text-sm font-medium text-ink outline-none transition-colors focus:border-brand"
+            className="mt-4 w-full resize-none rounded-control border border-line px-4 py-3 text-sm font-medium text-ink outline-none transition-colors focus:border-ink"
           />
           <div className="mt-5 flex justify-end gap-2">
-            <button type="button" onClick={() => setFeedbackOpen(false)} disabled={feedbackSending} className="rounded-control border border-line px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-surface disabled:opacity-50">
+            <Button type="button" onClick={() => setFeedbackOpen(false)} disabled={feedbackSending} variant="outline">
               {tAccount.accountCancel}
-            </button>
-            <button type="button" onClick={onSubmitFeedback} disabled={feedbackSending} className="flex items-center gap-1.5 rounded-control bg-action px-5 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60">
+            </Button>
+            <Button type="button" onClick={onSubmitFeedback} disabled={feedbackSending}>
               {feedbackSending && <Loader2 className="h-4 w-4 animate-spin" />}
               {feedbackSending ? t.feedbackSending : t.feedbackSubmit}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}

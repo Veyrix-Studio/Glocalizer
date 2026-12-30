@@ -29,7 +29,7 @@ export default function DefaultTargetLanguages() {
               type="button"
               aria-pressed={selected}
               onClick={() => toggle(language.code)}
-              className={`flex min-h-11 items-center gap-2 rounded-full border-2 px-4 py-2 text-sm font-bold transition-colors ${selected ? 'border-brand bg-brand-soft text-brand-dark' : 'border-line text-ink hover:border-gray-200'}`}
+              className={`flex min-h-11 items-center gap-2 rounded-full border-2 px-4 py-2 text-sm font-bold transition-colors ${selected ? 'border-brand bg-card text-ink' : 'border-line text-ink hover:border-sub'}`}
             >
               <span aria-hidden="true">{language.flag}</span>
               {language.label}

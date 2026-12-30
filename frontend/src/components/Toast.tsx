@@ -43,16 +43,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             role={t.type === 'warning' ? 'alert' : 'status'}
-            className={`animate-toast-in flex w-full max-w-sm items-center gap-3 rounded-panel border border-gray-200/70 bg-white px-3.5 py-3 shadow-sm${t.exiting ? ' animate-toast-out' : ''}`}
+            className={`animate-toast-in flex w-full max-w-sm items-center gap-3 rounded-panel border border-line bg-raised px-3.5 py-3 shadow-[0_16px_48px_rgb(0_0_0/.14)]${t.exiting ? ' animate-toast-out' : ''}`}
           >
             <span
               className={`flex h-6 w-6 shrink-0 items-center justify-center ${
-                t.type === 'warning' ? 'text-amber-700' : 'text-brand-dark'
+                t.type === 'warning' ? 'text-warn' : 'text-brand-dark'
               }`}
             >
               {t.type === 'warning' ? <AlertTriangle className="h-[18px] w-[18px]" /> : <CheckCircle2 className="h-[18px] w-[18px]" />}
             </span>
-            <p className="min-w-0 break-keep text-sm font-bold leading-6 text-ink">{t.message}</p>
+            <p className="min-w-0 break-keep text-sm font-semibold leading-6 text-ink">{t.message}</p>
           </div>
         ))}
       </div>

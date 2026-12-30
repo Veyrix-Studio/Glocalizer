@@ -13,7 +13,7 @@ export default function LegalDocument({ document: { title, description, sections
   return (
     <div className="flex min-h-screen flex-col bg-surface">
       <main id="main-content" tabIndex={-1} className="layout-app flex-1 py-10 sm:py-16">
-        <article className="mx-auto max-w-3xl rounded-panel border border-gray-200/70 bg-white p-6 shadow-[0_20px_60px_rgba(0,0,0,0.04)] sm:p-10">
+        <article className="mx-auto max-w-3xl rounded-panel border border-line bg-card p-6 sm:p-10">
           <h1 className="page-title">{title}</h1>
           <p className="mt-3 text-base leading-7 text-sub">{description}</p>
           <p className="mt-4 text-sm font-semibold text-sub">{copy.effective}: <time dateTime={effective}>{effectiveDate}</time></p>
@@ -40,7 +40,7 @@ export default function LegalDocument({ document: { title, description, sections
               </section>
             ))}
           </div>
-          <p className="mt-10 break-words border-t border-gray-100 pt-6 text-sm text-sub">
+          <p className="mt-10 break-words border-t border-line pt-6 text-sm text-sub">
             {copy.contact}: <a className="font-bold text-ink underline underline-offset-2" href={`mailto:${LEGAL_CONTACT}`}>{LEGAL_CONTACT}</a>
           </p>
         </article>

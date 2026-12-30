@@ -89,7 +89,7 @@ for (const width of (process.env.VIEWPORT_WIDTHS ?? '360,390,768,1280,1440').spl
   await context.addInitScript(lang=>localStorage.setItem('glocalizer:siteLang',lang),lang);
   for (const path of ['/','/dashboard','/editor','/result','/generate','/review','/localize','/account','/archive']) {
    await page.goto(base+path,{waitUntil:'domcontentloaded'});
-   if(path!=='/') await page.locator('header .site-nav-trigger[aria-current="location"]').waitFor();
+   await page.locator('header .site-bell').waitFor();
    await page.locator('h1,textarea').first().waitFor();
    await page.evaluate(()=>document.fonts.ready);
    await page.waitForTimeout(100);
@@ -97,13 +97,16 @@ for (const width of (process.env.VIEWPORT_WIDTHS ?? '360,390,768,1280,1440').spl
    assert.ok(sizes.scroll<=sizes.width+1,JSON.stringify({path,lang,...sizes}));
    assert.equal(await page.locator('header').count(),1,`${path}: one global header`);
    const header=page.locator('.site-header');
-   assert.equal((await header.boundingBox()).height,width>=1024?72:112);
-   assert.deepEqual(await header.locator('#workspace-nav-panel a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),['/generate','/localize','/review']);
-   assert.equal(await header.locator('.site-nav-entry > a[href="/dashboard"]').count(),1);
-   assert.equal(await header.locator('.site-nav-entry > a[href="/service"]').count(),1);
-   assert.equal(await header.locator('button[aria-haspopup="listbox"]').count(),1);
-   assert.equal(await header.locator('.site-nav-toggle[aria-controls]').count(),2);
-   if(path!=='/') assert.equal(await header.locator('.site-nav-trigger[aria-current="location"]').count(),1);
+   assert.equal((await header.boundingBox()).height,width>680?72:60);
+   // 로그인한 헤더에는 로고, 알림, 프로필만 있다. 메뉴 링크와 언어는 프로필 창에 있다.
+   assert.equal(await header.locator('.site-nav,.site-mobile-menu,a[href="/login"]').count(),0);
+   await header.locator('.site-bell').click();
+   await page.locator('#site-alerts').waitFor();
+   await header.locator('button.site-avatar').click();
+   await page.locator('#site-alerts').waitFor({state:'detached'});
+   assert.deepEqual(await page.locator('#site-account-menu a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),['/dashboard','/archive','/account','/service','/pricing']);
+   assert.deepEqual(await page.locator('.site-pop').evaluateAll(nodes=>nodes.filter(n=>{const r=n.getBoundingClientRect();return r.left<0||r.right>innerWidth}).length),0);
+   await page.keyboard.press('Escape');
    assert.equal(await page.locator('main#main-content').count(), 1);
    assert.deepEqual(await header.locator('a,button').evaluateAll(nodes=>nodes.filter(n=>{const r=n.getBoundingClientRect();return r.left<0||r.right>innerWidth+1}).map(n=>n.textContent)),[]);
 

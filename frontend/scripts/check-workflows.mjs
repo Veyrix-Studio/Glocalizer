@@ -290,7 +290,7 @@ try {
     const { context, page, state } = await setup({ me })
     await page.goto(base + '/login?next=%2Fgenerate%3Fproject%3Dgen-project')
     if (me === 200) await page.waitForURL('**/generate?project=gen-project')
-    if (me === 401) { await page.locator('input[type="email"]').waitFor(); assert.equal(await page.evaluate(() => localStorage.getItem('glocalizer:authToken')), null) }
+    if (me === 401) { await page.locator('.login-provider--email').waitFor(); assert.equal(await page.evaluate(() => localStorage.getItem('glocalizer:authToken')), null) }
     if (me === 503) {
       await page.getByText('로그인 상태를 확인하지 못했어요. 다시 시도해주세요.', { exact: true }).waitFor()
       assert.equal(await page.evaluate(() => localStorage.getItem('glocalizer:authToken')), 'workflow-token')
@@ -402,7 +402,7 @@ try {
     await page.evaluate(() => document.documentElement.classList.add('dark'))
     await back.hover()
     await page.waitForTimeout(400)
-    assert.equal(await back.evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(42, 45, 49)')
+    assert.equal(await back.evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(28, 28, 28)')
     await context.close()
   }
   // Keyboard shortcuts edit the selected text but leave typing in fields alone.

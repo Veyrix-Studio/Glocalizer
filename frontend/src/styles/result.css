@@ -1,0 +1,9 @@
+/* 결과 (pages/Result) */
+.studio-result-summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 28px; border: 1px solid var(--color-line); border-radius: var(--radius-panel); background: var(--color-card); }
+.studio-result-summary p { max-width: 570px; }
+.studio-result .studio-result-gallery { gap: 20px; }
+@media (max-width: 767px) {
+  .studio-result-summary { flex-direction: column; align-items: flex-start; padding: 24px 20px; gap: 12px; }
+  .studio-result-summary .studio-button { width: 100%; }
+}
+.studio-result-gallery > article { border-radius: var(--radius-panel); }

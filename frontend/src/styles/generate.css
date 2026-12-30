@@ -1,0 +1,23 @@
+/* 이모티콘 생성 (pages/Generate) */
+.studio-generate details > div > div { border: 0; border-bottom: 1px solid var(--color-line); border-radius: 0; padding-inline: 0; }
+/* 생성 페이지 미리보기 캔버스: 투명 PNG 확인용 체커보드. 다크에서는 밝기만 살짝 낮춰 튀지 않게 한다. */
+.generation-canvas { background: repeating-conic-gradient(#f2f4f6 0% 25%, #ffffff 0% 50%) 0 0 / 20px 20px; }
+.dark .generation-canvas { background: repeating-conic-gradient(#e3e7ea 0% 25%, #eef1f3 0% 50%) 0 0 / 20px 20px; }
+/* 생성 중 베일. 밝은 받침 위에 덮으므로 라이트와 다크에서 같은 전용 색을 쓴다. */
+.generation-veil { background-color: rgb(255 255 255 / 80%); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.dark .generation-veil { background-color: rgb(17 17 17 / 72%); }
+/* 생성 대기·진행 중인 슬롯을 알리는 스켈레톤 쓸어내기와 점 애니메이션 */
+@keyframes sticker-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+/* absolute로 깔리는 오버레이(생성 베일)에는 relative를 강제하지 않는다 — 덮어쓰면 오버레이가 내용 크기로 줄어든다. */
+.sticker-shimmer:not(.absolute) { position: relative; }
+.sticker-shimmer { overflow: hidden; }
+.sticker-shimmer::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(34, 197, 94, 0.22), transparent);
+  animation: sticker-shimmer 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sticker-shimmer::after { animation: none; }
+}
+.studio-generate .generation-plan-list { border-top: 1px solid var(--color-line); }
+.studio-generate .generation-plan-list > div { border: 0; border-bottom: 1px solid var(--color-line); border-radius: 0; padding: 16px 0; }

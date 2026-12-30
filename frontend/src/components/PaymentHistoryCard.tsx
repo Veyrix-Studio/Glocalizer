@@ -6,9 +6,9 @@ import { useAccountResource } from './useAccountResource'
 import { useInViewOnce } from './useInView'
 
 const STATUS_STYLE: Record<PaymentRecord['status'], string> = {
-  done: 'bg-brand-soft text-brand-dark',
+  done: 'bg-surface text-brand-dark',
   processing: 'bg-surface text-sub',
-  failed: 'bg-red-50 text-red-600 dark:bg-red-950/30 dark:text-red-400',
+  failed: 'bg-surface text-danger',
   canceled: 'bg-surface text-sub',
 }
 

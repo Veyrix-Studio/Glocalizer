@@ -104,6 +104,19 @@ export async function createSignedUrl(path: string): Promise<string | null> {
   return data.signedUrl;
 }
 
+const SIGNED_URLS_PER_REQUEST = 500;
+
+/** 여러 파일의 서명 주소를 한꺼번에 받는다. 없는 파일은 결과에서 빠진다. */
+export async function createSignedUrls(paths: string[]): Promise<Map<string, string>> {
+  const unique = [...new Set(paths)];
+  const urls = new Map<string, string>();
+  for (let offset = 0; offset < unique.length; offset += SIGNED_URLS_PER_REQUEST) {
+    const { data } = await supabase.storage.from(env.SUPABASE_STORAGE_BUCKET).createSignedUrls(unique.slice(offset, offset + SIGNED_URLS_PER_REQUEST), SIGNED_URL_EXPIRY_SECONDS);
+    for (const item of data ?? []) if (item.path && item.signedUrl && !item.error) urls.set(item.path, item.signedUrl);
+  }
+  return urls;
+}
+
 export async function removeFromStorage(paths: string[]): Promise<void> {
   if (paths.length === 0) return;
   const withThumbnails = [...new Set(paths.flatMap((path) => path.includes('/original/') ? [path, thumbnailPathForOriginal(path)] : [path]))];

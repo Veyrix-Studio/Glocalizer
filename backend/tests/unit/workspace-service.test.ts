@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AssetRow } from '../../src/types/asset.js';
 import type { ProjectRow } from '../../src/types/project.js';
 const signedUpload = vi.hoisted(() => vi.fn());
-vi.mock('../../src/config/supabase.js', () => ({ supabase: { storage: { from: () => ({ createSignedUploadUrl: signedUpload, exists: vi.fn().mockResolvedValue({ data: false, error: null }) }) } } }));
-vi.mock('../../src/repositories/asset.repository.js', () => ({ findAssetsByProjectId: vi.fn(), insertAssets: vi.fn(), deleteDraftAssets: vi.fn() }));
+vi.mock('../../src/config/supabase.js', () => ({ supabase: { storage: { from: () => ({ createSignedUploadUrl: signedUpload }) } } }));
+vi.mock('../../src/repositories/asset.repository.js', () => ({ findAssetsByProjectId: vi.fn(), findAssetsByProjectIds: vi.fn(), insertAssets: vi.fn(), deleteDraftAssets: vi.fn() }));
 vi.mock('../../src/repositories/project.repository.js', () => ({ findProjectsByOwner: vi.fn(), updateDraftProject: vi.fn() }));
-vi.mock('../../src/repositories/storage.repository.js', () => ({ createSignedUrl: vi.fn(), removeFromStorage: vi.fn(), thumbnailPathForOriginal: (path: string) => `${path}.thumbnail.webp` }));
+vi.mock('../../src/repositories/storage.repository.js', () => ({ createSignedUrls: vi.fn(), removeFromStorage: vi.fn(), thumbnailPathForOriginal: (path: string) => `${path}.thumbnail.webp` }));
 vi.mock('../../src/services/project.service.js', () => ({ createProject: vi.fn() }));
 vi.mock('../../src/services/result.service.js', () => ({ getProjectResults: vi.fn() }));
 vi.mock('../../src/services/processing.service.js', () => ({ getProjectStatus: vi.fn() }));
@@ -21,8 +21,10 @@ const asset = (id: string, status = 'uploaded') => ({ id, project_id: project.id
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(assets.findAssetsByProjectId).mockResolvedValue([asset('asset-1'), asset('asset-2', 'pending_upload')]);
+  vi.mocked(assets.findAssetsByProjectIds).mockResolvedValue([asset('asset-1'), asset('asset-2', 'pending_upload')]);
   vi.mocked(projects.findProjectsByOwner).mockResolvedValue([project]);
-  vi.mocked(storage.createSignedUrl).mockResolvedValue('https://private.example/fresh-signed-url');
+  // 작은 그림은 없고 원본만 있는 예전 이미지
+  vi.mocked(storage.createSignedUrls).mockImplementation(async paths => new Map(paths.filter(path => !path.endsWith('.thumbnail.webp')).map(path => [path, 'https://private.example/fresh-signed-url'])));
   signedUpload.mockResolvedValue({ data: { signedUrl: 'https://private.example/upload' }, error: null });
 });
 describe('workspace service', () => {
@@ -36,6 +38,23 @@ describe('workspace service', () => {
     const list = await service.listWorkspaces('owner');
     expect(projects.findProjectsByOwner).toHaveBeenCalledWith('owner');
     expect(list[0]).toMatchObject({ imageCount: 1, resultReady: true, thumbnailUrl: 'https://private.example/fresh-signed-url' });
+  });
+  it('uses the thumbnail when it exists and does not sign the original', async () => {
+    vi.mocked(storage.createSignedUrls).mockImplementation(async paths => new Map(paths.map(path => [path, `https://private.example/${path}`])));
+    const list = await service.listWorkspaces('owner');
+    expect(list[0].thumbnailUrl).toBe('https://private.example/projects/project-1/asset-1.png.thumbnail.webp');
+    expect(storage.createSignedUrls).toHaveBeenLastCalledWith([]);
+  });
+  it('reads every project in one pass and keeps images with their own project', async () => {
+    const many = Array.from({ length: 30 }, (_, index) => ({ ...project, id: `p${index}` }));
+    vi.mocked(projects.findProjectsByOwner).mockResolvedValue(many);
+    vi.mocked(assets.findAssetsByProjectIds).mockResolvedValue(many.slice(1).flatMap(({ id }) => [{ ...asset('asset-1'), project_id: id, original_name: `${id}.png` }, { ...asset('asset-2'), project_id: id }]));
+    const list = await service.listWorkspaces('owner');
+    expect(list.map(item => item.imageCount)).toEqual([0, ...Array(29).fill(2)]);
+    expect(list[7].id).toBe('p7');
+    expect(assets.findAssetsByProjectIds).toHaveBeenCalledTimes(1);
+    expect(assets.findAssetsByProjectId).not.toHaveBeenCalled();
+    expect(storage.createSignedUrls).toHaveBeenCalledTimes(2);
   });
   it('keeps uploaded images and reissues URLs for pending uploads', async () => {
     const input = { targetLanguages: ['en'], files: [{ clientId: 'f1', name: 'asset-1.png', mimeType: 'image/png', size: 100 }, { clientId: 'f2', name: 'asset-2.png', mimeType: 'image/png', size: 100 }], selectedClientIds: ['f1'], options: {} } as never;

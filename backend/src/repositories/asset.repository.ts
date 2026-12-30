@@ -2,6 +2,7 @@ import { supabase } from '../config/supabase.js';
 import { jobMutation } from './job-mutation.js';
 import { currentTask } from '../utils/task-context.js';
 import { unwrapList, unwrapVoid } from '../utils/db-result.js';
+import { listByIds } from '../utils/paged-list.js';
 import type { AssetRow, AssetStatus } from '../types/asset.js';
 
 interface NewAssetInput {
@@ -41,6 +42,15 @@ export async function findAssetsByIds(projectId: string, assetIds: string[]): Pr
 export async function findAssetsByProjectId(projectId: string): Promise<AssetRow[]> {
   const result = await supabase.from('assets').select().eq('project_id', projectId).order('created_at', { ascending: true });
   return unwrapList<AssetRow>(result, '이미지 조회에 실패했습니다.');
+}
+
+export type AssetListRow = Pick<AssetRow, 'id' | 'project_id' | 'client_id' | 'original_name' | 'original_path'>;
+
+/** 작업 목록용. 여러 프로젝트의 이미지를 올린 순서대로 한꺼번에 읽는다. */
+export async function findAssetsByProjectIds(projectIds: string[]): Promise<AssetListRow[]> {
+  return listByIds<AssetListRow>(projectIds, (ids, from, to) => supabase.from('assets')
+    .select('id, project_id, client_id, original_name, original_path').in('project_id', ids)
+    .order('created_at', { ascending: true }).order('id', { ascending: true }).range(from, to), '이미지 조회에 실패했습니다.');
 }
 
 /** 마이페이지 통계용. 프로젝트가 없으면 쿼리를 보내지 않고 0을 돌려준다. */

@@ -1,3 +1,105 @@
+/* 만들기 세 화면(생성, 현지화, AI 문구 추천)의 공통 뼈대: 제목, 단계, 입력, 아래에 붙는 버튼 줄 */
+.make-page { max-width: 1040px; margin-inline: auto; padding: 40px 40px 72px; outline: none; }
+.make-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
+.make-head > div { min-width: 0; }
+.make-head > .studio-button { flex: none; }
+.make-desc { max-width: 640px; margin-top: 4px; color: var(--color-sub); font-size: 15px; line-height: 1.6; }
+.make-page .workflow-steps { margin-block: 20px 32px; }
+.make-page .state-notice { margin-bottom: 20px; }
+.make-section { margin-top: 40px; }
+.make-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; min-height: 44px; }
+.make-section-head > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.make-page h2, .make-label { font-size: 17px; font-weight: 650; line-height: 1.5; letter-spacing: -.02em; }
+.make-label { display: block; }
+.make-label small, .make-hint { color: var(--color-sub); font-size: 14px; font-weight: 400; line-height: 1.6; letter-spacing: -.015em; }
+.make-label small { margin-inline-start: 8px; }
+.make-text-button { min-width: 44px; min-height: 44px; color: var(--color-ink); font-size: 14px; font-weight: 550; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.make-text-button:disabled { color: var(--color-sub); cursor: not-allowed; text-decoration: none; }
+.make-text-button + .make-text-button { margin-inline-start: 16px; }
+.make-text-button.is-danger { color: var(--color-danger); }
+/* 아래 버튼 줄에 가려지지 않는 자리까지 스크롤한다. */
+.make-page :is(input, textarea, button, summary) { scroll-margin-bottom: 140px; }
+
+/* 올리는 자리 */
+.make-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 56px 20px; border: 2px dashed transparent; border-radius: var(--radius-panel); background: var(--color-surface); text-align: center; cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
+.make-drop[data-compact] { padding-block: 28px; }
+.make-drop:hover { border-color: var(--color-line); }
+.make-drop[data-dragging="true"] { border-color: var(--color-brand); }
+.make-drop > svg { width: 32px; height: 32px; color: var(--color-sub); stroke-width: 1.8; }
+.make-drop b { display: block; font-size: 17px; font-weight: 650; }
+.make-drop p small { display: block; margin-top: 2px; color: var(--color-sub); font-size: 14px; line-height: 1.6; }
+.make-drop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+/* 손가락으로 쓰는 기기에는 끌어다 놓으라고 하지 않는다. */
+.make-touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .make-touch { display: inline; }
+  .make-mouse { display: none; }
+}
+
+/* 그림 받침. 다크에서도 밝으므로 위의 글자와 아이콘은 늘 어둡다. */
+.make-mat { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: var(--radius-thumb); background: var(--color-mat); color: #636363; }
+.make-mat img { width: 100%; height: 100%; object-fit: contain; }
+
+/* 고르는 것: 카드, 칩, 전환 단추 */
+.make-options { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,220px),1fr)); gap: 10px; }
+.make-option { display: flex; width: 100%; min-width: 0; min-height: 60px; align-items: center; gap: 12px; padding: 10px 16px; border-radius: var(--radius-control); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-line); font-size: 16px; text-align: start; cursor: pointer; transition: background-color .15s ease; }
+.make-option:hover:enabled { background: var(--color-hover); }
+.make-option > span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.make-option small { display: block; color: var(--color-sub); font-size: 14px; }
+.make-option > svg { width: 20px; height: 20px; flex: none; color: var(--color-brand-dark); stroke-width: 2.6; visibility: hidden; }
+.make-option[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--color-brand); font-weight: 650; }
+.make-option[aria-pressed="true"] small { font-weight: 400; }
+.make-option[aria-pressed="true"] > svg { visibility: visible; }
+.make-option:disabled { color: var(--color-sub); cursor: not-allowed; }
+.make-badge { flex: none; padding: 3px 8px; border-radius: var(--radius-badge); background: var(--color-action); color: var(--color-on-action); font-size: 12px; font-weight: 650; }
+.make-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.make-chip { min-width: 44px; min-height: 44px; padding: 0 14px; border-radius: var(--radius-small); box-shadow: inset 0 0 0 1px var(--color-line); font-size: 15px; cursor: pointer; transition: background-color .15s ease; }
+.make-chip:hover:enabled { background: var(--color-hover); }
+.make-chip[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--color-brand); font-weight: 650; }
+.make-chip:disabled { color: var(--color-sub); cursor: not-allowed; }
+.make-segment { display: inline-flex; max-width: 100%; padding: 3px; border-radius: var(--radius-small); background: var(--color-track); }
+.make-segment button { min-width: 64px; min-height: 44px; padding: 4px 18px; border-radius: var(--radius-md); color: var(--color-sub); font-size: 15px; font-weight: 550; cursor: pointer; }
+.make-segment button[aria-pressed="true"] { background: var(--color-thumb); color: var(--color-ink); font-weight: 650; box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+.make-segment button:disabled { cursor: not-allowed; }
+
+/* 접어 두는 설정 */
+.make-fold { border-block: 1px solid var(--color-line); }
+.make-fold > :is(button, summary) { display: flex; width: 100%; min-height: 56px; align-items: center; justify-content: space-between; gap: 12px; font-weight: 550; text-align: start; list-style: none; cursor: pointer; }
+.make-fold > summary::-webkit-details-marker { display: none; }
+.make-fold > :is(button, summary) > svg { width: 20px; height: 20px; flex: none; color: var(--color-sub); stroke-width: 1.8; transition: rotate .15s ease; }
+.make-fold:is([open], [data-open="true"]) > :is(button, summary) > svg { rotate: 180deg; }
+.make-fold > button:disabled { color: var(--color-sub); cursor: not-allowed; }
+.make-fold > div { padding-bottom: 24px; }
+
+/* 주요 버튼과 지금 못 누르는 까닭. 길게 내려도 늘 아래에 보인다. */
+.make-actions { position: sticky; z-index: 5; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 32px; padding-block: 16px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid var(--color-line); background: var(--color-card); }
+.make-actions > p { min-width: 0; color: var(--color-sub); font-size: 14px; line-height: 1.5; }
+.make-actions > div { display: flex; flex: none; gap: 8px; margin-inline-start: auto; }
+.make-actions .studio-button { min-width: 160px; }
+.make-actions > .ui-progress { position: absolute; top: -1px; right: 0; left: 0; height: 3px; }
+.make-notes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.make-notes > a { min-height: 44px; }
+.make-status { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; color: var(--color-sub); font-size: 14px; }
+.make-status svg { width: 16px; height: 16px; flex: none; }
+
+@media (max-width: 900px) {
+  .make-page { padding: 28px 28px 56px; }
+}
+@media (max-width: 680px) {
+  .make-page { padding: 20px 16px 40px; }
+  .make-page .workflow-steps { margin-block: 16px 24px; padding-block: 12px; }
+  .make-section { margin-top: 32px; }
+  .make-drop { padding-block: 40px; }
+  .make-drop[data-compact] { padding-block: 24px; }
+  .make-actions { flex-direction: column; align-items: stretch; gap: 8px; margin-inline: -16px; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); }
+  .make-actions > p { text-align: center; }
+  .make-actions > div { width: 100%; margin: 0; }
+  .make-actions .studio-button { min-width: 0; flex: 1; padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .make-drop, .make-option, .make-chip, .make-fold svg { transition: none; }
+}
+
 /* 이모티콘 생성 (pages/Generate) */
 .studio-generate details > div > div { border: 0; border-bottom: 1px solid var(--color-line); border-radius: 0; padding-inline: 0; }
 /* 생성 페이지 미리보기 캔버스: 투명 PNG 확인용 체커보드. 다크에서는 밝기만 살짝 낮춰 튀지 않게 한다. */

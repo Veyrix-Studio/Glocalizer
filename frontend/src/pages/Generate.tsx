@@ -314,7 +314,9 @@ export default function Generate() {
 
   const number = (text: string, value: number) => text.replace('{n}', String(value)).replace('24', String(value))
   // 일괄 생성은 다음 단계로 저절로 넘어가므로 묻지 않고 만드는 중이라고만 알린다.
-  const headingStage = batchActive && project && !['drawing', 'done'].includes(stage) ? 'making' : stage
+  // 다만 대표 그림이나 구성을 만들다 실패한 뒤 이어서 하면 저절로 넘어가지 못한다. 그때는 단계와 버튼을 그대로 보여준다.
+  const batchWaits = batchActive && !submitting && (stage === 'baseEmpty' || stage === 'noPlan')
+  const headingStage = batchActive && project && !batchWaits && !['drawing', 'baseFailed', 'done'].includes(stage) ? 'making' : stage
   // 다시 만드는 이미지는 이전 그림이 있어도 아직 만드는 중으로 센다.
   const doneCount = completedImages.filter(item => !pendingSlots.has(item.slot)).length
   const [title, description] = {
@@ -444,6 +446,9 @@ export default function Generate() {
             {canvasView}
             <h2 className="mt-4">{t.base}</h2>
             {characterText && <p className="make-hint gen-prompt">{characterText}</p>}
+            {/* 구성을 저장하지 않던 때에 만든 작업은 구성 없이도 다른 칸에 그림이 있다. */}
+            {project.images.some(item => item.slot > 0) && <SlotGrid t={t} project={project} slots={slots} current={slot} completed={completedImages} pending={pendingSlots} onSelect={value => { void selectSlot(value) }} />}
+            {completedImages.length > 0 && <div className="make-notes"><AILocalizationBadge label={t.aiGenerated} /></div>}
             {captionView && <details className="make-fold gen-base-caption"><summary>{t.baseCaption}<ChevronDown aria-hidden="true" /></summary><div>{captionView}</div></details>}
           </div>
           <div>{stage === 'plan' && planView}</div>
@@ -469,7 +474,7 @@ export default function Generate() {
         </details>}
 
         {/* 일괄 생성 중에는 다음 단계가 저절로 넘어가므로 누를 것을 두지 않는다. */}
-        {!batchActive && <>
+        {(!batchActive || batchWaits) && <>
           {stage === 'base' && <StageActions hint={submitting ? t.planning : t.confirmHint}><Button size="lg" disabled={!image || busy} onClick={confirmBase}>{spinner}{t.confirm}</Button></StageActions>}
           {stage === 'baseEmpty' && <StageActions hint={enabled ? t.createHint : t.disabled}><Button size="lg" onClick={drawBase} disabled={busy || !enabled}>{spinner}{t.create}</Button></StageActions>}
           {stage === 'noPlan' && <StageActions hint={submitting ? t.planning : t.noPlanDesc}><Button size="lg" disabled={busy} onClick={createPlan}>{spinner}{t.createPlan}</Button></StageActions>}

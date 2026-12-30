@@ -224,7 +224,7 @@ export function PlanEditor({ t, plan, selected, count, completed, pending, busy,
           return (
             <li key={item.slot} data-off={!checked || undefined}>
               <label>
-                <input type="checkbox" checked={checked} disabled={completed.has(item.slot) || pending.has(item.slot) || busy || (!checked && selected.length >= required)} onChange={event => onToggle(item.slot, event.target.checked)} />
+                <input type="checkbox" aria-label={`${item.slot + 1} ${item.pose}`.trim()} checked={checked} disabled={completed.has(item.slot) || pending.has(item.slot) || busy || (!checked && selected.length >= required)} onChange={event => onToggle(item.slot, event.target.checked)} />
                 <span>{item.slot + 1}</span>
                 {completed.has(item.slot) && <Check aria-label={t.statusCompleted} />}
               </label>

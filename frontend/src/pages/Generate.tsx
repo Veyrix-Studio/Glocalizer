@@ -12,7 +12,10 @@ import SessionNotice from '../components/SessionNotice'
 import WorkflowSteps from '../components/WorkflowSteps'
 import { experienceCopy } from '../i18n/experience'
 import Modal from '../components/Modal'
+import { projectAlerts } from '../lib/projectAlerts'
+import { libraryProjects } from '../lib/projectLibrary'
 import { useAuth } from '../store/AuthContext'
+import { useProjects } from '../store/ProjectsContext'
 import { useSiteLang } from '../i18n/LanguageContext'
 import { generationCopy } from '../i18n/generation'
 import { DEFAULT_CAPTION_STYLE, displayPrompt, downloadGeneration, downloadGenerationSet, downloadGenerationSets, fetchGenerationFile, generationRequest, latestCompletedImages, prepareReference, type CaptionStyle, type GenerationProject, type StickerPlanItem } from '../lib/generationApi'
@@ -77,7 +80,17 @@ export default function Generate() {
   const pendingSlots = useMemo(() => new Set((project?.images ?? []).filter(item => item.status === 'queued' || item.status === 'running').map(item => item.slot)), [project])
   const remainingSlots = useMemo(() => planDraft.filter(item => (batchActive || selectedSlots.includes(item.slot)) && !completedSlots.has(item.slot) && !pendingSlots.has(item.slot)).map(item => item.slot), [planDraft, batchActive, selectedSlots, completedSlots, pendingSlots])
   const selectedReady = selectedSlots.length === targetCount - 1 && selectedSlots.every(value => completedSlots.has(value)) && completedSlots.has(0) && pendingSlots.size === 0
-  const load = useCallback(async () => { if (!token) return []; const [config, result] = await Promise.all([generationRequest<{ enabled: boolean }>(token, '/config'), generationRequest<{ projects: GenerationProject[] }>(token, '/projects')]); setEnabled(config.enabled); setProjects(result.projects); return result.projects }, [token])
+  const { refresh: refreshShared } = useProjects()
+  const loaded = useRef(false); const knownNews = useRef<string | null>(null)
+  const load = useCallback(async () => { if (!token) return []; const [config, result] = await Promise.all([generationRequest<{ enabled: boolean }>(token, '/config'), generationRequest<{ projects: GenerationProject[] }>(token, '/projects')]); setEnabled(config.enabled); loaded.current = true; setProjects(result.projects); return result.projects }, [token])
+  // 헤더의 종은 공용 목록을 본다. 종에 보일 소식이 달라졌을 때만 공용 목록을 한 번 새로 받는다. 처음 받은 값은 기준으로만 삼는다.
+  useEffect(() => {
+    if (!loaded.current) return
+    const news = projectAlerts(libraryProjects([], projects)).map(alert => alert.id).join()
+    const before = knownNews.current
+    knownNews.current = news
+    if (before !== null && before !== news) refreshShared()
+  }, [projects, refreshShared])
   useEffect(() => { let disposed = false; const refresh = async () => { try { await load() } catch (reason) { if (!disposed) setError(requestErrorMessage(reason, lang, copy.requestFailed)) } finally { if (!disposed) setLoading(false) } }; void refresh(); const interval = setInterval(() => { if (polling.current && document.visibilityState === 'visible') void refresh() }, 4000); return () => { disposed = true; clearInterval(interval) } }, [load, lang, copy.requestFailed])
   // 탭을 새로고침해도 일괄 생성 대기열/완료 목록이 유지되도록 로컬에 저장한다. 진행 중인 개별 캐릭터는
   // 서버 워커가 계속 처리하므로, 여기서는 "다음에 뭘 만들지"만 들고 있으면 된다.

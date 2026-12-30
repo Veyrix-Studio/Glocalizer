@@ -58,6 +58,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   const readThisVisit = useRef<{ userId: string; ids: ReadonlySet<string> } | null>(null)
   const requestedAt = useRef(0)
   const inFlight = useRef(false)
+  const returnedAt = useRef(0)
   const openLock = useRef(false)
   const tokenRef = useRef(token)
   tokenRef.current = token
@@ -122,13 +123,17 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   // 화면을 옮기거나 다시 돌아왔을 때. 목록 화면이 아니면 오래된 값일 때만 새로 받는다.
   useEffect(() => {
     if (!token) return
-    const refreshIfNeeded = () => {
+    const refreshIfNeeded = (onReturn: boolean) => {
       const age = Date.now() - requestedAt.current
-      // 창으로 돌아오면 focus와 visibilitychange가 잇달아 온다. 한 번만 받는다.
-      if (age > (inLibrary ? 1000 : BACKGROUND_STALE_MS)) refresh()
+      if (inLibrary ? onReturn || age > 1000 : age > BACKGROUND_STALE_MS) refresh()
     }
-    refreshIfNeeded()
-    const onVisible = () => { if (document.visibilityState === 'visible') refreshIfNeeded() }
+    refreshIfNeeded(false)
+    const onVisible = () => {
+      // 창으로 돌아오면 focus와 visibilitychange가 잇달아 온다. 한 번만 받는다.
+      if (document.visibilityState !== 'visible' || Date.now() - returnedAt.current < 1000) return
+      returnedAt.current = Date.now()
+      refreshIfNeeded(true)
+    }
     window.addEventListener('focus', onVisible)
     document.addEventListener('visibilitychange', onVisible)
     return () => { window.removeEventListener('focus', onVisible); document.removeEventListener('visibilitychange', onVisible) }

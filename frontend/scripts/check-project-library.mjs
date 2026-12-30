@@ -113,7 +113,7 @@ try {
     await page.keyboard.press('Tab')
     assert.equal(await page.getByRole('dialog').evaluate(node => node.contains(document.activeElement)), true)
     await page.locator('#library-name').press('Enter'); await page.getByRole('dialog').waitFor({ state: 'detached' })
-    await until(page, async () => await card.locator('h3').innerText() === 'Renamed', 'Rename reflected')
+    await until(page, async () => await card.locator('h2').innerText() === 'Renamed', 'Rename reflected')
     assert.equal(state.mutations.length, 1)
     assert.equal(state.mutations[0].path, '/generation/projects/shared', 'Same identifiers are separated by project type')
     await waitCount(page, 7)
@@ -141,7 +141,7 @@ try {
     await page.goto(base + '/archive'); await waitCount(page, 2)
     assert.deepEqual(await keys(page), ['generation:gen-done', 'localization:archive'])
     await page.screenshot({ path: '/tmp/glocalizer-project-library/archive.png', fullPage: true })
-    await page.locator('[data-project-key="generation:gen-done"]').locator('h3 button').click()
+    await page.locator('[data-project-key="generation:gen-done"]').locator('h2 button').click()
     await page.waitForURL('**/generate?project=gen-done')
     await context.close()
   }

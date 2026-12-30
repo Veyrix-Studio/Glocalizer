@@ -192,8 +192,11 @@ try {
   }
 
   // 화면이 카드보다 낮으면 쌓지 않는다.
-  for (const [width, height] of [[768, 400], [1280, 480]]) {
+  for (const [width, height] of [[768, 400], [1100, 540], [1280, 480], [1366, 625]]) {
     const { page, context } = await setup({ width, height })
+    // 작아진 카드가 다시 쌓을 만해 보여 배치가 프레임마다 뒤바뀌면 안 된다.
+    const changes = await page.evaluate(async () => { const flow = document.querySelector('.landing-flow'); let count = 0; const watch = new MutationObserver(list => { count += list.length }); watch.observe(flow, { attributes: true, attributeFilter: ['data-still'] }); await new Promise(done => setTimeout(done, 500)); watch.disconnect(); return count })
+    assert.equal(changes, 0, `${width}x${height}: layout is stable`)
     assert.equal(await page.locator('.landing-flow').getAttribute('data-still'), 'true')
     assert.equal(await page.locator('.landing-flow-text a').count(), 4)
     await overflow(page, 'short viewport')

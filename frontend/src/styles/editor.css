@@ -286,7 +286,7 @@ p.ed-strip { min-height: 44px; }
 @media (max-width: 360px) and (min-height: 501px) { main.studio-editor { min-height: 720px; } }
 
 /* 휴대폰 키보드가 올라온 동안(useTypingLayout). 키보드 위 남은 자리에 그림과 패널만 둔다. */
-main.studio-editor[data-typing] { position: fixed; z-index: 60; top: var(--typing-top); inset-inline: 0; height: var(--typing-height); min-height: 0; }
+main.studio-editor[data-typing] { position: fixed; z-index: 60; top: var(--typing-top); inset-inline: 0; height: var(--typing-height); min-height: 0; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
 .studio-editor[data-typing] :is(.ed-top, .ed-rail, .ed-tools, .ed-strip, .ed-original-tools, .ed-hint, .ed-step, .ed-tabs, .ed-foot) { display: none; }
 .studio-editor[data-typing] .ed-work { display: flex; flex-direction: column; border: 0; }
 .studio-editor[data-typing] .ed-canvas { flex: 0 0 48%; padding-block: 8px; }

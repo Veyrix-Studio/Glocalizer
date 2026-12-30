@@ -65,6 +65,7 @@ export default function WorkflowStack({ copy, reduceMotion }: { copy: (typeof la
   // 화면이 카드보다 낮으면 쌓지 않고 이어서 보여 준다.
   const [flat, setFlat] = useState(false)
   const rootRef = useRef<HTMLElement>(null)
+  const screenRef = useRef<HTMLElement>(null)
   const still = reduceMotion || flat
 
   const boxes = useCallback(() => {
@@ -82,11 +83,13 @@ export default function WorkflowStack({ copy, reduceMotion }: { copy: (typeof la
       const wide = window.matchMedia(WIDE).matches
       const items = boxes()
       const header = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 72
-      const height = items[0]?.offsetHeight ?? 0
+      const height = (wide ? parseFloat(getComputedStyle(root).getPropertyValue('--flow-full')) : items[0]?.offsetHeight) || 0
       // 휴대폰에서는 하단 버튼이 가리는 만큼 뺀다. 버튼 위의 옅어지는 부분은 겹쳐도 글이 읽힌다.
       const bar = document.querySelector<HTMLElement>('[data-sticky-cta] a')
       const covered = bar?.offsetParent ? bar.offsetParent.clientHeight - bar.offsetTop + 8 : 0
-      const room = window.innerHeight - header - covered
+      // 휴대폰 주소창이 접혀도 배치가 바뀌지 않게, 주소창이 있을 때의 화면 높이로 잰다.
+      const screen = screenRef.current?.offsetHeight || window.innerHeight
+      const room = screen - header - covered
       const spare = (room - height) / 2
       const top = header + (wide ? Math.max(24, spare) : Math.min(76, Math.max(12, spare)))
       root.style.setProperty('--flow-top', `${Math.round(top)}px`)
@@ -133,6 +136,7 @@ export default function WorkflowStack({ copy, reduceMotion }: { copy: (typeof la
 
   return (
     <section ref={rootRef} id="landing-flow" className="landing-section landing-flow" data-still={still} aria-labelledby="landing-flow-title">
+      <i ref={screenRef} className="landing-flow-screen" aria-hidden="true" />
       <div className="landing-heading">
         <h2 id="landing-flow-title">{copy.workflowTitle}</h2>
         <p>{copy.workflowDescription}</p>

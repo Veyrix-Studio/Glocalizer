@@ -95,7 +95,7 @@ export function AccountExportProvider({ children }: { children: ReactNode }) {
     <AccountExportContext.Provider value={value}>
       {children}
       {busy && pathname !== '/account' && (
-        <div role="status" aria-live="polite" className="fixed bottom-[calc(16px+env(safe-area-inset-bottom))] right-4 z-50 flex max-w-[calc(100vw-2rem)] items-start gap-3 rounded-panel border border-line bg-card px-4 py-3 shadow-lg sm:max-w-sm">
+        <div role="status" aria-live="polite" className="fixed bottom-[calc(16px+env(safe-area-inset-bottom))] right-[calc(16px+env(safe-area-inset-right))] z-50 flex max-w-[calc(100vw-2rem)] items-start gap-3 rounded-panel border border-line bg-card px-4 py-3 shadow-lg sm:max-w-sm">
           <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-brand-dark" />
           <div className="min-w-0">
             <p className="text-sm font-bold text-ink">{progressLabel}</p>

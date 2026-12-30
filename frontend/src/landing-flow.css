@@ -1,5 +1,7 @@
 /* 랜딩 "이모티콘 작업 과정" (components/landing/WorkflowStack): 정사각형이 쌓이고 설명만 바뀐다. */
-.landing-flow { --flow-gap: 300px; --flow-size: 540px; }
+/* --flow-full은 쌓을 때의 크기다. 쌓을지는 늘 이 값으로 정한다. 줄어든 크기로 정하면 커졌다 작아지기를 되풀이한다. */
+.landing-flow { --flow-gap: 300px; --flow-full: 540px; --flow-size: var(--flow-full); }
+.landing-flow-screen { position: fixed; top: 0; width: 0; height: 100svh; visibility: hidden; pointer-events: none; }
 .landing-flow-card { position: relative; }
 .landing-flow-card > div { height: 100%; overflow: hidden; border-radius: 9%; }
 .landing-flow-card :is(video, div > img[width='720']) { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -42,7 +44,7 @@
   .landing-flow[data-still='true'] .landing-flow-list { grid-template-rows: none; column-gap: 56px; row-gap: 24px; max-width: 860px; margin-inline: auto; }
 }
 @media (min-width: 1001px) and (max-width: 1250px) {
-  .landing-flow { --flow-size: 460px; grid-template-columns: minmax(0, 1fr) calc(var(--flow-size) + 268px); gap: 32px; }
+  .landing-flow { --flow-full: 460px; grid-template-columns: minmax(0, 1fr) calc(var(--flow-size) + 268px); gap: 32px; }
   .landing-flow-list { column-gap: 32px; }
   .landing-flow .landing-heading h2 { font-size: 30px; }
   .landing-flow-text h3 { font-size: 24px; }

@@ -28,7 +28,7 @@ export default function StickyCta({ heroRef, endingRef, label }: {
     <div data-sticky-cta={visible} className={`pointer-events-none fixed inset-x-0 bottom-0 z-40 transition-[opacity,translate,visibility] duration-300 motion-reduce:transition-none md:hidden ${visible ? 'visible translate-y-0 opacity-100' : 'invisible translate-y-4 opacity-0'}`}>
       {/* 흐림을 따로 깐 층에만 mask를 걸어, 위쪽은 부드럽게 사라지고 버튼은 또렷하다. */}
       <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-card to-transparent backdrop-blur-md [mask-image:linear-gradient(to_top,#000_50%,transparent)]" />
-      <div className="relative px-4 pt-10 pb-[calc(12px+env(safe-area-inset-bottom))]">
+      <div className="relative pt-10 pr-[calc(16px+env(safe-area-inset-right))] pl-[calc(16px+env(safe-area-inset-left))] pb-[calc(12px+env(safe-area-inset-bottom))]">
         <Link to="/dashboard" className={buttonClass('primary', 'lg', 'pointer-events-auto w-full')}>{label}</Link>
       </div>
     </div>

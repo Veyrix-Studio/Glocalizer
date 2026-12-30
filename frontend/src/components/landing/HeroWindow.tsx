@@ -113,12 +113,14 @@ export default function HeroWindow({ copy, reduceMotion, onFeature }: {
 
   const jump = useCallback((feature: LandingFeature) => {
     const next = STEPS.findIndex(item => item.feature === feature)
+    // 재생 중에 지금 장면을 다시 누르면 그대로 둔다. 타이머는 다시 시작하지 않아 결과만 사라지게 된다.
+    if (playing && next === index) return
     setIndex(next)
     setTyped('')
     // 멈춘 상태에서는 고른 결과가 바로 보여야 한다.
     setApplied(!playing)
     if (!playing) setCursor(current => ({ ...current, seen: false }))
-  }, [playing])
+  }, [playing, index])
 
   const choice = (applied ? step.after : step.before) ?? step.after
   const text = step.feature === 'review' ? JAPANESE[0] : choice?.text ?? ''

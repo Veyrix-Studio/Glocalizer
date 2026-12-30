@@ -87,8 +87,8 @@ export function BatchForm({ t, rows, uploading, onChange, onAttach }: { t: Copy;
 }
 
 /** 고른 이미지를 크게 보여준다. 문구 위치는 내려받는 PNG(740×640)와 같은 비율로 계산하므로 안쪽 상자의 비율을 바꾸지 않는다. */
-export function GenerationCanvas({ t, label, image, latest, caption, captionStyle }: { t: Copy; label: string; image?: GenerationImage; latest?: GenerationImage; caption: string; captionStyle: CaptionStyle }) {
-  const pending = latest?.status === 'queued' || latest?.status === 'running'
+export function GenerationCanvas({ t, label, waiting, image, latest, caption, captionStyle }: { t: Copy; label: string; waiting: boolean; image?: GenerationImage; latest?: GenerationImage; caption: string; captionStyle: CaptionStyle }) {
+  const pending = waiting || latest?.status === 'queued' || latest?.status === 'running'
   const [vertical, horizontal] = captionStyle.anchor.split('-')
   const shift = horizontal === 'center' ? '-50%' : horizontal === 'right' ? '-100%' : '0'
   return (
@@ -96,7 +96,7 @@ export function GenerationCanvas({ t, label, image, latest, caption, captionStyl
       <div className="make-mat gen-canvas">
         <div className="gen-art" data-art>
           {pending
-            ? <p role="status" className="gen-canvas-note"><Loader2 className="animate-spin" aria-hidden="true" />{latest.status === 'queued' ? t.queued : t.aiWorking}</p>
+            ? <p role="status" className="gen-canvas-note"><Loader2 className="animate-spin" aria-hidden="true" />{latest?.status === 'queued' ? t.queued : t.aiWorking}</p>
             : image?.url ? <img src={image.url} alt={label} decoding="async" />
               : <p className="gen-canvas-note" data-failed={latest?.status === 'failed' || undefined}>{latest?.status === 'failed' ? <><AlertTriangle aria-hidden="true" />{t.failed}</> : t.missing}</p>}
           {caption && image && !pending && (

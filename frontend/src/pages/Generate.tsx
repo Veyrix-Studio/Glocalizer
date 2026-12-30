@@ -295,7 +295,7 @@ export default function Generate() {
   const failedCount = project ? selectedSlots.filter(value => !completedSlots.has(value) && !pendingSlots.has(value) && project.images.some(item => item.slot === value)).length : 0
   const stage = !project ? 'new'
     : projectStatus === 'completed' ? 'done'
-      : !project.confirmed ? pendingSlots.has(0) ? 'drawing' : completedSlots.has(0) ? 'base' : base ? 'baseFailed' : 'baseEmpty'
+      : !project.confirmed ? pendingSlots.has(0) || (!base && submitting) ? 'drawing' : completedSlots.has(0) ? 'base' : base ? 'baseFailed' : 'baseEmpty'
         : pendingSlots.size > 0 ? 'making'
           : selectedReady ? 'ready'
             : planDraft.length === 0 ? 'noPlan'
@@ -339,7 +339,7 @@ export default function Generate() {
   const batchReady = batchDraft.some(row => row.prompt.trim())
 
   const canvasView = project && <div ref={canvas} className="gen-view">
-    <GenerationCanvas t={t} label={slot === 0 ? t.base : `${t.expressions} ${slot + 1}`} image={image} latest={latest} caption={caption} captionStyle={captionStyle} />
+    <GenerationCanvas t={t} label={slot === 0 ? t.base : `${t.expressions} ${slot + 1}`} waiting={stage === 'drawing'} image={image} latest={latest} caption={caption} captionStyle={captionStyle} />
   </div>
   const captionView = project && image && <CaptionPanel
     t={t} caption={caption} captionStyle={captionStyle} status={captionSaveStatus} locked={projectStatus === 'completed'} submitting={submitting}

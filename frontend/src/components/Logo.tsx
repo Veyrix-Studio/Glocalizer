@@ -19,7 +19,7 @@ export default function Logo({ small = false }: { small?: boolean }) {
         <img
           src={logoUrl}
           alt=""
-          className="h-full w-full scale-150 object-cover object-[50%_40%]"
+          className="site-logo-mark h-full w-full scale-150 object-cover object-[50%_40%]"
         />
       </span>
       <span

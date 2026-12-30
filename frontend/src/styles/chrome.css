@@ -26,7 +26,8 @@
 .site-header-inner { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 20px; height: calc(100% - var(--notice-height)); }
 .site-header[data-signed-in] .site-header-inner { grid-template-columns: minmax(0,1fr) auto; }
 .site-header-logo { min-width: 0; }
-.dark .site-header-logo img { filter: brightness(1.6); }
+/* 원본 마크가 어두워서 다크 모드에서는 어디서나 밝게 보인다. */
+.dark .site-logo-mark { filter: brightness(1.6); }
 .site-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .site-nav { display: flex; align-items: center; gap: 20px; }
 .site-nav-entry { position: relative; display: flex; align-items: center; }

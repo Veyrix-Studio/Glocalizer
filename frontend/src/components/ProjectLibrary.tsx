@@ -32,7 +32,7 @@ export default function ProjectLibrary() {
       <PartialFailure />
       <ProjectSummary filters={filters} count={visible.length} running={0} />
       {loading && !projects.length ? <ProjectsLoading />
-        : failed.length === 2 ? <ProjectsMessage role="alert" title={tCloud.cloudListFailed} hint={studioCopy[lang].failedHint} action={<Button variant="outline" onClick={refresh}>{copy.retry}</Button>} />
+        : failed.length === 2 && !projects.length ? <ProjectsMessage role="alert" title={tCloud.cloudListFailed} hint={studioCopy[lang].failedHint} action={<Button variant="outline" onClick={refresh}>{copy.retry}</Button>} />
           : visible.length ? <ProjectGrid projects={visible} />
             : filters.filtered ? <ProjectsMessage title={copy.noMatches} action={<Button variant="outline" onClick={filters.clear}>{copy.reset}</Button>} />
               : <ProjectsMessage title={tCloud.cloudEmptyArchive} action={<Button variant="outline" onClick={() => navigate('/dashboard')}>{t.navWorkspace}</Button>} />}

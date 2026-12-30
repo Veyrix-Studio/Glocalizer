@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // 표 두 개를 흉내 내어 실제 정렬·범위·서명 규칙대로 답하고, 보낸 요청 수를 센다.
-const db = vi.hoisted(() => ({ rows: [] as Array<Record<string, unknown>>, queries: 0, signed: [] as string[][], missing: new Set<string>() }));
+const db = vi.hoisted(() => ({ rows: [] as Array<Record<string, unknown>>, queries: 0, signed: [] as string[][], missing: new Set<string>(), signFailures: 0 }));
 vi.mock('../../src/config/supabase.js', () => {
   const query = () => {
     let ids: unknown[] = [];
@@ -23,6 +23,7 @@ vi.mock('../../src/config/supabase.js', () => {
   };
   return { supabase: { from: query, storage: { from: () => ({ createSignedUrls: async (paths: string[]) => {
     db.signed.push(paths);
+    if (db.signFailures-- > 0) return { data: null, error: { message: 'storage down' } };
     return { data: paths.map(path => db.missing.has(path) ? { path, error: 'not found', signedUrl: null } : { path, error: null, signedUrl: `https://signed.example/${path}` }), error: null };
   } }) } } };
 });
@@ -33,7 +34,7 @@ const { generationWorkspace, generationWorkspaces } = await import('../../src/se
 const project = (id: string, extra = {}) => ({ id, owner_id: 'owner', prompt: 'cat', reference_path: null, deleting_at: null, ...extra }) as never;
 const image = (projectId: string, index: number, extra = {}) => ({ id: `${projectId}-${String(index).padStart(5, '0')}`, project_id: projectId, slot: index % 24, path: `${projectId}/${index}.png`, created_at: '2026-12-31', ...extra });
 
-beforeEach(() => { db.rows = []; db.queries = 0; db.signed = []; db.missing.clear(); });
+beforeEach(() => { db.rows = []; db.queries = 0; db.signed = []; db.missing.clear(); db.signFailures = 0; });
 
 describe('project list queries', () => {
   it('reads past the 1000-row limit without losing or repeating rows', async () => {
@@ -70,6 +71,14 @@ describe('project list queries', () => {
     expect(result.referenceUrl).toBe('https://signed.example/p/reference.png');
     expect(Object.keys(result)).not.toContain('deleting_at');
     for (const key of ['lease_token', 'worker_id', 'heartbeat_at', 'artifact_path', 'artifact_removed_at']) expect(result.images[1]).not.toHaveProperty(key);
+  });
+
+  it('retries a failed signing request once, then leaves the files out', async () => {
+    db.signFailures = 1;
+    expect((await createSignedUrls(['a', 'b'])).size).toBe(2);
+    db.signFailures = 2;
+    expect((await createSignedUrls(['a', 'b'])).size).toBe(0);
+    expect(db.signed).toHaveLength(4);
   });
 
   it('signs in chunks and skips repeated paths', async () => {

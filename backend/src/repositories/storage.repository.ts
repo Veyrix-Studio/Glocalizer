@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { env } from '../config/env.js';
+import { logger } from '../config/logger.js';
 import { supabase } from '../config/supabase.js';
 import { AppError } from '../errors/app-error.js';
 import { unwrapVoid } from '../utils/db-result.js';
@@ -111,7 +112,11 @@ export async function createSignedUrls(paths: string[]): Promise<Map<string, str
   const unique = [...new Set(paths)];
   const urls = new Map<string, string>();
   for (let offset = 0; offset < unique.length; offset += SIGNED_URLS_PER_REQUEST) {
-    const { data } = await supabase.storage.from(env.SUPABASE_STORAGE_BUCKET).createSignedUrls(unique.slice(offset, offset + SIGNED_URLS_PER_REQUEST), SIGNED_URL_EXPIRY_SECONDS);
+    const sign = () => supabase.storage.from(env.SUPABASE_STORAGE_BUCKET).createSignedUrls(unique.slice(offset, offset + SIGNED_URLS_PER_REQUEST), SIGNED_URL_EXPIRY_SECONDS);
+    let { data, error } = await sign();
+    // 한 번 실패하면 그림이 모두 비므로 한 번 더 받아 본다.
+    if (error) ({ data, error } = await sign());
+    if (error) logger.warn({ error: error.message, count: unique.length }, '이미지 주소를 한꺼번에 받지 못했습니다.');
     for (const item of data ?? []) if (item.path && item.signedUrl && !item.error) urls.set(item.path, item.signedUrl);
   }
   return urls;

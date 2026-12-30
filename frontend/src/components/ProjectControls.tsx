@@ -52,13 +52,14 @@ export function ProjectSummary({ filters, count, running }: { filters: Filters; 
 /** 현지화와 생성 가운데 한쪽만 불러오지 못했을 때 */
 export function PartialFailure() {
   const { lang } = useSiteLang()
-  const { failed, loading, refresh } = useProjects()
+  const { projects, failed, loading, refresh } = useProjects()
   const copy = experienceCopy[lang]
-  if (failed.length !== 1) return null
+  // 보여줄 작업이 하나도 없으면 목록 자리의 큰 안내가 대신한다.
+  if (!failed.length || (failed.length === 2 && !projects.length)) return null
   return (
     <StateNotice error className="mt-5" action={<Button variant="outline" size="sm" disabled={loading} onClick={refresh}>{copy.retry}</Button>}>
       <p>{copy.partialFailure}</p>
-      <p className="mt-1 text-sm text-sub">{copy[failed[0]]}</p>
+      <p className="mt-1 text-sm text-sub">{failed.map(kind => copy[kind]).join(', ')}</p>
     </StateNotice>
   )
 }

@@ -75,7 +75,7 @@ export default function Dashboard() {
 
   const list = !isAuthenticated ? <ProjectsMessage title={copy.loginTitle} hint={copy.loginHint} action={<Link className={buttonClass('outline')} to="/login?next=/dashboard">{t.navLogin}</Link>} />
     : loading && !projects.length ? <ProjectsLoading />
-      : failed.length === 2 ? <ProjectsMessage role="alert" title={tCloud.cloudListFailed} hint={copy.failedHint} action={<Button variant="outline" disabled={loading} onClick={refresh}>{words.retry}</Button>} />
+      : failed.length === 2 && !projects.length ? <ProjectsMessage role="alert" title={tCloud.cloudListFailed} hint={copy.failedHint} action={<Button variant="outline" disabled={loading} onClick={refresh}>{words.retry}</Button>} />
         : visible.length ? <ProjectGrid projects={visible} />
           : filters.filtered ? <ProjectsMessage title={words.noMatches} action={<Button variant="outline" onClick={filters.clear}>{words.reset}</Button>} />
             : failed.length ? null : <ProjectsMessage title={copy.emptyTitle} hint={copy.emptyHint} />

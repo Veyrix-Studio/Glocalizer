@@ -35,7 +35,66 @@
 .localize-samples button > svg { position: absolute; width: 28px; height: 28px; color: #111; }
 .localize-samples > span { aspect-ratio: 1; animation: pulse 2s ease-in-out infinite; }
 
+/* AI 문구 추천 (pages/CaptionSuggest) */
+.caption-files { display: grid; grid-template-columns: repeat(auto-fill,minmax(160px,1fr)); gap: 20px 12px; }
+.caption-files li { min-width: 0; }
+.caption-files .make-mat { aspect-ratio: 1; padding: 10%; }
+.caption-status { display: flex; align-items: flex-start; gap: 5px; font-size: 14px; font-weight: 550; line-height: 1.5; }
+.caption-status svg { width: 16px; height: 16px; flex: none; margin-top: 2.5px; }
+.caption-page [data-tone="done"] { color: var(--color-brand-dark); }
+.caption-page [data-tone="warn"] { color: var(--color-warn); }
+.caption-page [data-tone="danger"] { color: var(--color-danger); }
+
+.caption-work { display: grid; grid-template-columns: 210px minmax(0,1fr) minmax(0,1.1fr); align-items: start; gap: 32px; }
+.caption-picker { display: grid; gap: 4px; }
+.caption-picker button { display: flex; width: 100%; min-height: 64px; align-items: center; gap: 12px; padding: 6px; border-radius: var(--radius-control); text-align: start; cursor: pointer; }
+.caption-picker button:hover { background: var(--color-hover); }
+.caption-picker button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--color-brand); }
+.caption-picker .make-mat { width: 52px; height: 52px; flex: none; padding: 5px; border-radius: var(--radius-small); }
+.caption-picker button > span:last-child { min-width: 0; }
+.caption-picker b { display: block; overflow: hidden; font-size: 14px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+.caption-picker small { display: flex; align-items: center; gap: 4px; color: var(--color-sub); font-size: 13px; line-height: 1.5; }
+.caption-picker small > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.caption-picker small svg { width: 14px; height: 14px; flex: none; stroke-width: 2.6; }
+.caption-preview { aspect-ratio: 1; padding: 8%; border-radius: var(--radius-panel); }
+.caption-preview > span { position: absolute; right: 12px; left: 12px; width: fit-content; max-width: calc(100% - 24px); margin-inline: auto; padding: 4px 14px; border-radius: var(--radius-badge); background: #111; color: #fff; font-weight: 650; text-align: center; overflow-wrap: anywhere; }
+.caption-preview > span[data-anchor="top"] { top: 4%; }
+.caption-preview > span[data-anchor="bottom"] { bottom: 4%; }
+.caption-choose { display: grid; gap: 28px; }
+.caption-candidates { display: grid; gap: 8px; margin-top: 10px; }
+.caption-choose .ui-input { margin-top: 10px; }
+.caption-position { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.caption-failed { display: grid; justify-items: start; gap: 12px; }
+.caption-analysis { padding-top: 20px; border-top: 1px solid var(--color-line); }
+.caption-analysis dl { display: grid; gap: 6px; margin-top: 8px; font-size: 14px; line-height: 1.6; }
+.caption-analysis dl > div { display: grid; grid-template-columns: 76px minmax(0,1fr); gap: 8px; }
+.caption-analysis dt { color: var(--color-sub); }
+
+.caption-review { border-top: 1px solid var(--color-line); }
+.caption-review li { display: grid; grid-template-columns: 72px minmax(0,1fr) auto; align-items: center; gap: 16px; padding-block: 14px; border-bottom: 1px solid var(--color-line); }
+.caption-review li:last-child { border-bottom: 0; }
+.caption-review + .make-actions { margin-top: 0; }
+.caption-review .make-mat { width: 72px; height: 72px; padding: 6px; border-radius: var(--radius-small); }
+.caption-review b { display: block; font-size: 17px; font-weight: 650; overflow-wrap: anywhere; }
+.caption-review small { display: block; overflow: hidden; color: var(--color-sub); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.caption-review .caption-status { margin-top: 4px; }
+.caption-review li > div:last-child { display: flex; gap: 8px; }
+
+@media (max-width: 1000px) {
+  .caption-work { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 24px; }
+  /* 이모티콘 목록은 위에서 옆으로 넘긴다. */
+  .caption-picker { display: flex; grid-column: 1 / -1; gap: 8px; margin-inline: -28px; padding: 3px 28px; overflow-x: auto; scrollbar-width: none; }
+  .caption-picker li { width: 200px; flex: none; }
+}
 @media (max-width: 680px) {
+  .caption-files { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .caption-work { grid-template-columns: minmax(0,1fr); }
+  .caption-picker { margin-inline: -16px; padding-inline: 16px; }
+  .caption-picker li { width: 172px; }
+  .caption-preview { width: 100%; max-width: 280px; margin-inline: auto; }
+  .caption-review li { grid-template-columns: 56px minmax(0,1fr); gap: 10px 14px; }
+  .caption-review .make-mat { width: 56px; height: 56px; }
+  .caption-review li > div:last-child { grid-column: 2; flex-wrap: wrap; }
   .localize-files { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px 8px; }
   .localize-persona { grid-template-columns: minmax(0,1fr); }
   .localize-samples { grid-template-columns: repeat(2,minmax(0,1fr)); }

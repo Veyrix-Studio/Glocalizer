@@ -45,7 +45,7 @@
 .make-options { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,220px),1fr)); gap: 10px; }
 .make-option { display: flex; width: 100%; min-width: 0; min-height: 60px; align-items: center; gap: 12px; padding: 10px 16px; border-radius: var(--radius-control); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-line); font-size: 16px; text-align: start; cursor: pointer; transition: background-color .15s ease; }
 .make-option:hover:enabled { background: var(--color-hover); }
-.make-option > span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.make-option > span:not(.make-badge) { min-width: 0; flex: 1; overflow-wrap: anywhere; }
 .make-option small { display: block; color: var(--color-sub); font-size: 14px; }
 .make-option > svg { width: 20px; height: 20px; flex: none; color: var(--color-brand-dark); stroke-width: 2.6; visibility: hidden; }
 .make-option[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--color-brand); font-weight: 650; }

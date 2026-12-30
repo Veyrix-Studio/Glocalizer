@@ -1,7 +1,7 @@
 import { RequestError, requestErrorMessage } from '../lib/requestError'
-import { Camera, Check, ChevronRight, Download, FileText, Loader2, Mail, ShieldCheck } from 'lucide-react'
+import { Camera, Check, ChevronRight, CreditCard, Download, FileText, Loader2, LockKeyhole, Mail, Settings2, ShieldCheck, UserRound } from 'lucide-react'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import AccountSummaryCard from '../components/AccountSummaryCard'
 import DataExportCard from '../components/DataExportCard'
 import DefaultTargetLanguages from '../components/DefaultTargetLanguages'
@@ -28,9 +28,16 @@ const NAME_MAX_LENGTH = 30
 const PHOTO_MAX_BYTES = 10 * 1024 * 1024
 const PHOTO_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 const PHOTO_EDGE = 512
-// 화면에 그룹이 놓인 순서. 바로가기 칩과 스크롤 위치 추적이 함께 써서 순서가 어긋나지 않는다.
+// 왼쪽 목록의 순서. 주소의 #security 같은 이름이기도 하다.
 const ACCOUNT_GROUPS = ['profile', 'plan', 'security', 'preferences', 'privacy'] as const
 type AccountGroup = (typeof ACCOUNT_GROUPS)[number]
+const GROUP_ICONS = { profile: UserRound, plan: CreditCard, security: LockKeyhole, preferences: Settings2, privacy: ShieldCheck }
+
+/** 주소에 맞는 묶음. 본문 바로가기(#main-content)처럼 묶음이 아닌 주소면 null이라 보던 묶음을 그대로 둔다. */
+function groupFromHash(hash: string): AccountGroup | null {
+  if (!hash) return 'profile'
+  return ACCOUNT_GROUPS.find(id => id === hash.slice(1)) ?? null
+}
 
 /** 정사각형으로 가운데를 잘라 줄인 뒤 data URL로 만든다. 서버가 한 번 더 256px WebP로 재인코딩한다. */
 async function toAvatarDataUrl(file: File): Promise<string> {
@@ -78,51 +85,34 @@ export default function Account() {
   const backup = useAccountExport()
   const [deletingAccount, setDeletingAccount] = useState(false)
   const [emailAlertsSaving, setEmailAlertsSaving] = useState(false)
-  const [activeSection, setActiveSection] = useState<string>('profile')
-  const quickNavRef = useRef<HTMLElement>(null)
-  const [quickNavStuck, setQuickNavStuck] = useState(false)
-  // 사용자 정보가 늦게 오면 첫 렌더에는 섹션이 없으므로, 화면이 그려진 뒤 다시 연결한다.
-  const pageReady = Boolean(isAuthenticated && user)
+  const { hash } = useLocation()
+  const hashGroup = groupFromHash(hash)
+  const [shownGroup, setShownGroup] = useState<AccountGroup>(hashGroup ?? 'profile')
+  if (hashGroup && hashGroup !== shownGroup) setShownGroup(hashGroup)
+  const navRef = useRef<HTMLElement>(null)
+  const openedGroup = useRef(shownGroup)
 
   useEffect(() => {
     if (isAuthenticated) void refreshUser()
   }, [isAuthenticated, refreshUser])
 
+  // 묶음을 바꾸면 새 묶음의 처음부터 보여 준다. 처음 열 때는 브라우저가 정한 위치를 건드리지 않는다.
   useEffect(() => {
-    const sections = ACCOUNT_GROUPS
-      .map(id => document.getElementById(id))
-      .filter((section): section is HTMLElement => section !== null)
-    const observer = new IntersectionObserver(entries => {
-      const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
-      if (visible) setActiveSection(visible.target.id)
-    }, { rootMargin: '-25% 0px -60%', threshold: 0 })
-    sections.forEach(section => observer.observe(section))
-    return () => observer.disconnect()
-  }, [pageReady])
+    if (openedGroup.current === shownGroup) return
+    openedGroup.current = shownGroup
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [shownGroup])
 
-  // 바로가기 칩은 헤더 아래에 붙어 따라온다. 붙어 있는 동안에만 아래 경계선을 보여 주려고 위치를 확인한다.
+  // 좁은 화면의 가로 목록에서 고른 묶음이 화면 밖에 있으면 보이는 곳으로 옮긴다.
+  const pageReady = Boolean(isAuthenticated && user)
   useEffect(() => {
-    const nav = quickNavRef.current
-    if (!nav) return
-    let frame = 0
-    const update = () => {
-      frame = 0
-      const stickyTop = parseFloat(getComputedStyle(nav).top) || 0
-      setQuickNavStuck(nav.getBoundingClientRect().top <= stickyTop + 0.5 && window.scrollY > 0)
-    }
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
-    update()
-    window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
-    }
-  }, [pageReady])
+    const nav = navRef.current
+    const current = nav?.querySelector<HTMLElement>('[aria-current]')
+    if (nav && current) nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2
+  }, [shownGroup, pageReady])
 
   if (checkingSession && !user) return <main id="main-content" tabIndex={-1} role="status" className="ui-recovery-page">{experienceCopy[lang].loading}</main>
-  if (!isAuthenticated || !user) return <Navigate to={enteredAuthenticated.current ? '/' : '/login?next=/account'} replace />
+  if (!isAuthenticated || !user) return <Navigate to={enteredAuthenticated.current ? '/' : `/login?next=/account${encodeURIComponent(hash)}`} replace />
 
   const shownName = editing ? name : user.name ?? ''
   const shownAvatar = avatar === undefined ? user.avatarUrl : avatar
@@ -288,11 +278,6 @@ export default function Account() {
     ['otherSessionsSignedOut', tAccount.accountEmailTypeSessions],
   ]
 
-  const jumpToSection = (id: AccountGroup) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    setActiveSection(id)
-  }
-
   const groupLabels: Record<AccountGroup, string> = {
     profile: tAccount.accountNavProfile,
     plan: tAccount.accountNavPlan,
@@ -300,25 +285,25 @@ export default function Account() {
     preferences: tAccount.accountNavPreferences,
     privacy: tAccount.accountNavPrivacy,
   }
-  const groupTitle = (id: AccountGroup) => <h2 id={`${id}-group-title`} className="account-group-title">{groupLabels[id]}</h2>
-  const groupClass = 'account-group account-anchor'
+  // 묶음은 숨기기만 하고 없애지 않는다. 다른 묶음을 보고 와도 쓰던 입력이 남아 있어야 한다.
+  const panel = (id: AccountGroup) => ({ id: `account-${id}`, className: 'account-panel', hidden: shownGroup !== id, 'aria-labelledby': `account-${id}-title` })
+  const groupTitle = (id: AccountGroup) => <h2 id={`account-${id}-title`}>{groupLabels[id]}</h2>
 
   return (
-    <div className="studio-account min-h-screen bg-card">
-      <main id="main-content" tabIndex={-1} className="layout-app py-10 sm:py-16">
-        {/* 패널 폭(max-w-2xl)이 layout-app(880px)보다 좁아 왼쪽에 붙지 않도록 가운데에 둔다. */}
-        <div className="mx-auto max-w-2xl">
-        <SessionNotice />
-        <h1 className="page-title mt-3">{tAccount.accountTitle}</h1>
-        <p className="mt-3 text-base text-sub">{tAccount.accountDesc}</p>
-        <nav ref={quickNavRef} data-stuck={quickNavStuck} aria-label={tAccount.accountQuickNavLabel} className="account-quick-nav -mx-4 flex max-w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 sm:mx-0 sm:max-w-2xl sm:px-0">
-          {ACCOUNT_GROUPS.map(id => (
-            <button key={id} type="button" onClick={() => jumpToSection(id)} aria-current={activeSection === id ? 'true' : undefined} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold transition-colors ${activeSection === id ? 'bg-track text-ink' : 'text-sub hover:bg-hover hover:text-ink'}`}>
-              {groupLabels[id]}
-            </button>
-          ))}
+    <div className="min-h-screen bg-card">
+      <main id="main-content" tabIndex={-1} className="account">
+        <div className="account-heading">
+          <SessionNotice />
+          <h1 className="page-title">{tAccount.accountTitle}</h1>
+        </div>
+        <nav ref={navRef} aria-label={tAccount.accountNavLabel} className="account-nav">
+          {ACCOUNT_GROUPS.map(id => {
+            const Icon = GROUP_ICONS[id]
+            return <Link key={id} to={{ hash: id }} aria-current={shownGroup === id ? 'page' : undefined}><Icon aria-hidden="true" />{groupLabels[id]}</Link>
+          })}
         </nav>
-        <section id="profile" className={groupClass} aria-labelledby="profile-group-title">
+        <div className="account-main">
+        <section {...panel('profile')}>
         {groupTitle('profile')}
         <form onSubmit={onSubmit} className="mt-6 max-w-2xl rounded-panel border border-line bg-card p-6 sm:p-8" aria-label={tAccount.accountTitle}>
           <div className="flex items-start justify-between gap-4">
@@ -447,7 +432,7 @@ export default function Account() {
         <AccountSummaryCard />
         </section>
 
-        <section id="plan" className={groupClass} aria-labelledby="plan-group-title">
+        <section {...panel('plan')}>
         {groupTitle('plan')}
         <section className="mt-6 max-w-2xl rounded-panel border border-line bg-card p-6 sm:p-8" aria-label={tAccount.accountPlanTitle}>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -472,7 +457,7 @@ export default function Account() {
         <PaymentHistoryCard />
         </section>
 
-        <section id="security" className={groupClass} aria-labelledby="security-group-title">
+        <section {...panel('security')}>
         {groupTitle('security')}
         {user.hasPassword && (
           <section className="mt-6 max-w-2xl rounded-panel border border-line bg-card p-6 sm:p-8" aria-label={tAccount.accountPasswordTitle}>
@@ -600,7 +585,7 @@ export default function Account() {
         </section>
 
 
-        <section id="preferences" className={groupClass} aria-labelledby="preferences-group-title">
+        <section {...panel('preferences')}>
         {groupTitle('preferences')}
         <section className="mt-6 max-w-2xl rounded-panel border border-line bg-card p-6 sm:p-8" aria-label={tAccount.accountThemeTitle}>
           <div className="flex items-center justify-between gap-4 border-b border-line pb-5">
@@ -630,7 +615,7 @@ export default function Account() {
         </section>
         </section>
 
-        <section id="privacy" className={groupClass} aria-labelledby="privacy-group-title">
+        <section {...panel('privacy')}>
         {groupTitle('privacy')}
         <section className="mt-6 max-w-2xl rounded-panel border border-line bg-card p-6 sm:p-8" aria-label={tAccount.accountPolicyTitle}>
           <h2 className="text-lg font-extrabold text-ink">{tAccount.accountPolicyTitle}</h2>

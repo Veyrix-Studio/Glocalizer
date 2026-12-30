@@ -60,7 +60,7 @@ const copy = {
   accountPasswordMismatch: ['새 비밀번호가 일치하지 않아요.', "New passwords don't match.", '新しいパスワードが一致しません。', '两次输入的新密码不一致。'],
   accountPasswordSuccess: ['비밀번호를 변경했어요.', 'Password updated.', 'パスワードを変更しました。', '密码已更新。'],
   accountPasswordFailed: ['비밀번호 변경에 실패했어요. 잠시 후 다시 시도해주세요.', "Couldn't update your password. Please try again in a moment.", 'パスワードを変更できませんでした。しばらくしてから再試行してください。', '密码更新失败，请稍后重试。'],
-  accountQuickNavLabel: ['설정 빠른 이동', 'Settings quick navigation', '設定のクイックナビゲーション', '设置快速导航'],
+  accountNavLabel: ['설정 목록', 'Settings sections', '設定の一覧', '设置列表'],
   accountNavProfile: ['프로필', 'Profile', 'プロフィール', '个人资料'],
   accountNavSecurity: ['보안', 'Security', 'セキュリティ', '安全'],
   accountNavPreferences: ['환경설정', 'Preferences', '環境設定', '偏好设置'],

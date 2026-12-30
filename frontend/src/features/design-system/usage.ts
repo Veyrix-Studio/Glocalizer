@@ -85,9 +85,9 @@ export const fontWeights = merge(
 ).sort((a, b) => Number(a.value) - Number(b.value))
 
 /* ── 모서리·그림자·폭 ── */
-const ROUNDED_PX: Record<string, string> = { control: '6px', panel: '8px', dialog: '12px', badge: '4px', '': '4px', sm: '4px', md: '6px', lg: '8px', full: '원형' }
+const ROUNDED_PX: Record<string, string> = { '': '4px', sm: '4px', md: '9px', lg: '12px', full: '원형' }
 const roundedValue = (name: string) => ROUNDED_PX[name] ?? name.replace(/^\[|\]$/g, '')
-const RADIUS_TOKENS = ['control', 'panel', 'dialog', 'badge']
+const RADIUS_TOKENS = ['small', 'control', 'thumb', 'panel', 'dialog', 'badge']
 export const radiusTokens = RADIUS_TOKENS.map(name => ({
   name,
   count: countIn(new RegExp(`\\brounded-${name}\\b`, 'g'), tsxFiles).total + countIn(new RegExp(`var\\(--radius-${name}\\)`, 'g'), cssFiles).total,
@@ -116,12 +116,4 @@ export const componentFiles = tsxFiles
   .filter(path => /^(components|features)\//.test(path))
   .map(path => ({ path, name: baseName(path) }))
 
-const outsideButton = tsxFiles.filter(file => file.path !== 'components/Button.tsx')
-export const sharedButtons = jsxUse('Button')
-export const rawButtons = countIn(/<button\b/g, outsideButton)
-export const selectedStyles = countIn(/border-brand bg-card/g, tsxFiles)
-export const switches = countIn(/role="switch"/g, tsxFiles)
-export const cardStyles = tally(/rounded-panel border border-(?:gray-\d+(?:\/70)?|line) bg-(?:white|card)(?: p-\d+)?(?=[\s"'`])/g, tsxFiles, match => match[0])
 export const sharedInputs = countIn(/\bui-input\b/g, tsxFiles)
-export const allInputs = countIn(/<(?:input|select|textarea)\b/g, tsxFiles)
-export const sparkles = countIn(/\bSparkles\b/g, tsxFiles)

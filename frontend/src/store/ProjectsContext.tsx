@@ -57,6 +57,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   // 저장이 막힌 브라우저에서도 이번 방문 동안은 읽은 소식을 기억한다.
   const readThisVisit = useRef<{ userId: string; ids: ReadonlySet<string> } | null>(null)
   const requestedAt = useRef(0)
+  const inFlight = useRef(false)
   const openLock = useRef(false)
   const tokenRef = useRef(token)
   tokenRef.current = token
@@ -84,6 +85,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
     if (!token || !userId) { setLoading(false); return }
     setLoading(true)
     requestedAt.current = Date.now()
+    inFlight.current = true
     void Promise.allSettled([listCloudProjects(), generationRequest<{ projects: GenerationProject[] }>(token, '/projects')])
       .then(([cloud, generation]) => {
         if (!active) return
@@ -99,7 +101,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
           const known = loadRead(userId) ?? (visit?.userId === userId ? [...visit.ids] : null)
           rememberRead(userId, new Set(known ? ids.filter(id => known.includes(id)) : ids))
         }
-      }).finally(() => { if (active) setLoading(false) })
+      }).finally(() => { if (active) { inFlight.current = false; setLoading(false) } })
     return () => { active = false }
   }, [token, userId, tick, rememberRead])
 
@@ -120,12 +122,13 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   // 화면을 옮기거나 다시 돌아왔을 때. 목록 화면이 아니면 오래된 값일 때만 새로 받는다.
   useEffect(() => {
     if (!token) return
-    const refreshIfNeeded = (onReturn: boolean) => {
+    const refreshIfNeeded = () => {
       const age = Date.now() - requestedAt.current
-      if (inLibrary ? onReturn || age > 1000 : age > BACKGROUND_STALE_MS) refresh()
+      // 창으로 돌아오면 focus와 visibilitychange가 잇달아 온다. 한 번만 받는다.
+      if (age > (inLibrary ? 1000 : BACKGROUND_STALE_MS)) refresh()
     }
-    refreshIfNeeded(false)
-    const onVisible = () => { if (document.visibilityState === 'visible') refreshIfNeeded(true) }
+    refreshIfNeeded()
+    const onVisible = () => { if (document.visibilityState === 'visible') refreshIfNeeded() }
     window.addEventListener('focus', onVisible)
     document.addEventListener('visibilitychange', onVisible)
     return () => { window.removeEventListener('focus', onVisible); document.removeEventListener('visibilitychange', onVisible) }
@@ -138,7 +141,8 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!token || !running) return
     const interval = window.setInterval(() => {
-      if (document.visibilityState === 'visible') refresh()
+      // 받는 중에 다시 부르면 앞 결과를 버리게 된다. 느린 연결에서는 목록이 영영 바뀌지 않는다.
+      if (document.visibilityState === 'visible' && !inFlight.current) refresh()
     }, inLibrary ? LIBRARY_POLL_MS : BACKGROUND_POLL_MS)
     return () => window.clearInterval(interval)
   }, [token, running, inLibrary, refresh])

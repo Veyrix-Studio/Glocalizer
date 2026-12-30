@@ -23,12 +23,12 @@
 .project-card-mat > .ui-progress { position: absolute; inset: auto 14px 14px; background: rgb(0 0 0 / .12); }
 .project-card-opening { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(255 255 255 / .7); color: #111; }
 .project-card-title { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
-.project-card h3 { min-width: 0; flex: 1; font-size: 16px; font-weight: 650; line-height: 1.4; }
-.project-card h3 button { display: block; width: 100%; overflow: hidden; font: inherit; text-align: start; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
-.project-card h3 button::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-thumb); }
-.project-card h3 button:disabled { cursor: wait; }
-.project-card h3 button:focus-visible { outline: 0; }
-.project-card h3 button:focus-visible::after { outline: 2px solid var(--color-ink); outline-offset: 4px; }
+.project-card h2 { min-width: 0; flex: 1; font-size: 16px; font-weight: 650; line-height: 1.4; }
+.project-card h2 button { display: block; width: 100%; overflow: hidden; font: inherit; text-align: start; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.project-card h2 button::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-thumb); }
+.project-card h2 button:disabled { cursor: wait; }
+.project-card h2 button:focus-visible { outline: 0; }
+.project-card h2 button:focus-visible::after { outline: 2px solid var(--color-ink); outline-offset: 4px; }
 .project-card-menu { position: relative; z-index: 1; flex: none; margin-inline-end: -8px; }
 .project-card-menu:has([aria-expanded="true"]) { z-index: 3; }
 .project-card-menu > .site-icon-button { color: var(--color-sub); }

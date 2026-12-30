@@ -93,7 +93,7 @@ function Card({ project, busy, opening, onOpen, onAction }: { project: LibraryPr
       </div>
       <div className="project-card-title">
         {/* 카드 전체가 눌린다. 버튼의 누르는 자리를 카드 크기로 넓혔다. */}
-        <h3 title={project.name}><button type="button" disabled={busy} onClick={onOpen}>{project.name}</button></h3>
+        <h2 title={project.name}><button type="button" disabled={busy} onClick={onOpen}>{project.name}</button></h2>
         <CardMenu project={project} disabled={busy} onAction={onAction} />
       </div>
       <p className="project-card-status" data-state={state}>

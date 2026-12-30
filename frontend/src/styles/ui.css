@@ -46,7 +46,6 @@ select.ui-input { appearance: none; padding-right: 40px; background-image: url("
 .workflow-steps > li > span { font-variant-numeric: tabular-nums; }
 .workflow-steps [aria-current="step"] { color: var(--color-ink); font-weight: 650; }
 .workflow-steps [data-complete="true"] { color: var(--color-brand-dark); }
-.studio-not-found .not-found-code { color: var(--color-sub); font-size: clamp(64px,12vw,100px); }
 @media (max-width:767px) {
   .state-notice { flex-wrap: wrap; }
   .state-notice > .studio-button { margin-left: 30px; }

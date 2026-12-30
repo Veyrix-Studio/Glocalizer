@@ -1,6 +1,16 @@
 import type { SiteLang } from './translations'
 
 const copy = {
+  resultDownloadAll: ['모두 내려받기 (ZIP)', 'Download all (ZIP)', 'すべてダウンロード (ZIP)', '全部下载 (ZIP)'],
+  resultLanguage: ['볼 언어', 'Language to view', '表示する言語', '查看语言'],
+  resultCleanupHint: ['{n}개 이미지에 원래 글자가 남아 있을 수 있어요. 그림 아래 안내를 눌러 확인해 주세요.', '{n} image(s) may still show the original text. Select the note under each image to check.', '{n}枚の画像に元の文字が残っているかもしれません。画像の下の案内を押して確認してください。', '有 {n} 张图片可能还留有原文字。请点击图片下方的提示确认。'],
+  resultReviewHint: ['출시하기 전에 OGQ 규격에 맞는지 확인해 보세요.', 'Before you release, check that your images meet the OGQ specs.', 'リリース前に、OGQの規格に合っているか確認しましょう。', '发布前，请检查图片是否符合 OGQ 规格。'],
+  sharedIntro: ['작가가 공유한 이모티콘 완성본이에요. 그림을 누르면 크게 볼 수 있어요.', 'Finished emoticons shared by their creator. Select an image to enlarge it.', '作家が共有した完成版のスタンプです。画像を押すと拡大できます。', '这是作者分享的表情包成品。点击图片可以放大查看。'],
+  sharedImages: ['이모티콘', 'Emoticons', 'スタンプ', '表情包'],
+  sharedAboutHint: ['Glocalizer는 이모티콘을 만들고 여러 언어로 바꾸는 서비스예요.', 'Glocalizer helps creators make emoticons and localize them into other languages.', 'Glocalizerは、スタンプを作ってほかの言語に変えられるサービスです。', 'Glocalizer 是制作表情包并转换成多种语言的服务。'],
+  sharedMissingTitle: ['이 링크는 찾을 수 없어요', 'We couldn’t find this link', 'このリンクは見つかりません', '找不到这个链接'],
+  sharedMissingDesc: ['꺼졌거나 잘못된 링크일 수 있어요.', 'It may be turned off or incorrect.', '無効になったか、間違ったリンクの可能性があります。', '链接可能已关闭或有误。'],
+  sharedAbout: ['서비스 소개 보기', 'See what Glocalizer does', 'サービス紹介を見る', '查看服务介绍'],
   reviewPickProjectTitle: ['검토할 프로젝트를 복수 선택하세요', 'Choose multiple projects to review', 'レビューするプロジェクトを複数選択', '选择多个要检查的项目'],
   reviewPickProjectDesc: ['완료된 현지화 프로젝트와 생성 프로젝트를 함께 선택해 OGQ 기준으로 검수해요.', 'Select finished localization and generation projects together for an OGQ spec review.', '完了したローカライズと生成プロジェクトをまとめてOGQ基準で確認します。', '同时选择已完成的本地化和生成项目，按 OGQ 标准检查。'],
   reviewProjectsLoading: ['검토 가능한 프로젝트를 불러오는 중...', 'Loading projects available for review...', 'レビュー可能なプロジェクトを読み込み中...', '正在加载可检查的项目...'],

@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react'
-import { Download, Loader2 } from 'lucide-react'
+import { useState } from 'react'
+import { Bell, Download, Ellipsis } from 'lucide-react'
 import AILocalizationBadge from '../../components/AILocalizationBadge'
 import { AccountCard, CardLoadFailed, CardSkeleton } from '../../components/AccountCard'
 import Button from '../../components/Button'
+import { RangeRow, Segment, Toggle } from '../../components/editor/controls'
 import LanguagePicker from '../../components/LanguagePicker'
 import Logo from '../../components/Logo'
 import Modal from '../../components/Modal'
@@ -13,7 +14,7 @@ import WorkflowSteps from '../../components/WorkflowSteps'
 import { qaCopy } from '../../i18n/qa'
 import SeverityBadge, { VerdictBadge } from '../qa/SeverityBadge'
 import { Measured, Section, Specimen } from './parts'
-import { allInputs, cardStyles, componentFiles, importers, jsxUse, rawButtons, selectedStyles, sharedButtons, sharedInputs, switches } from './usage'
+import { componentFiles, importers, jsxUse, sharedInputs } from './usage'
 
 const BUTTON_VARIANTS = ['primary', 'secondary', 'outline', 'ghost', 'danger'] as const
 const BUTTON_SIZES = ['xs', 'sm', 'md', 'lg'] as const
@@ -25,7 +26,7 @@ function from(path: string, name = path.split('/').at(-1)!) {
 
 function ButtonSpecimen() {
   return (
-    <Specimen title="버튼" source={from('components/Button')} issue="xs, sm, md는 이름이 다르지만 높이가 모두 같고, 좌우 여백과 글자 크기만 다릅니다.">
+    <Specimen title="버튼" source={from('components/Button')}>
       <div className="ds-stack">
         {BUTTON_VARIANTS.map(variant => (
           <div key={variant} className="ds-row">
@@ -71,6 +72,34 @@ function OverlaySpecimens() {
   )
 }
 
+function ControlSpecimens() {
+  const [view, setView] = useState('auto')
+  const [on, setOn] = useState(true)
+  const [size, setSize] = useState(28)
+  return (
+    <>
+      <Specimen title="하나만 고르기" source="components/editor/controls.tsx의 Segment">
+        <Segment label="보기 방식 견본" value={view} onPick={setView} options={[['original', '원본'], ['auto', '자동'], ['edit', '편집']]} />
+      </Specimen>
+      <Specimen title="스위치와 슬라이더" source="components/editor/controls.tsx의 Toggle, RangeRow">
+        <div className="ds-stack">
+          <div className="ds-row">글자 테두리<Toggle label="글자 테두리 견본" on={on} onToggle={() => setOn(value => !value)} /></div>
+          <RangeRow label="글자 크기" min={10} max={96} value={size} onBegin={noop} onLive={setSize} />
+        </div>
+      </Specimen>
+      <Specimen title="아이콘 버튼과 진행 막대" source="styles/chrome.css의 .site-icon-button, styles/ui.css의 .ui-progress">
+        <div className="ds-stack">
+          <div className="ds-row">
+            <button type="button" className="site-icon-button" aria-label="알림 견본"><Bell aria-hidden="true" /></button>
+            <button type="button" className="site-icon-button" aria-label="메뉴 견본"><Ellipsis aria-hidden="true" /></button>
+          </div>
+          <span className="ui-progress"><i style={{ width: '40%' }} /></span>
+        </div>
+      </Specimen>
+    </>
+  )
+}
+
 export function ComponentSection() {
   const copy = qaCopy('ko')
   return (
@@ -86,7 +115,7 @@ export function ComponentSection() {
       <Specimen title="작업 단계" source={from('components/WorkflowSteps')}>
         <WorkflowSteps steps={['캐릭터 만들기', '구성 확인', '이미지 생성']} current={1} />
       </Specimen>
-      <Specimen title="배지" source="AILocalizationBadge, UploadSpecBadge, SeverityBadge" issue="나란히 놓이는 배지인데 모서리, 여백, 테두리 색이 서로 다릅니다.">
+      <Specimen title="배지" source="AILocalizationBadge, UploadSpecBadge, SeverityBadge">
         <div className="ds-row">
           <AILocalizationBadge />
           <UploadSpecBadge />
@@ -102,10 +131,11 @@ export function ComponentSection() {
           <label>정렬<select className="ui-input" defaultValue="recent"><option value="recent">최근 작업순</option><option value="name">이름순</option></select></label>
         </div>
       </Specimen>
+      <ControlSpecimens />
       <Specimen title="언어 선택" source={`${from('components/LanguagePicker')}. 여기서 바꾸면 사이트 언어도 바뀝니다.`}>
         <LanguagePicker />
       </Specimen>
-      <Specimen title="설정 카드" source={from('components/AccountCard')} issue="이름은 설정 화면용이지만, 제목과 내용을 담는 공용 카드로는 유일합니다.">
+      <Specimen title="설정 카드" source={from('components/AccountCard')}>
         <div className="ds-columns">
           <AccountCard title="최근 로그인" description="불러오는 중일 때의 모습입니다."><CardSkeleton label="불러오는 중" /></AccountCard>
           <AccountCard title="결제 내역" description="불러오지 못했을 때의 모습입니다."><CardLoadFailed onRetry={noop} /></AccountCard>
@@ -114,171 +144,6 @@ export function ComponentSection() {
       <Specimen title="로고와 글자 링크" source="components/Logo.tsx, styles/ui.css의 .ui-link">
         <div className="ds-row"><Logo /><Logo small /><a className="ui-link" href="#components">자세히 보기</a></div>
       </Specimen>
-    </Section>
-  )
-}
-
-/** 에디터 안에서만 적용되는 CSS(버튼 색, 모바일 최소 높이)가 견본에도 똑같이 걸리게 한다. */
-function Context({ source, children }: { source: string; children: ReactNode }) {
-  return <div className={source.startsWith('Editor') ? 'studio-editor' : undefined}>{children}</div>
-}
-
-const ON = 'border-brand bg-card text-ink'
-
-const CHIPS = [
-  { source: 'QaBoardPage', base: 'inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-bold transition', on: 'border-brand bg-card text-ink', off: 'border-line text-sub hover:border-sub' },
-  { source: 'DefaultTargetLanguages', base: 'flex min-h-11 items-center gap-2 rounded-full border-2 px-4 py-2 text-sm font-bold transition-colors', on: ON, off: 'border-line text-ink hover:border-sub' },
-  { source: 'Generate, 만들기 방식', base: 'rounded-control border px-4 py-2 text-sm font-bold', on: ON, off: 'border-line text-sub' },
-  { source: 'Generate, 문구 크기', base: 'rounded-control border-2 px-3 py-1.5 font-bold', on: ON, off: 'border-line text-sub' },
-  { source: 'CaptionSuggest', base: 'flex shrink-0 items-center gap-2 rounded-lg border p-2 text-left text-xs font-bold', on: 'border-brand bg-card', off: 'border-line bg-card' },
-  { source: 'Editor, 글자 굵기', base: 'h-9 rounded-control border-2 text-xs font-bold transition-colors ds-pad', on: ON, off: 'border-line bg-card text-sub hover:border-sub' },
-  { source: 'Editor, 지우기 도구', base: 'h-10 rounded-control border-2 text-sm font-bold ds-pad', on: ON, off: 'border-line text-sub' },
-]
-
-function ChipSpecimen() {
-  const [selected, setSelected] = useState(0)
-  return (
-    <Specimen
-      title="선택 버튼"
-      source={`border-brand bg-card 조합, ${selectedStyles.total}번, 파일 ${selectedStyles.files.length}개`}
-      issue="하는 일은 모두 '여러 개 중 고르기'인데 모서리, 테두리 두께, 높이가 제각각입니다. 업로드 영역처럼 선택 버튼이 아닌 곳도 같은 색 조합을 씁니다."
-    >
-      <div className="ds-variants">
-        {CHIPS.map(chip => (
-          <Context key={chip.source} source={chip.source}><Measured label={chip.source}>
-            <div className="ds-pair">
-              {['선택', '미선택'].map((label, index) => (
-                <button key={label} type="button" aria-pressed={selected === index} onClick={() => setSelected(index)} className={`${chip.base} ${selected === index ? chip.on : chip.off}`}>{label}</button>
-              ))}
-            </div>
-          </Measured></Context>
-        ))}
-      </div>
-    </Specimen>
-  )
-}
-
-const RAW_BUTTONS = [
-  { source: 'Button (공용)', className: '' },
-  { source: 'Account, DeviceSessions', className: 'flex items-center gap-1.5 rounded-control bg-action px-5 py-2.5 text-sm font-bold text-on-action transition-opacity hover:opacity-90 disabled:opacity-60' },
-  { source: 'DataExportCard', className: 'flex items-center gap-1.5 rounded-control bg-action px-4 py-2.5 text-sm font-bold text-on-action transition-opacity hover:opacity-90 disabled:opacity-60' },
-  { source: 'Editor, 다시 저장', className: 'mt-2 rounded-control bg-action px-3 py-1.5 text-xs font-extrabold text-on-action disabled:opacity-40' },
-]
-const RAW_OUTLINES = [
-  { source: 'Button outline (공용)', className: '' },
-  { source: 'Account, 취소', className: 'rounded-control border border-line px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-surface disabled:opacity-50' },
-  { source: 'Account, 수정', className: 'shrink-0 rounded-control border border-line px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-surface' },
-  { source: 'Editor, 전체 적용', className: 'min-h-11 w-full rounded-control border border-line px-3 py-2 text-sm font-bold disabled:opacity-40' },
-  { source: 'JapaneseSpeech', className: 'flex min-h-11 items-center gap-2 rounded-control border border-line px-3 text-sm font-bold disabled:opacity-50' },
-]
-
-function RawButtonSpecimen() {
-  const worst = rawButtons.files.slice(0, 5)
-  return (
-    <Specimen
-      title="직접 만든 버튼"
-      source={`<button> ${rawButtons.total}번, 공용 Button ${sharedButtons.total}번`}
-      issue={<>같은 역할인데 높이와 누를 때 반응이 다릅니다. 많은 곳은 {worst.map(file => `${file.path.split('/').at(-1)!.replace('.tsx', '')} ${file.count}번`).join(', ')}입니다. 아이콘만 있는 버튼처럼 공용 Button이 아직 다루지 않는 모양도 포함한 수입니다.</>}
-    >
-      <div className="ds-stack">
-        <div className="ds-variants">
-          {RAW_BUTTONS.map(item => <Context key={item.source} source={item.source}><Measured label={item.source}>{item.className ? <button type="button" className={item.className}>저장하기</button> : <Button>저장하기</Button>}</Measured></Context>)}
-        </div>
-        <div className="ds-variants">
-          {RAW_OUTLINES.map(item => <Context key={item.source} source={item.source}><Measured label={item.source}>{item.className ? <button type="button" className={item.className}>취소하기</button> : <Button variant="outline">취소하기</Button>}</Measured></Context>)}
-        </div>
-      </div>
-    </Specimen>
-  )
-}
-
-function CardSpecimen() {
-  return (
-    <Specimen title="카드" source={`테두리와 여백 조합 ${cardStyles.length}가지`} issue="테두리 색 4종은 눈으로 구분하기 어려울 만큼 비슷합니다. 코드에서 찾은 조합을 그대로 그린 것이라, 정리하면 견본 수도 줄어듭니다.">
-      <ul className="ds-cards">
-        {cardStyles.map(card => (
-          <li key={card.value}>
-            <div className={card.value}>카드 내용</div>
-            <p><b>{card.value.replace('rounded-panel border ', '')}</b></p>
-            <p>{card.count}번, {card.files.map(file => file.split('/').at(-1)!.replace('.tsx', '')).join(', ')}</p>
-          </li>
-        ))}
-      </ul>
-    </Specimen>
-  )
-}
-
-function SwitchSpecimen() {
-  const [on, setOn] = useState(true)
-  const toggle = () => setOn(value => !value)
-  return (
-    <Specimen title="스위치" source={`role="switch", ${switches.total}곳`} issue="공용 컴포넌트가 없어 크기가 3가지입니다. Editor의 44px은 누를 수 있는 영역의 높이입니다. 다크 모드에서는 손잡이 색도 서로 달라집니다.">
-      <div className="ds-variants">
-        <Measured label="Account, 보안 메일">
-          <button type="button" role="switch" aria-checked={on} aria-label="보안 메일 견본" onClick={toggle} className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors ${on ? 'bg-action' : 'bg-line'}`}>
-            <span className={`inline-block h-6 w-6 transform rounded-full bg-white shadow transition-transform ${on ? 'translate-x-7' : 'translate-x-1'}`} />
-          </button>
-        </Measured>
-        <Measured label="Account, 테마">
-          <button type="button" role="switch" aria-checked={on} aria-label="테마 견본" onClick={toggle} className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors ${on ? 'bg-action' : 'bg-line'}`}>
-            <span className={`inline-block h-6 w-6 transform rounded-full bg-[#ffffff] shadow transition-transform ${on ? 'translate-x-7' : 'translate-x-1'}`} />
-          </button>
-        </Measured>
-        <Measured label="Account, 메일 종류">
-          <button type="button" role="switch" aria-checked={on} aria-label="메일 종류 견본" onClick={toggle} className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${on ? 'bg-action' : 'bg-line'}`}>
-            <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${on ? 'translate-x-6' : 'translate-x-1'}`} />
-          </button>
-        </Measured>
-        <div className="studio-editor">
-          <Measured label="Editor">
-            <button type="button" role="switch" aria-checked={on} aria-label="에디터 견본" onClick={toggle} className="flex h-11 w-11 items-center justify-center">
-              <span aria-hidden="true" className={`flex h-6 w-11 items-center rounded-full p-0.5 transition-colors ${on ? 'justify-end bg-brand' : 'justify-start bg-line'}`}><span className="h-5 w-5 rounded-full bg-white" /></span>
-            </button>
-          </Measured>
-        </div>
-      </div>
-    </Specimen>
-  )
-}
-
-const INPUTS = [
-  { source: '.ui-input (공용)', className: 'ui-input' },
-  { source: 'PersonaFields', className: 'w-full rounded-control border border-line px-4 py-3 text-[15px] font-medium text-ink outline-none transition-colors focus:border-ink' },
-  { source: 'CaptionSuggest', className: 'w-full rounded-lg border border-line px-3 py-2 text-sm' },
-  { source: 'Editor, 인식 문구', className: 'h-9 w-full rounded-control border border-line bg-card px-2 text-sm font-semibold outline-none focus:border-ink' },
-  { source: 'Editor, 글꼴', className: 'h-11 w-full rounded-control border-2 border-line bg-card px-3 text-[15px] font-semibold outline-none focus:border-ink' },
-]
-
-function InputSpecimen() {
-  return (
-    <Specimen title="직접 만든 입력창" source={`입력 요소 ${allInputs.total}개 중 공용 .ui-input ${sharedInputs.total}개`} issue="눌러서 비교해 보세요. 어떤 입력창은 바깥 테두리가 생기고, 어떤 입력창은 테두리 색만 바뀝니다. 입력 요소 수에는 파일 선택, 체크박스, 슬라이더도 들어 있습니다.">
-      <div className="ds-variants ds-variants-wide">
-        {INPUTS.map(input => <Measured key={input.source} label={input.source}><input aria-label={`${input.source} 견본`} defaultValue="안녕하세요" className={input.className} /></Measured>)}
-      </div>
-    </Specimen>
-  )
-}
-
-function LoadingSpecimen() {
-  return (
-    <Specimen title="불러오는 중" source="lucide 아이콘, 회색 자리 표시" issue="기다림을 나타내는 방식이 두 가지입니다. 어떤 상황에 무엇을 쓰는지 정해진 기준은 없습니다.">
-      <div className="ds-variants">
-        <figure className="ds-measured"><Loader2 className="h-6 w-6 animate-spin text-sub" aria-hidden="true" /><figcaption>회전 아이콘</figcaption></figure>
-        <figure className="ds-measured"><div className="ds-loading animate-pulse bg-surface" /><figcaption>깜빡이는 칸</figcaption></figure>
-      </div>
-    </Specimen>
-  )
-}
-
-export function PatternSection() {
-  return (
-    <Section id="patterns" title="복사된 패턴" intro="공용 컴포넌트가 없거나 쓰이지 않아 화면마다 따로 만든 모양입니다. 오른쪽 치수는 지금 화면에 그려진 실제 높이입니다.">
-      <RawButtonSpecimen />
-      <ChipSpecimen />
-      <CardSpecimen />
-      <SwitchSpecimen />
-      <InputSpecimen />
-      <LoadingSpecimen />
     </Section>
   )
 }

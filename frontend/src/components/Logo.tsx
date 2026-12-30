@@ -10,7 +10,7 @@ export default function Logo({ small = false }: { small?: boolean }) {
       to="/"
       onClick={() => window.scrollTo({ top: 0, left: 0, behavior: 'auto' })}
       aria-label={`Glocalizer · ${legalUi[lang].home}`}
-      className="inline-flex w-fit items-center gap-2"
+      className="inline-flex min-h-11 w-fit items-center gap-2"
     >
       <span
         className={`inline-block overflow-hidden ${small ? 'h-7 w-7' : 'h-9 w-9'}`}

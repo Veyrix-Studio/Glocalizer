@@ -57,6 +57,8 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   // 저장이 막힌 브라우저에서도 이번 방문 동안은 읽은 소식을 기억한다.
   const readThisVisit = useRef<{ userId: string; ids: ReadonlySet<string> } | null>(null)
   const requestedAt = useRef(0)
+  const inFlight = useRef(false)
+  const returnedAt = useRef(0)
   const openLock = useRef(false)
   const tokenRef = useRef(token)
   tokenRef.current = token
@@ -80,26 +82,25 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true
-    setFailed([])
-    if (!token || !userId) { setLoading(false); return }
+    if (!token || !userId) { setFailed([]); setLoading(false); return }
     setLoading(true)
     requestedAt.current = Date.now()
+    inFlight.current = true
     void Promise.allSettled([listCloudProjects(), generationRequest<{ projects: GenerationProject[] }>(token, '/projects')])
       .then(([cloud, generation]) => {
         if (!active) return
-        const nextLocalized = cloud.status === 'fulfilled' ? cloud.value.projects ?? [] : []
-        const nextGenerated = generation.status === 'fulfilled' ? generation.value.projects ?? [] : []
-        setLocalized(nextLocalized)
-        setGenerated(nextGenerated)
+        // 받지 못한 쪽은 전에 받은 목록을 그대로 둔다. 비우면 카드가 사라지고 진행 중인 작업도 더 확인하지 않는다.
+        if (cloud.status === 'fulfilled') setLocalized(cloud.value.projects ?? [])
+        if (generation.status === 'fulfilled') setGenerated(generation.value.projects ?? [])
         setFailed([...(cloud.status === 'rejected' ? ['localization' as const] : []), ...(generation.status === 'rejected' ? ['generation' as const] : [])])
         if (cloud.status === 'fulfilled' && generation.status === 'fulfilled') {
           // 이 기기에서 처음이면 예전 작업이 한꺼번에 새 소식으로 뜨지 않게 모두 읽은 것으로 시작한다.
-          const ids = projectAlerts(libraryProjects(nextLocalized, nextGenerated)).map(alert => alert.id)
+          const ids = projectAlerts(libraryProjects(cloud.value.projects ?? [], generation.value.projects ?? [])).map(alert => alert.id)
           const visit = readThisVisit.current
           const known = loadRead(userId) ?? (visit?.userId === userId ? [...visit.ids] : null)
           rememberRead(userId, new Set(known ? ids.filter(id => known.includes(id)) : ids))
         }
-      }).finally(() => { if (active) setLoading(false) })
+      }).finally(() => { if (active) { inFlight.current = false; setLoading(false) } })
     return () => { active = false }
   }, [token, userId, tick, rememberRead])
 
@@ -125,7 +126,12 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
       if (inLibrary ? onReturn || age > 1000 : age > BACKGROUND_STALE_MS) refresh()
     }
     refreshIfNeeded(false)
-    const onVisible = () => { if (document.visibilityState === 'visible') refreshIfNeeded(true) }
+    const onVisible = () => {
+      // 창으로 돌아오면 focus와 visibilitychange가 잇달아 온다. 한 번만 받는다.
+      if (document.visibilityState !== 'visible' || Date.now() - returnedAt.current < 1000) return
+      returnedAt.current = Date.now()
+      refreshIfNeeded(true)
+    }
     window.addEventListener('focus', onVisible)
     document.addEventListener('visibilitychange', onVisible)
     return () => { window.removeEventListener('focus', onVisible); document.removeEventListener('visibilitychange', onVisible) }
@@ -138,7 +144,8 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!token || !running) return
     const interval = window.setInterval(() => {
-      if (document.visibilityState === 'visible') refresh()
+      // 받는 중에 다시 부르면 앞 결과를 버리게 된다. 느린 연결에서는 목록이 영영 바뀌지 않는다.
+      if (document.visibilityState === 'visible' && !inFlight.current) refresh()
     }, inLibrary ? LIBRARY_POLL_MS : BACKGROUND_POLL_MS)
     return () => window.clearInterval(interval)
   }, [token, running, inLibrary, refresh])
@@ -149,7 +156,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   const markRead = useCallback((ids: string[]) => {
     if (!userId || !ids.length) return
     const visit = readThisVisit.current
-    if (visit?.userId === userId) rememberRead(userId, new Set([...visit.ids, ...ids]))
+    if (visit?.userId === userId) rememberRead(userId, new Set([...visit.ids, ...loadRead(userId) ?? [], ...ids])) // 다른 탭에서 읽은 것도 지킨다
     // 처음 쓰는 기기에서 목록을 아직 다 받지 못했다. 저장하면 나머지가 모두 새 소식이 되므로 화면에만 반영한다.
     else setRead(current => new Set([...current, ...ids]))
   }, [userId, rememberRead])

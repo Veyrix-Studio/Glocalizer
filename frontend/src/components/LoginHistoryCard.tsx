@@ -12,7 +12,7 @@ const INITIAL_COUNT = 5
 export default function LoginHistoryCard() {
   const { lang } = useSiteLang()
   const t = accountCopy(lang)
-  // 페이지 아래쪽 카드라 보이기 직전에 불러온다. 설정 페이지를 열 때 동시에 나가는 요청을 줄인다.
+  // 보안 묶음을 열어 이 구역이 가까워지면 불러온다. 설정 페이지를 열 때 동시에 나가는 요청을 줄인다.
   const [cardRef, inView] = useInViewOnce<HTMLElement>()
   const { data, failed, reload } = useAccountResource(getLoginHistory, inView)
   const [expanded, setExpanded] = useState(false)
@@ -25,29 +25,25 @@ export default function LoginHistoryCard() {
       {failed && <CardLoadFailed onRetry={() => void reload()} />}
       {!data && !failed && <CardSkeleton label={t.accountSessionsLoading} />}
       {shown && (shown.length === 0 ? (
-        <p className="mt-5 text-sm text-sub">{t.accountLoginHistoryEmpty}</p>
+        <p className="account-empty">{t.accountLoginHistoryEmpty}</p>
       ) : (
-        <ul className="mt-5 divide-y divide-line">
+        <ul className="account-list">
           {shown.map(record => (
-            <li key={record.id} className="flex items-center gap-3 py-4">
-              <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-2 font-bold text-ink">
-                  <span className="truncate">{record.deviceLabel ?? t.accountSessionsUnknownDevice}</span>
-                  {record.current && <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-bold text-brand-dark">{t.accountSessionsCurrent}</span>}
-                </p>
-                <p className="mt-0.5 text-xs text-sub">
-                  {dateTime.format(new Date(record.createdAt))} · {methodLabel[record.loginMethod]}{record.ipMasked ? ` · ${record.ipMasked}` : ''}
-                </p>
-              </div>
-              <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${record.active ? 'bg-surface text-brand-dark' : 'bg-surface text-sub'}`}>
-                {record.active ? t.accountLoginHistoryActive : t.accountLoginHistoryEnded}
-              </span>
+            <li key={record.id}>
+              <p>
+                <b>
+                  <span>{record.deviceLabel ?? t.accountSessionsUnknownDevice}</span>
+                  {record.current && <span className="account-here">{t.accountSessionsCurrent}</span>}
+                </b>
+                <small>{dateTime.format(new Date(record.createdAt))} · {methodLabel[record.loginMethod]}{record.ipMasked ? ` · ${record.ipMasked}` : ''}</small>
+              </p>
+              <small className={record.active ? 'is-done' : undefined}>{record.active ? t.accountLoginHistoryActive : t.accountLoginHistoryEnded}</small>
             </li>
           ))}
         </ul>
       ))}
       {data && data.length > INITIAL_COUNT && (
-        <button type="button" onClick={() => setExpanded(open => !open)} className="mt-3 text-sm font-bold text-ink hover:underline">
+        <button type="button" onClick={() => setExpanded(open => !open)} aria-expanded={expanded} className="account-text-button">
           {expanded ? t.accountLoginHistoryLess : t.accountLoginHistoryMore}
         </button>
       )}

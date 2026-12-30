@@ -3,14 +3,17 @@ import { accountCopy } from '../i18n/account'
 import { useSiteLang } from '../i18n/LanguageContext'
 import Button from './Button'
 
-const ACCOUNT_CARD_CLASS = 'mt-6 max-w-2xl rounded-panel border border-line bg-card p-6 sm:p-8'
-
-/** 설정 페이지의 카드 껍데기. 제목·설명과, 불러오는 중·실패 상태를 같은 모양으로 보여 준다. */
-export function AccountCard({ title, description, children, sectionRef }: { title: string; description?: string; children: ReactNode; sectionRef?: Ref<HTMLElement> }) {
+/** 설정 화면의 한 구역. 상자 없이 위쪽 선으로 나눈다. action은 제목 오른쪽에 놓이는 단추나 스위치. */
+export function AccountCard({ title, description, action, children, sectionRef }: { title: string; description?: ReactNode; action?: ReactNode; children?: ReactNode; sectionRef?: Ref<HTMLElement> }) {
   return (
-    <section ref={sectionRef} className={ACCOUNT_CARD_CLASS} aria-label={title}>
-      <h2 className="text-lg font-extrabold text-ink">{title}</h2>
-      {description && <p className="mt-1 text-sm text-sub">{description}</p>}
+    <section ref={sectionRef} className="account-section" aria-label={title}>
+      <header>
+        <div>
+          <h3>{title}</h3>
+          {description && <p>{description}</p>}
+        </div>
+        {action}
+      </header>
       {children}
     </section>
   )
@@ -18,18 +21,18 @@ export function AccountCard({ title, description, children, sectionRef }: { titl
 
 export function CardSkeleton({ label, rows = 2 }: { label: string; rows?: number }) {
   return (
-    <div role="status" aria-busy="true" aria-label={label} className="mt-5 animate-pulse space-y-3">
-      {Array.from({ length: rows }, (_, index) => <span key={index} className="block h-12 rounded-control bg-surface" />)}
+    <div role="status" aria-busy="true" aria-label={label} className="account-skeleton">
+      {Array.from({ length: rows }, (_, index) => <span key={index} />)}
     </div>
   )
 }
 
-export function CardLoadFailed({ onRetry }: { onRetry: () => void }) {
+export function CardLoadFailed({ onRetry, message }: { onRetry: () => void; message?: string }) {
   const { lang } = useSiteLang()
   const t = accountCopy(lang)
   return (
-    <div role="alert" className="mt-5 flex flex-wrap items-center gap-3 text-sm text-sub">
-      <span>{t.accountLoadFailed}</span>
+    <div role="alert" className="account-failed">
+      <span>{message ?? t.accountLoadFailed}</span>
       <Button type="button" onClick={onRetry} variant="outline" size="sm">{t.accountSessionsRetry}</Button>
     </div>
   )

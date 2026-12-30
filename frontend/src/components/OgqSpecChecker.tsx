@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, ImageUp, Loader2, X, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, ChevronDown, ImageUp, Loader2, X, XCircle } from 'lucide-react'
 import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { useSiteLang } from '../i18n/LanguageContext'
 import { reviewCopy, type ReviewCopy } from '../i18n/review'
@@ -59,49 +59,69 @@ function describeItem(t: ReviewCopy, result: OgqSpecCheckResult, item: OgqSpecCh
   }
 }
 
-function StatusIcon({ status }: { status: OgqSpecCheckItem['status'] }) {
-  if (status === 'pass') return <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-dark" />
-  if (status === 'fail') return <XCircle className="h-4 w-4 shrink-0 text-danger" />
-  return <AlertTriangle className="h-4 w-4 shrink-0 text-warn" />
+type Status = OgqSpecCheckItem['status']
+/** 고칠 것부터 보여준다. */
+const STATUS_ORDER: Status[] = ['fail', 'warn', 'pass']
+const STATUS_ICON = { fail: XCircle, warn: AlertTriangle, pass: CheckCircle2 }
+
+function overallStatus(result: OgqSpecCheckResult): Status {
+  return STATUS_ORDER.find(status => result.items.some(item => item.status === status)) ?? 'pass'
 }
 
-const STATUS_BG: Record<OgqSpecCheckItem['status'], string> = {
-  pass: 'bg-surface',
-  fail: 'bg-surface',
-  warn: 'bg-surface',
-}
-
-function ResultCard({ result }: { result: OgqSpecCheckResult }) {
+function StatusLabel({ status, count }: { status: Status; count?: number }) {
   const { lang } = useSiteLang()
   const t = reviewCopy(lang)
-  const issueCount = result.items.filter(item => item.status !== 'pass').length
+  const Icon = STATUS_ICON[status]
+  const label = { fail: t.reviewStatusFail, warn: t.reviewStatusWarn, pass: t.reviewStatusPass }[status]
+  return <span className="review-status" data-status={status}><Icon aria-hidden />{label}{count !== undefined && <b>{count}</b>}</span>
+}
+
+function CheckRows({ result, items }: { result: OgqSpecCheckResult; items: OgqSpecCheckItem[] }) {
+  const { lang } = useSiteLang()
+  const t = reviewCopy(lang)
+  return <ul className="review-checks">
+    {items.map(item => {
+      const { label, message } = describeItem(t, result, item)
+      return <li key={item.key}><StatusLabel status={item.status} /><p><b>{label}</b> {message}</p></li>
+    })}
+  </ul>
+}
+
+function ResultRow({ result, onRemove }: { result: OgqSpecCheckResult; onRemove?: () => void }) {
+  const { lang } = useSiteLang()
+  const t = reviewCopy(lang)
+  const issues = STATUS_ORDER.slice(0, 2).flatMap(status => result.items.filter(item => item.status === status))
+  const passed = result.items.filter(item => item.status === 'pass')
 
   return (
-    <div className="overflow-hidden rounded-panel border border-line bg-card">
-      <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-        <p className="truncate text-sm font-bold">{result.fileName}</p>
-        <span className={`shrink-0 text-xs font-bold ${issueCount === 0 ? 'text-brand-dark' : 'text-danger'}`}>
-          {issueCount === 0 ? t.reviewCheckAllPass : t.reviewCheckIssues.replace('{n}', String(issueCount))}
-        </span>
+    <li className="review-result">
+      <img src={result.previewUrl} alt="" />
+      <div className="min-w-0">
+        <div className="review-result-title">
+          <h4 title={result.fileName}>{result.fileName}</h4>
+          <StatusLabel status={overallStatus(result)} />
+        </div>
+        <p className="text-sm text-sub">{issues.length === 0 ? t.reviewCheckAllPass : t.reviewCheckIssues.replace('{n}', String(issues.length))}</p>
+        {issues.length > 0 && <CheckRows result={result} items={issues} />}
+        {passed.length > 0 && <details className="review-passed">
+          <summary>{t.reviewPassedItems.replace('{n}', String(passed.length))}<ChevronDown aria-hidden /></summary>
+          <CheckRows result={result} items={passed} />
+        </details>}
       </div>
-      <div className="flex flex-col gap-4 p-4 sm:flex-row">
-        <img src={result.previewUrl} alt="" className="h-32 w-32 shrink-0 self-center rounded-panel border border-line bg-[repeating-conic-gradient(#f3f4f6_0%_25%,white_0%_50%)] bg-[length:16px_16px] object-contain sm:self-start" />
-        <ul className="flex min-w-0 flex-1 flex-col gap-2">
-          {result.items.map(item => {
-            const { label, message } = describeItem(t, result, item)
-            return (
-              <li key={item.key} className={`flex items-start gap-2 rounded-panel px-3 py-2 text-sm ${STATUS_BG[item.status]}`}>
-                <StatusIcon status={item.status} />
-                <span>
-                  <span className="font-bold">{label}</span> — {message}
-                </span>
-              </li>
-            )
-          })}
-        </ul>
-      </div>
-    </div>
+      {onRemove && <button type="button" onClick={onRemove} aria-label={`${t.reviewUploadRemove}: ${result.fileName}`} title={t.reviewUploadRemove} className="site-icon-button"><X className="h-5 w-5" /></button>}
+    </li>
   )
+}
+
+function ResultList({ results, onRemove }: { results: OgqSpecCheckResult[]; onRemove?: (index: number) => void }) {
+  const sorted = results.map((result, index) => ({ result, index, status: overallStatus(result) }))
+    .sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status))
+  return <>
+    <p className="review-summary">{STATUS_ORDER.map(status => <StatusLabel key={status} status={status} count={sorted.filter(entry => entry.status === status).length} />)}</p>
+    <ul className="review-results">
+      {sorted.map(({ result, index }) => <ResultRow key={result.previewUrl} result={result} onRemove={onRemove && (() => onRemove(index))} />)}
+    </ul>
+  </>
 }
 
 export interface OgqProjectImage {
@@ -110,7 +130,7 @@ export interface OgqProjectImage {
   url: string
 }
 
-export default function OgqSpecChecker({ projectImages = [] }: { projectImages?: OgqProjectImage[] }) {
+export default function OgqSpecChecker({ projectImages = [], uploadPrimary = false }: { projectImages?: OgqProjectImage[]; uploadPrimary?: boolean }) {
   const { t, lang } = useSiteLang()
   const tReview = reviewCopy(lang)
   const copy = experienceCopy[lang]
@@ -182,77 +202,51 @@ export default function OgqSpecChecker({ projectImages = [] }: { projectImages?:
   }
 
   return (
-    <section id="review-specs" className="mt-10" aria-labelledby="review-specs-title">
-      <h2 id="review-specs-title" className="mb-4 text-xl font-bold">{copy.reviewTypes[0]}</h2>
+    <section id="review-specs" className="review-section" aria-labelledby="review-specs-title">
+      <h2 id="review-specs-title">{copy.reviewTypes[0]}</h2>
       {projectImages.length > 0 && (
-        <div className="mb-8">
-          <h2 className="text-lg font-bold">{tReview.reviewProjectCheckTitle}</h2>
-          <p className="mt-1 text-sm font-medium text-sub">{tReview.reviewProjectCheckDesc.replace('{n}', String(projectImages.length))}</p>
-          {checkingProjects && <p role="status" className="mt-4 flex items-center gap-2 text-sm text-sub"><Loader2 className="h-4 w-4 animate-spin" />{tReview.reviewProjectCheckLoading}</p>}
+        <div className="review-block">
+          <h3>{tReview.reviewProjectCheckTitle}</h3>
+          <p className="review-desc">{tReview.reviewProjectCheckDesc.replace('{n}', String(projectImages.length))}</p>
+          {checkingProjects && <p role="status" className="review-busy"><Loader2 aria-hidden />{tReview.reviewProjectCheckLoading}</p>}
           {projectCheckFailed && <StateNotice error className="mt-4" action={<Button variant="outline" onClick={() => setRetry(value => value + 1)}>{copy.retry}</Button>}>{tReview.reviewProjectCheckFailed}</StateNotice>}
-          {projectResults.length > 0 && (
-            <div className="mt-5 flex flex-col gap-4">
-              {projectResults.map((result, index) => <ResultCard key={`${result.fileName}-${index}`} result={result} />)}
-            </div>
-          )}
+          {projectResults.length > 0 && <ResultList results={projectResults} />}
         </div>
       )}
 
-      {uploadFailed && <StateNotice error className="mb-4">{tReview.reviewProjectCheckFailed}</StateNotice>}
-      <h3 className="text-lg font-bold">{tReview.reviewUploadTitle}</h3>
-      <p className="mt-1 text-sm font-medium text-sub">{tReview.reviewUploadDesc}</p>
-
-      <div
-        data-dragging={dragging}
-        onDragOver={e => { e.preventDefault(); setDragging(true) }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={onDrop}
-        className={`mt-4 flex flex-col items-center gap-3 rounded-panel border-2 border-dashed px-4 py-8 text-center transition-colors ${
-          dragging ? 'border-brand bg-card' : 'border-line bg-card hover:border-sub'
-        }`}
-      >
-        <span className="flex h-12 w-12 items-center justify-center rounded-panel bg-surface">
-          {checking ? <Loader2 className="h-6 w-6 animate-spin text-brand-dark" /> : <ImageUp className="h-7 w-7 text-sub" strokeWidth={1.8} aria-hidden="true" />}
-        </span>
-        <p className="text-sm font-bold">{tReview.reviewUploadDrop}</p>
-        <p className="text-xs font-medium text-sub">{tReview.reviewUploadHint}</p>
-        <Button size="sm" disabled={checking} onClick={() => inputRef.current?.click()}>
-          {tReview.reviewUploadSelectFile}
-        </Button>
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/png,image/jpeg"
-          multiple
-          aria-label={tReview.reviewUploadSelectFile}
-          className="hidden"
-          onChange={e => {
-            void handleFiles(Array.from(e.target.files ?? []))
-            e.target.value = ''
-          }}
-        />
+      <div className="review-block">
+        <h3>{projectImages.length > 0 ? tReview.reviewUploadTitle : tReview.reviewUploadOnlyTitle}</h3>
+        <p className="review-desc">{tReview.reviewUploadDesc}</p>
+        {uploadFailed && <StateNotice error className="mt-4">{tReview.reviewUploadFailed}</StateNotice>}
+        <div
+          data-dragging={dragging}
+          onDragOver={e => { e.preventDefault(); setDragging(true) }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={onDrop}
+          className="review-drop"
+        >
+          {checking ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden /> : <ImageUp aria-hidden />}
+          <p>{tReview.reviewUploadDrop}</p>
+          <Button variant={uploadPrimary ? 'primary' : 'outline'} disabled={checking} onClick={() => inputRef.current?.click()}>
+            {tReview.reviewUploadSelectFile}
+          </Button>
+          <small>{tReview.reviewUploadHint}</small>
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/png,image/jpeg"
+            multiple
+            aria-label={tReview.reviewUploadSelectFile}
+            className="hidden"
+            onChange={e => {
+              void handleFiles(Array.from(e.target.files ?? []))
+              e.target.value = ''
+            }}
+          />
+        </div>
+        {results.length > 0 && <ResultList results={results} onRemove={removeResult} />}
+        <p className="review-note">{tReview.reviewUploadDisclaimer}</p>
       </div>
-
-      {results.length > 0 && (
-        <div className="mt-5 flex flex-col gap-4">
-          {results.map((result, index) => (
-            <div key={`${result.fileName}-${index}`} className="relative">
-              <button
-                type="button"
-                onClick={() => removeResult(index)}
-                aria-label={tReview.reviewUploadRemove}
-                title={tReview.reviewUploadRemove}
-                className="absolute -right-2 -top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-line bg-card text-sub hover:text-ink"
-              >
-                <X className="h-4 w-4" />
-              </button>
-              <ResultCard result={result} />
-            </div>
-          ))}
-        </div>
-      )}
-
-      <p className="mt-4 text-xs text-sub">{tReview.reviewUploadDisclaimer}</p>
     </section>
   )
 }

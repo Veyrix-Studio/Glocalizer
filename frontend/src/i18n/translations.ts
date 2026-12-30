@@ -109,7 +109,6 @@ export interface Dict {
   dashSelectFile: string
   dashUploading: string
   dashUploadDone: string
-  dashSelectedCount: string // {n}
   dashListTitlePre: string // "번역할 이모티콘 " (숫자 앞)
   dashListTitlePost: string // "장" (숫자 뒤)
   dashSelectAll: string
@@ -247,7 +246,6 @@ export const translations: Record<SiteLang, Dict> = {
     dashSelectFile: '파일 선택',
     dashUploading: '올리는 중이에요…',
     dashUploadDone: '업로드 완료!',
-    dashSelectedCount: '{n}장을 번역 대상으로 골랐어요.',
     dashListTitlePre: '번역할 이모티콘 ',
     dashListTitlePost: '장',
     dashSelectAll: '전체 선택',
@@ -380,7 +378,6 @@ export const translations: Record<SiteLang, Dict> = {
     dashSelectFile: 'Choose files',
     dashUploading: 'Uploading…',
     dashUploadDone: 'Upload complete!',
-    dashSelectedCount: '{n} selected for translation.',
     dashListTitlePre: 'Emojis to translate: ',
     dashListTitlePost: '',
     dashSelectAll: 'Select all',
@@ -513,7 +510,6 @@ export const translations: Record<SiteLang, Dict> = {
     dashSelectFile: 'ファイルを選択',
     dashUploading: 'アップロード中…',
     dashUploadDone: 'アップロード完了！',
-    dashSelectedCount: '{n}枚を翻訳対象に選びました。',
     dashListTitlePre: '翻訳する絵文字 ',
     dashListTitlePost: '枚',
     dashSelectAll: 'すべて選択',
@@ -646,7 +642,6 @@ export const translations: Record<SiteLang, Dict> = {
     dashSelectFile: '选择文件',
     dashUploading: '上传中…',
     dashUploadDone: '上传完成！',
-    dashSelectedCount: '已选择{n}张进行翻译。',
     dashListTitlePre: '要翻译的表情包 ',
     dashListTitlePost: '张',
     dashSelectAll: '全选',

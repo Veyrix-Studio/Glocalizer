@@ -6,7 +6,7 @@ const ko = {
   ready: '파일이 준비됐어요', readyWithFailures: '{n}개는 처리에 실패했어요', downloadStarted: '다운로드를 시작했어요', downloadHint: '브라우저의 다운로드 목록에서 파일을 확인해주세요.', downloadAgain: '다시 다운로드',
   previewHintManual: '{n}개 이미지는 원래 글자가 남아있을 수 있어요. 노란 안내가 붙은 항목을 확인해주세요.',
   cleanup: '원래 글자가 남아 있는지 확인해주세요', cleanupHint: '자동 정리가 어려운 이미지입니다. 원본과 결과를 비교하고 필요한 부분을 직접 지울 수 있어요.', cleanupAction: '원래 글자 보정하기',
-  applyAll: '모든 프레임에 같은 문구 적용', applyHint: '현재 언어의 대표 글자 영역에만 적용합니다. 위치와 글꼴은 유지됩니다. 인식 영역이 없는 프레임은 먼저 글자 영역을 추가해주세요.', applied: '{n}개 프레임에 문구를 적용했어요', undoAll: '일괄 적용 되돌리기', undone: '일괄 적용을 되돌렸어요',
+  applyAll: '모든 이모티콘에 같은 문구 적용', applyHint: '현재 언어의 대표 글자 영역에만 적용합니다. 위치와 글꼴은 유지됩니다. 인식 영역이 없는 프레임은 먼저 글자 영역을 추가해주세요.', applied: '{n}개 프레임에 문구를 적용했어요', undoAll: '일괄 적용 되돌리기', undone: '일괄 적용을 되돌렸어요',
   listen: '일본어 발음 듣기', stop: '듣기 정지', noVoice: '이 기기에 일본어 음성이 없어 발음을 들을 수 없어요.', speechFailed: '음성을 재생하지 못했어요. 다시 시도해주세요.',
   close: '닫기', previous: '이전', next: '다음', batchRecovered: '서버에서 생성 중인 작업을 확인했어요.', planRetry: '대표 캐릭터는 확정됐어요. 아래에서 표정·문구 계획을 다시 만들어주세요.',
   shareLink: '공유 링크 복사', shareLinkCopied: '링크를 복사했어요. 로그인 없이 결과만 볼 수 있어요.', shareLinkFailed: '공유 링크를 만들지 못했어요. 다시 시도해주세요.',

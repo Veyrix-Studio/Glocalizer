@@ -167,7 +167,7 @@ try {
     const textarea = page.locator('textarea').first()
     await textarea.waitFor()
     await textarea.fill('Batch phrase')
-    await page.getByRole('button', { name: '모든 프레임에 같은 문구 적용', exact: true }).click()
+    await page.getByRole('button', { name: '모든 이모티콘에 같은 문구 적용', exact: true }).click()
     for (let i = 0; i < 100 && !state.workspace.results.assets.every(asset => asset.regionEditorStates[asset.ocr.primaryRegionId].en.customText === 'Batch phrase'); i++) await page.waitForTimeout(50)
     assert.equal(state.workspace.results.assets.every(asset => asset.regionEditorStates[asset.ocr.primaryRegionId].en.customText === 'Batch phrase'), true, JSON.stringify(state.saves))
     for (const [i, asset] of state.workspace.results.assets.entries()) {

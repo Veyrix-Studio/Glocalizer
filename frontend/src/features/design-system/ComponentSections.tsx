@@ -261,10 +261,9 @@ function InputSpecimen() {
 
 function LoadingSpecimen() {
   return (
-    <Specimen title="불러오는 중" source="lucide 아이콘, styles/generate.css의 .sticker-shimmer, 회색 자리 표시" issue="기다림을 나타내는 방식이 네 가지입니다. 어떤 상황에 무엇을 쓰는지 정해진 기준은 없습니다.">
+    <Specimen title="불러오는 중" source="lucide 아이콘, 회색 자리 표시" issue="기다림을 나타내는 방식이 두 가지입니다. 어떤 상황에 무엇을 쓰는지 정해진 기준은 없습니다.">
       <div className="ds-variants">
         <figure className="ds-measured"><Loader2 className="h-6 w-6 animate-spin text-sub" aria-hidden="true" /><figcaption>회전 아이콘</figcaption></figure>
-        <figure className="ds-measured"><div className="ds-loading sticker-shimmer bg-surface" /><figcaption>빛이 지나가는 칸</figcaption></figure>
         <figure className="ds-measured"><div className="ds-loading animate-pulse bg-surface" /><figcaption>깜빡이는 칸</figcaption></figure>
       </div>
     </Specimen>
@@ -302,8 +301,9 @@ const DESCRIPTION: Record<string, string> = {
   JapaneseSpeech: '일본어 문구 듣기',
   KakaoIcon: '카카오 로고',
   LandingEnding: '랜딩 마지막 구역',
-  LandingSceneMocks: '랜딩에 넣은 작업 화면 모형',
-  LaunchPreview: '출시 화면 미리보기',
+  StickyCta: '랜딩 휴대폰 하단 버튼',
+  HeroWindow: '랜딩 첫 화면의 앱 창 데모',
+  WorkflowStack: '랜딩의 쌓이는 작업 과정',
   LegalDocument: '약관과 개인정보처리방침 본문',
   LoginHistoryCard: '최근 로그인 기록',
   NavMenu: '헤더 메뉴',
@@ -325,7 +325,6 @@ const DESCRIPTION: Record<string, string> = {
   QaBoardPage: 'QA 검사 화면',
   QaGrid: 'QA 이미지 목록',
   QaHistory: 'QA 재검사 기록',
-  RollingText: '굴러 올라오는 제목 글자',
   SessionNotice: '로그인 확인 실패 안내',
   ShareSection: '서비스 공유하기',
   StickerThumbnail: '문구를 얹은 스티커 썸네일',

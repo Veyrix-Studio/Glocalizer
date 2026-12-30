@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { Check, ChevronDown, Copy, Download, Ellipsis, Eye, Megaphone, Plus, Search, Trash2, TriangleAlert } from 'lucide-react'
 import Button from '../../components/Button'
-import helloEn from './next-assets/hello-en.webp'
-import helloJa from './next-assets/hello-ja.webp'
-import helloKo from './next-assets/hello-ko.webp'
+import helloEn from '../../assets/landing/hello-en.webp'
+import helloJa from '../../assets/landing/hello-ja.webp'
+import helloKo from '../../assets/landing/hello-ko.webp'
 import { Section, Specimen } from './parts'
 
 // 값은 next.css의 토큰과 같아야 한다. 견본의 색은 변수에서 읽고, 글자로 적은 값만 여기에 둔다.

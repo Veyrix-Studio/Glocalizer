@@ -60,7 +60,7 @@ export default function BlocksTab() {
         <label htmlFor="adm-block-user">차단할 사용자</label>
         <UserPicker id="adm-block-user" value={user} disabled={saving} onChange={setUser} />
         <label htmlFor="adm-block-days">기간</label>
-        <select id="adm-block-days" value={days ?? ''} disabled={saving} onChange={event => setDays(DAYS[event.target.selectedIndex].value)}>
+        <select id="adm-block-days" className="ui-input" value={days ?? ''} disabled={saving} onChange={event => setDays(DAYS[event.target.selectedIndex].value)}>
           {DAYS.map(option => <option key={option.label} value={option.value ?? ''}>{option.label}</option>)}
         </select>
         <label htmlFor="adm-block-reason">사유 (선택)</label>

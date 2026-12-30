@@ -63,7 +63,7 @@ export default function Modal({ onClose, children, labelledBy, closeLabel, class
   // 포털해 조상 영향을 끊는다.
   return createPortal(
     <div
-      className="animate-modal-overlay fixed inset-0 z-[70] min-h-[100dvh] overflow-y-auto bg-black/45"
+      className="animate-modal-overlay fixed inset-0 z-[70] min-h-[100dvh] overflow-y-auto bg-black/45 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]"
       onClick={onClose}
     >
       {/* min-h-full + 이 wrapper에서 중앙 정렬해야, 모달이 화면보다 커도 위쪽이 잘리지 않고

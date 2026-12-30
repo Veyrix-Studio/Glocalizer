@@ -49,7 +49,7 @@ function NoticeForm({ initial }: { initial: Notice }) {
       {current.updatedAt && <p className="adm-note">마지막 저장 {formatDateTime(current.updatedAt)}</p>}
       <p>모든 페이지 맨 위에 보여요. 사용자가 닫으면 다시 보이지 않지만, 문구를 바꾸거나 내렸다가 올리면 모두에게 다시 보여요.</p>
       <label htmlFor="adm-notice-category">종류</label>
-      <select id="adm-notice-category" value={category} disabled={saving} aria-describedby="adm-notice-category-hint" onChange={event => setCategory(event.target.value as NoticeCategory)}>
+      <select id="adm-notice-category" className="ui-input" value={category} disabled={saving} aria-describedby="adm-notice-category-hint" onChange={event => setCategory(event.target.value as NoticeCategory)}>
         {CATEGORIES.map(value => <option key={value} value={value}>{NOTICE_CATEGORY_LABELS[value]}</option>)}
       </select>
       <p id="adm-notice-category-hint" className="adm-note">종류에 따라 배너의 색과 아이콘, 문구 앞에 붙는 이름이 달라져요.</p>

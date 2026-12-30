@@ -212,7 +212,7 @@ export default function QaBoardPage() {
                       if (projectStatus?.projectId === projectId) setStorePreset(next)
                       else saveSavedPreset(projectId, next)
                     }}
-                    className="min-h-10 rounded-control border border-line bg-card px-3 text-sm font-bold text-ink"
+                    className="ui-input w-auto!"
                   >
                     {PRESET_OPTIONS.map(([value, label]) => (
                       <option key={value} value={value}>{copy[label]} · {OUTPUT_PRESETS[value].width}×{OUTPUT_PRESETS[value].height}</option>

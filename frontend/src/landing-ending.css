@@ -1,51 +1,32 @@
-.main-restyle .landing-ending { padding: 100px 0 112px; background: var(--color-card); scroll-margin-top: calc(var(--main-header-height) + 16px); }
-.main-restyle .landing-ending-inner { display: grid; width: min(calc(100% - 96px),1200px); grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); align-items: center; gap: 52px; margin: 0 auto; }
-.main-restyle .landing-ending h2 { margin: 0; font-size: clamp(38px,3.6vw,52px); font-weight: 800; letter-spacing: -.055em; line-height: 1.18; word-break: keep-all; }
-.main-restyle .landing-ending h2 span, .main-restyle .landing-ending p span { display: block; }
-.main-restyle .landing-ending p { margin: 26px 0 0; color: var(--color-sub); font-size: 17px; line-height: 1.8; word-break: keep-all; }
-.main-restyle .landing-ending-cta { display: inline-flex; min-height: 56px; align-items: center; justify-content: center; gap: 18px; margin-top: 32px; padding: 14px 24px; border-radius: var(--radius-control); background: var(--color-action); color: var(--color-on-action); font-size: 16px; font-weight: 550; text-decoration: none; transition: opacity .15s; }
-.main-restyle .landing-ending-cta:hover { opacity: .86; }
-.main-restyle .landing-ending-devices { position: relative; width: 100%; aspect-ratio: 1.4; }
-.main-restyle .landing-ending-laptop { position: absolute; z-index: 1; top: 18%; left: 27%; width: 73%; aspect-ratio: 2048 / 1250; }
-.main-restyle .landing-ending-laptop-screen { position: absolute; inset: 2.2% 9% 10.5%; overflow: hidden; border-radius: 2.7% 2.7% 0 0; background: #fff; }
-.main-restyle .landing-ending-laptop-screen img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.main-restyle .landing-ending-device-frame { position: absolute; z-index: 1; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
-.main-restyle .landing-ending-tablet { position: absolute; top: 7%; left: 0; width: 62%; aspect-ratio: 2640 / 1880; filter: drop-shadow(0 18px 24px rgb(17 24 39 / 18%)); }
-.main-restyle .landing-ending-tablet-screen { position: absolute; inset: 5% 3.6%; overflow: hidden; background: #fff; }
-.main-restyle .landing-ending-tablet-screen img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; transform: scale(1.2); transform-origin: 10% top; }
-.main-restyle .landing-ending-phone { position: absolute; z-index: 2; right: 0; bottom: 0; width: 25%; aspect-ratio: 450 / 920; }
-.main-restyle .landing-ending-phone-screen { position: absolute; inset: 1.7% 4% 1.8%; overflow: hidden; border-radius: 11.5% 11.5% 12% 12%; background: #fff; }
-.main-restyle .landing-ending-phone-screen img { display: block; width: 100%; height: 100%; padding-top: 6%; object-fit: cover; object-position: top; }
+/* 랜딩 마지막 구간 (components/LandingEnding). 기기 틀은 투명한 그림이고, 화면은 그 아래에 깔린다. */
+.landing-ending { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; gap: 48px; scroll-margin-top: calc(var(--site-header-height) + 16px); }
+.landing-ending h2 { font-size: 48px; font-weight: 700; line-height: 1.25; letter-spacing: -.04em; }
+.landing-ending h2 span, .landing-ending p span { display: block; }
+.landing-ending p { margin-top: 16px; color: var(--color-sub); font-size: 17px; line-height: 1.6; }
+.landing-ending-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 28px; padding: 0 24px; border-radius: var(--radius-control); background: var(--color-action); color: var(--color-on-action); font-size: 16px; font-weight: 550; transition: opacity .15s; }
+.landing-ending-cta:hover { opacity: .86; }
+.landing-ending-devices { position: relative; aspect-ratio: 1.4; }
+.landing-ending-devices img { display: block; width: 100%; height: 100%; }
+.landing-ending-devices > div > div { position: absolute; overflow: hidden; background: #fff; }
+.landing-ending-devices > div > div img { object-fit: cover; object-position: top; }
+.landing-ending-devices .landing-ending-device-frame { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
+.landing-ending-tablet { position: absolute; z-index: 0; top: 7%; left: 0; width: 62%; aspect-ratio: 2640 / 1880; }
+.landing-ending-tablet-screen { inset: 5% 3.6%; }
+.landing-ending-laptop { position: absolute; z-index: 1; top: 18%; left: 27%; width: 73%; aspect-ratio: 2048 / 1250; }
+.landing-ending-laptop-screen { inset: 2.2% 9% 10.5%; border-radius: 2.7% 2.7% 0 0; }
+.landing-ending-phone { position: absolute; z-index: 2; right: 0; bottom: 0; width: 25%; aspect-ratio: 450 / 920; }
+.landing-ending-phone-screen { inset: 1.7% 4% 1.8%; border-radius: 11.5% 11.5% 12% 12%; }
 
-.main-restyle > footer.landing-footer.landing-footer-compact .landing-footer-inner { width: min(calc(100% - 96px),1200px); padding: 28px 0 32px; }
-.main-restyle > footer.landing-footer.landing-footer-compact .landing-footer-top { flex-direction: row; align-items: center; gap: 24px; }
-.main-restyle > footer.landing-footer.landing-footer-compact .landing-footer-links { justify-content: flex-end; gap: 4px 20px; font-weight: 500; }
-.main-restyle > footer.landing-footer.landing-footer-compact .landing-footer-links a { text-decoration: none; }
-.main-restyle > footer.landing-footer.landing-footer-compact .landing-footer-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.main-restyle > footer.landing-footer.landing-footer-compact .landing-footer-meta { margin-top: 22px; padding-top: 18px; text-align: left; font-size: 12px; font-weight: 400; }
-.main-restyle > footer.landing-footer.landing-footer-compact .landing-footer-meta > p:last-child { justify-content: flex-start; }
-
+@media (max-width: 1250px) { .landing-ending h2 { font-size: 40px; } }
 @media (max-width: 1000px) {
-  .main-restyle .landing-ending-inner { grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 28px; }
-  .main-restyle > footer.landing-footer.landing-footer-compact .landing-footer-top { align-items: flex-start; flex-direction: column; gap: 8px; }
-  .main-restyle > footer.landing-footer.landing-footer-compact .landing-footer-links { justify-content: flex-start; }
+  .landing-ending { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .landing-ending-devices { width: min(100%, 640px); margin-inline: auto; }
 }
-@media (min-width: 768px) and (max-width: 1000px) {
-  .main-restyle .landing-ending-inner { grid-template-columns: 1fr; gap: 20px; }
-  .main-restyle .landing-ending-copy { text-align: center; }
-  .main-restyle .landing-ending-devices { width: min(100%,640px); margin: auto; }
+@media (max-width: 680px) {
+  .landing-ending h2 { font-size: 34px; }
+  .landing-ending p { font-size: 16px; }
+  .landing-ending p span { display: inline; }
+  .landing-ending p span + span::before { content: ' '; }
+  .landing-ending-cta { width: 100%; }
 }
-@media (max-width: 767px) {
-  .main-restyle .landing-ending { padding: 48px 0 56px; }
-  .main-restyle .landing-ending-inner { width: calc(100% - 40px); grid-template-columns: 1fr; gap: 36px; }
-  .main-restyle .landing-ending h2 { font-size: clamp(32px,8.8vw,46px); }
-  .main-restyle .landing-ending p { font-size: 15px; }
-  .main-restyle .landing-ending p span { display: inline; }
-  .main-restyle .landing-ending p span + span::before { content: ' '; }
-  .main-restyle .landing-ending-cta { margin-top: 26px; }
-  .main-restyle .landing-ending-devices { width: min(100%,520px); margin: auto; }
-  .main-restyle > footer.landing-footer.landing-footer-compact .landing-footer-inner { width: calc(100% - 40px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .main-restyle .landing-ending-cta { transition: none; }
-}
+@media (prefers-reduced-motion: reduce) { .landing-ending-cta { transition: none; } }

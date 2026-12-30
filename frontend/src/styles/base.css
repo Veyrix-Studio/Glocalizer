@@ -20,6 +20,8 @@ body {
   letter-spacing: -0.015em;
   line-height: 1.5;
   overflow-wrap: break-word;
+  /* 가로로 눕힌 휴대폰에서 화면 옆 카메라 자리를 피한다(index.html의 viewport-fit=cover). */
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
 /* 한국어는 낱말 중간에서 줄을 바꾸지 않는다. 일본어와 중국어는 띄어쓰기가 없어 적용하면 줄이 안 바뀐다. */
 html:lang(ko) body { word-break: keep-all; }

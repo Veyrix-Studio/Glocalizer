@@ -144,6 +144,6 @@ button.site-avatar:hover, button.site-avatar[aria-expanded="true"] { background:
 /* index.html이 붙이고 ClosedSite가 처음 그려질 때 뗀다. */
 :root[data-site-closed] #root { visibility: hidden; }
 /* 숨긴 화면의 모달(z-70)이 body에 남아 있어도 덮는다. */
-.site-closed { position: fixed; z-index: 80; inset: 0; display: flex; flex-direction: column; overflow-y: auto; background: var(--color-card); }
+.site-closed { position: fixed; z-index: 80; inset: 0; display: flex; flex-direction: column; overflow-y: auto; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); background: var(--color-card); }
 .site-closed-bar { display: flex; width: 100%; align-items: center; justify-content: space-between; padding-block: 16px; }
 .site-closed .ui-recovery-page { min-height: 0; flex: 1; }

@@ -1,13 +1,7 @@
 /* 여러 화면이 함께 쓰는 부품 */
 .studio-button { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .studio-button > svg { flex-shrink: 0; }
-.studio-upload { border-radius: var(--radius-panel); background: var(--color-surface); }
-.workspace-stepbar { padding-block: 12px; border-bottom: 1px solid var(--color-line); background: var(--color-card); }
 /* 투명 PNG 스티커/썸네일 받침. 검은 외곽선 스티커가 다크 카드 위에서 사라지지 않도록 두 테마 모두 밝게 둔다. */
-.sticker-stage { background-color: #ffffff; }
-.sticker-stage-soft { background-color: var(--color-mat); }
-/* 라이트에선 그대로 두고 다크에서만 밝은 받침을 깐다. */
-.dark .sticker-stage-dark { background-color: var(--color-mat); }
 /* 에디터 캔버스 투명 배경 표시용 체커보드 */
 .checkerboard {
   background: repeating-conic-gradient(#e9ecef 0% 25%, #ffffff 0% 50%) 0 0 / 20px 20px;

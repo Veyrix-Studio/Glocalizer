@@ -43,7 +43,7 @@
 .adm-form { display: flex; max-width: 640px; flex-direction: column; gap: 8px; line-height: 1.6; }
 .adm-form .adm-figure { margin-top: 0; }
 .adm-form > label, .adm-choices legend { margin-top: 12px; font-weight: 600; }
-.adm-form :is(input[type='text'], select, textarea) { width: 100%; min-height: 44px; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-card); padding: 10px 12px; color: var(--color-ink); font-size: 16px; }
+.adm-form :is(input[type='text'], textarea) { width: 100%; min-height: 44px; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-card); padding: 10px 12px; color: var(--color-ink); font-size: 16px; }
 .adm-form textarea { resize: vertical; }
 .adm-choices label { display: flex; cursor: pointer; gap: 10px; padding-block: 8px; }
 .adm-choices input { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 4px; accent-color: var(--color-action); }

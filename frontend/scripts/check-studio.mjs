@@ -70,7 +70,7 @@ async function setup({ width = 1280, count = 8, me = 200, signedIn = true, voice
       state.generation.images.push(...slots.map(slot => ({ id: `queued-${slot}`, slot, status: 'queued', caption: '', prompt: '', url: null })))
       return route.abort('connectionreset') // server accepted the paid jobs, response was lost
     }
-    if (path === '/projects') return reply({ projects: Array.from({length:3},(_,i)=>({id:'workflow-project'+i,name:['첫 번째 작품','일상 속 작은 행복','오늘도 파이팅'][i],status:'completed',resultReady:false,targetLanguages:['en','ja'],imageCount:8,createdAt:'2026-10-07T08:00:00Z',updatedAt:'2026-10-07T08:00:00Z',thumbnailUrl:'/src/assets/studio/hero-character.webp'})) })
+    if (path === '/projects') return reply({ projects: Array.from({length:3},(_,i)=>({id:'workflow-project'+i,name:['첫 번째 작품','일상 속 작은 행복','오늘도 파이팅'][i],status:'completed',resultReady:false,targetLanguages:['en','ja'],imageCount:8,createdAt:'2026-10-07T08:00:00Z',updatedAt:'2026-10-07T08:00:00Z',thumbnailUrl:'/src/assets/landing/hello-ko.webp'})) })
     if (path === '/ogq/stickers') return reply({stickers: []}); if (path === '/landing/showcases') return reply({ showcases: [] })
     return reply({})
   })
@@ -95,7 +95,7 @@ for (const width of (process.env.VIEWPORT_WIDTHS ?? '360,390,768,1280,1440').spl
    await page.waitForTimeout(100);
    const sizes=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));
    assert.ok(sizes.scroll<=sizes.width+1,JSON.stringify({path,lang,...sizes}));
-   assert.equal(await page.locator('header').count(),1,`${path}: one global header`);
+   assert.equal(await page.getByRole('banner').count(),1,`${path}: one global header`);
    const header=page.locator('.site-header');
    assert.equal((await header.boundingBox()).height,width>680?72:60);
    // 로그인한 헤더에는 로고, 알림, 프로필만 있다. 메뉴 링크와 언어는 프로필 창에 있다.

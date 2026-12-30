@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { renderWelcomeEmail } from '../../src/emails/welcome-email.js';
@@ -16,11 +16,23 @@ describe('renderWelcomeEmail', () => {
     expect(email.text).not.toContain('<');
   });
 
-  it('only references feature GIFs that the site actually serves', () => {
+  it('only references small PNG or JPG images that the site actually serves', () => {
     const { html } = renderWelcomeEmail({ name: null, siteUrl: 'https://glocalizer.vercel.app' });
-    const gifs = [...html.matchAll(/https:\/\/glocalizer\.vercel\.app\/email\/([\w-]+\.gif)/g)].map(match => match[1]);
-    expect(gifs).toEqual(['welcome-generate.gif', 'welcome-localize.gif', 'welcome-review.gif']);
-    for (const gif of gifs) expect(existsSync(resolve(process.cwd(), '../frontend/public/email', gif)), gif).toBe(true);
+    const images = [...html.matchAll(/<img src="https:\/\/glocalizer\.vercel\.app\/([^"]+)"/g)].map(match => match[1]!);
+    expect(images).toEqual(['favicon.png', 'email/welcome-hero.png', 'email/feature-generate.jpg', 'email/feature-localize.jpg', 'email/feature-review.jpg']);
+    expect(html.match(/<img /g)).toHaveLength(images.length);
+    for (const image of images) expect(statSync(resolve(process.cwd(), '../frontend/public', image)).size, image).toBeLessThanOrEqual(100 * 1024);
+  });
+
+  it('loads images from the production site when the site itself is not public', () => {
+    const { html } = renderWelcomeEmail({ name: null, siteUrl: 'http://localhost:5173' });
+    expect(html).toContain('src="https://glocalizer.vercel.app/email/welcome-hero.png"');
+    expect(html).toContain('href="http://localhost:5173/dashboard"');
+  });
+
+  it('describes every feature image, so blocked images still make sense', () => {
+    const { html } = renderWelcomeEmail({ name: null, siteUrl: 'https://glocalizer.vercel.app' });
+    for (const [tag] of html.matchAll(/<img src="[^"]*\/email\/[^>]*>/g)) expect(tag).toMatch(/alt="[^"]{5,}"/);
   });
 
   it('falls back to a generic greeting without a name', () => {

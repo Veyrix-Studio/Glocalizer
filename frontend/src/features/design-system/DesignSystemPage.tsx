@@ -1,12 +1,15 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { Moon, Sun } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 import Button from '../../components/Button'
 import { useTheme } from '../../store/ThemeContext'
 import { ComponentSection, InventorySection, PatternSection } from './ComponentSections'
 import { ColorSection, ShapeSection, TypeSection } from './FoundationSections'
+import { NextFoundation, NextParts } from './NextSections'
 import { Section } from './parts'
 import { breakpoints, cardStyles, fontSizes, hexColors, rawButtons, selectedStyles, sharedButtons, sharedInputs, allInputs, sparkles, switches } from './usage'
 import './design-system.css'
+import './next.css'
 
 const CONTENTS = [
   ['summary', '요약'],
@@ -17,6 +20,14 @@ const CONTENTS = [
   ['components', '공용 컴포넌트'],
   ['patterns', '복사된 패턴'],
   ['inventory', '화면 전용 컴포넌트'],
+]
+
+const NEXT_CONTENTS = [
+  ['next-color', '색'],
+  ['next-type', '글자'],
+  ['next-shape', '모서리'],
+  ['components', '공용 컴포넌트'],
+  ['next-parts', '새로 만들 부품'],
 ]
 
 const FINDINGS = [
@@ -32,9 +43,9 @@ const FINDINGS = [
 
 // Design.md는 앱 폴더 밖에 있어 자동으로 읽지 않는다. 문서를 고치면 이 표도 함께 고친다.
 const DOCUMENT_GAPS = [
-  ['메인 색', '#00C471 하나', '#22c55e와 #15803d 두 가지'],
-  ['모서리', '카드 16~24px, 버튼 12px', '카드 8px, 버튼 6px'],
-  ['보조 버튼', '회색 배경, 테두리 없음', '회색 배경(secondary)과 테두리(outline)를 함께 사용'],
+  ['메인 색', '#00C471 하나', '버튼은 검정, 초록은 상태에만'],
+  ['모서리', '카드 16~24px, 버튼 12px', '카드 20px, 버튼 14px'],
+  ['보조 버튼', '회색 배경, 테두리 없음', '흰 바탕에 옅은 테두리'],
   ['다크 모드', '만들지 않음', '있음'],
   ['로그인', '만들지 않음', '있음'],
   ['반짝이(✨) 장식', '사용 금지', `Sparkles 아이콘을 파일 ${sparkles.files.length}개에서 사용`],
@@ -44,6 +55,15 @@ const DOCUMENT_GAPS = [
 export default function DesignSystemPage() {
   const { theme, toggleTheme } = useTheme()
   const dark = theme === 'dark'
+  // 기본은 새 디자인. 지금 모양은 ?view=now
+  const [params, setParams] = useSearchParams()
+  const now = params.get('view') === 'now'
+
+  // 모달과 토스트는 이 페이지 밖(body)에 그려져서 <html>에 표시한다. 다른 화면으로 옮기면 뗀다.
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('ds-next', !now)
+    return () => document.documentElement.classList.remove('ds-next')
+  }, [now])
 
   // 지연 로드된 페이지라 브라우저가 주소의 #위치로 이동할 때는 아직 구역이 없다. 그린 뒤에 한 번 옮긴다.
   useEffect(() => {
@@ -53,17 +73,24 @@ export default function DesignSystemPage() {
   return (
     <main id="main-content" tabIndex={-1} className="ds-page">
       <nav className="ds-contents" aria-label="디자인 시스템 목차">
-        <ul>{CONTENTS.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ul>
+        <ul>{(now ? CONTENTS : NEXT_CONTENTS).map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ul>
       </nav>
       <div className="ds-main">
         <header className="ds-header">
           <div>
-            <h1>디자인 시스템 현황</h1>
-            <p>개편 전에 지금 쓰는 모양을 그대로 모았습니다. 새 디자인 제안은 들어 있지 않습니다.</p>
+            <h1>{now ? '디자인 시스템 현황' : '새 디자인 미리보기'}</h1>
+            <p>{now ? '지금 서비스 코드에 들어 있는 모양입니다.' : '아직 만들지 않은 부품까지 담은 새 모양입니다. 색, 글자, 버튼은 실제 화면에 들어갔습니다.'}</p>
           </div>
-          <Button variant="outline" onClick={toggleTheme}>{dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}{dark ? '라이트 모드로 보기' : '다크 모드로 보기'}</Button>
+          <div className="ds-actions">
+            <div className="nx-mode" role="group" aria-label="볼 디자인">
+              <button type="button" aria-pressed={now} onClick={() => setParams({ view: 'now' }, { replace: true })}>지금</button>
+              <button type="button" aria-pressed={!now} onClick={() => setParams({}, { replace: true })}>새 디자인</button>
+            </div>
+            <Button variant="outline" size="sm" onClick={toggleTheme}>{dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}{dark ? '라이트 모드로 보기' : '다크 모드로 보기'}</Button>
+          </div>
         </header>
 
+        {now ? <>
         <Section id="summary" title="요약" intro="숫자는 지금 코드에서 바로 센 값이라, 정리할수록 줄어듭니다. 글자를 찾아 세는 방식이어서 실제와 조금 다를 수 있습니다.">
           <ul className="ds-findings">
             {FINDINGS.map(item => <li key={item.topic}><a href={`#${item.to}`}><b>{item.topic}</b><span>{item.text}</span></a></li>)}
@@ -85,6 +112,11 @@ export default function DesignSystemPage() {
         <ComponentSection />
         <PatternSection />
         <InventorySection />
+        </> : <>
+        <NextFoundation dark={dark} />
+        <ComponentSection />
+        <NextParts />
+        </>}
       </div>
     </main>
   )

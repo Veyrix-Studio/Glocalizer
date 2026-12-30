@@ -176,7 +176,7 @@ const ZOOMS = [50, 100, 200]
 const DEFAULT_ZOOM = 100
 /** 브러시 지우기 마스크 해상도(정사각형, px). 실제 이미지 크기·비율과 무관한 고정값. */
 const BRUSH_MASK_RESOLUTION = 512
-/** 체커보드 타일 한 칸 크기(마스크 해상도 기준) — index.css의 .checkerboard(20px 타일)와
+/** 체커보드 타일 한 칸 크기(마스크 해상도 기준) — styles/ui.css의 .checkerboard(20px 타일)와
  *  거의 같은 비율로 보이도록 미리보기 캔버스 표시 크기(~340px) 대비로 잡았다. */
 const CHECKERBOARD_TILE_SIZE = BRUSH_MASK_RESOLUTION / 16
 let checkerboardTile: HTMLCanvasElement | null = null
@@ -236,7 +236,7 @@ function Toggle({ on, onToggle, label }: { on: boolean; onToggle: () => void; la
       onClick={onToggle}
       className="flex h-11 w-11 items-center justify-center"
     >
-      <span aria-hidden="true" className={`flex h-6 w-11 items-center rounded-full p-0.5 transition-colors ${on ? 'justify-end bg-brand' : 'justify-start bg-gray-200'}`}><span className="h-5 w-5 rounded-full bg-white" /></span>
+      <span aria-hidden="true" className={`flex h-6 w-11 items-center rounded-full p-0.5 transition-colors ${on ? 'justify-end bg-brand' : 'justify-start bg-line'}`}><span className="h-5 w-5 rounded-full bg-white" /></span>
     </button>
   )
 }
@@ -265,7 +265,7 @@ function ColorRow({ value, presets, onBegin, onLive, onPick, pickColorTitle }: C
             value === c
               ? 'border-brand shadow-[0_0_0_3px_rgba(34,197,94,0.25)]'
               : c.toUpperCase() === '#FFFFFF'
-                ? 'border-gray-200'
+                ? 'border-line'
                 : 'border-transparent'
           }`}
           style={{ backgroundColor: c }}
@@ -277,7 +277,7 @@ function ColorRow({ value, presets, onBegin, onLive, onPick, pickColorTitle }: C
         className={`relative h-11 w-11 cursor-pointer rounded-full border-2 ${
           isCustom
             ? 'border-brand shadow-[0_0_0_3px_rgba(34,197,94,0.25)]'
-            : 'border-gray-200'
+            : 'border-line'
         }`}
         style={{
           background:
@@ -329,10 +329,10 @@ function RangeRow({ label, min, max, value, suffix = '', onBegin, onLive }: Rang
         value={value}
         onPointerDown={onBegin}
         onChange={e => onLive(Number(e.target.value))}
-        className="accent-brand min-w-0 flex-1"
+        className="accent-ink min-w-0 flex-1"
       />
       {/* 값 직접 입력 — 슬라이더로 못 맞추는 정확한 값을 타이핑 */}
-      <div className="flex h-8 w-[62px] shrink-0 items-center rounded-lg border-2 border-gray-100 bg-white px-1.5 focus-within:border-brand">
+      <div className="flex h-8 w-[62px] shrink-0 items-center rounded-lg border-2 border-line bg-card px-1.5 focus-within:border-ink">
         <input
           type="number"
           aria-label={label}
@@ -355,10 +355,10 @@ function RangeRow({ label, min, max, value, suffix = '', onBegin, onLive }: Rang
             onLive(Number.isNaN(n) || draft === '' ? min : clampValue(n))
             setDraft(null)
           }}
-          className="w-full min-w-0 bg-transparent text-right text-sm font-bold text-brand-dark outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          className="w-full min-w-0 bg-transparent text-right text-sm font-bold text-ink outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         />
         {suffix && (
-          <span className="pl-0.5 text-xs font-bold text-brand-dark">{suffix}</span>
+          <span className="pl-0.5 text-xs font-bold text-ink">{suffix}</span>
         )}
       </div>
     </div>
@@ -1466,7 +1466,7 @@ export default function Editor() {
           type="button"
           aria-pressed={previewBackground === value}
           onClick={() => setPreviewBackground(value)}
-          className={`min-h-11 rounded-control text-sm font-bold transition-colors ${previewBackground === value ? 'bg-brand-soft text-brand-dark' : 'text-sub hover:bg-surface'}`}
+          className={`min-h-11 rounded-control text-sm font-bold transition-colors ${previewBackground === value ? 'bg-surface text-ink' : 'text-sub hover:bg-surface'}`}
         >
           {label}
         </button>
@@ -1481,7 +1481,7 @@ export default function Editor() {
         onClick={undo}
         disabled={past.length === 0}
         title={`${e.undo} (⌘/Ctrl+Z)`}
-        className="flex h-9 w-9 items-center justify-center rounded-control text-ink transition-colors hover:bg-surface disabled:text-gray-300"
+        className="flex h-9 w-9 items-center justify-center rounded-control text-ink transition-colors hover:bg-surface disabled:text-sub/50"
       >
         <Undo2 className="h-4 w-4" />
       </button>
@@ -1489,7 +1489,7 @@ export default function Editor() {
         onClick={redo}
         disabled={future.length === 0}
         title={`${e.redo} (⌘/Ctrl+Shift+Z)`}
-        className="flex h-9 w-9 items-center justify-center rounded-control text-ink transition-colors hover:bg-surface disabled:text-gray-300"
+        className="flex h-9 w-9 items-center justify-center rounded-control text-ink transition-colors hover:bg-surface disabled:text-sub/50"
       >
         <Redo2 className="h-4 w-4" />
       </button>
@@ -1508,7 +1508,7 @@ export default function Editor() {
       onClick={() => setPreview(p => !p)}
       title={e.preview}
       className={`flex min-h-11 items-center gap-1.5 rounded-control px-3 text-sm font-bold transition-colors ${
-        preview ? 'bg-brand-soft text-brand-dark' : 'text-sub hover:bg-surface'
+        preview ? 'bg-surface text-ink' : 'text-sub hover:bg-surface'
       }`}
     >
       {preview ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -1555,21 +1555,21 @@ export default function Editor() {
   </main>
 
   return (
-    <main id="main-content" tabIndex={-1} aria-labelledby="editor-title" className="studio-editor flex min-h-screen flex-col bg-white xl:min-h-0 xl:h-[calc(100svh-var(--site-header-height))]">
+    <main id="main-content" tabIndex={-1} aria-labelledby="editor-title" className="studio-editor flex min-h-screen flex-col bg-card xl:min-h-0 xl:h-[calc(100svh-var(--site-header-height))]">
       {cloudError && <StateNotice error action={<Button variant="outline" size="sm" onClick={() => { void flushCloudWork().catch(error => toast(error instanceof Error ? error.message : tCloud.cloudSaveFailed)) }}>{tCloud.cloudRetry}</Button>}>{cloudError}</StateNotice>}
       <h1 id="editor-title" className="sr-only">{e.aiEditor}</h1>
       <SessionNotice />
       {/* 상단 바 */}
-      <div className="border-b border-gray-100">
+      <div className="border-b border-line">
         {availableLanguages.length > 1 && (
-          <div className="flex gap-1 overflow-x-auto border-b border-gray-100 px-3 py-2 lg:px-6">
+          <div className="flex gap-1 overflow-x-auto border-b border-line px-3 py-2 lg:px-6">
             {availableLanguages.map(language => (
               <button
                 key={language.code}
                 aria-pressed={language.code === activeLanguage.code}
                 onClick={() => selectLanguage(language.code)}
                 className={`shrink-0 rounded-control px-3 py-1.5 text-xs font-extrabold transition-colors ${
-                  language.code === activeLanguage.code ? 'bg-brand text-white' : 'bg-surface text-sub hover:bg-brand-soft hover:text-brand-dark'
+                  language.code === activeLanguage.code ? 'bg-card text-ink ring-2 ring-inset ring-brand' : 'bg-surface text-sub hover:bg-hover hover:text-ink'
                 }`}
               >
                 {language.label}
@@ -1611,7 +1611,7 @@ export default function Editor() {
           {/* 번역 대상 언어 배지 (모바일) */}
           {targetLangs.length > 0 && (
             <div className="px-3 pt-1.5">
-              <span className="block truncate rounded-badge bg-brand-soft px-2.5 py-1 text-[11px] font-bold text-brand-dark">
+              <span className="block truncate rounded-badge bg-surface px-2.5 py-1 text-[12px] font-bold text-brand-dark">
                 {activeLanguage.label} {e.editingSuffix}
               </span>
             </div>
@@ -1619,7 +1619,7 @@ export default function Editor() {
           {/* 2줄: 편집 도구 */}
           <div className="studio-canvas-toolbar flex items-center gap-1 px-3 pb-2 pt-1.5">
             {historyControls}
-            <span className="mx-1 h-5 w-px bg-gray-200" />
+            <span className="mx-1 h-5 w-px bg-line" />
             {previewControl}
             <div className="min-w-0 flex-1" />
             {pngControl}
@@ -1629,19 +1629,19 @@ export default function Editor() {
         {/* ── 데스크톱 상단 바 (1줄) ── */}
         <div className="hidden h-16 items-center gap-3 px-6 lg:flex">
           <span className="text-sm font-bold">{e.aiEditor}</span>
-          <span className="h-5 w-px bg-gray-200" />
+          <span className="h-5 w-px bg-line" />
           <span className="text-sm font-semibold text-sub">{current.name}</span>
           {targetLangs.length > 0 && (
-            <span className="rounded-badge bg-brand-soft px-3 py-1 text-xs font-bold text-brand-dark">
+            <span className="rounded-badge bg-surface px-3 py-1 text-xs font-bold text-brand-dark">
               {activeLanguage.label} {e.editingSuffix}
             </span>
           )}
           <div className="flex-1" />
           {historyControls}
-          <span className="h-5 w-px bg-gray-200" />
+          <span className="h-5 w-px bg-line" />
           {previewControl}
           {inspectorToggle}
-          <span className="h-5 w-px bg-gray-200" />
+          <span className="h-5 w-px bg-line" />
           {pngControl}
           <Button size="sm" onClick={downloadAllZip} disabled={busy}>
             <FileArchive className="h-4 w-4" />
@@ -1652,7 +1652,7 @@ export default function Editor() {
 
       <div className="studio-editor-workspace flex flex-1 flex-col xl:grid xl:grid-cols-[220px_minmax(0,1fr)_320px] xl:overflow-hidden">
         {/* 파일 리스트 — 모바일에선 가로 스트립 */}
-        <aside className="studio-editor-frames flex flex-col border-b border-gray-100 xl:border-b-0 xl:border-r">
+        <aside className="studio-editor-frames flex flex-col border-b border-line xl:border-b-0 xl:border-r">
           <p className="px-4 pb-2 pt-3 text-xs font-bold text-sub xl:pt-4">
             {e.emojiLabel} {items.length}{e.countUnit} · {e.doneLabel} {doneIds.length}{e.countUnit}
           </p>
@@ -1670,10 +1670,10 @@ export default function Editor() {
                   onClick={() => selectItem(idx)}
                   onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); selectItem(idx) } }}
                   className={`group flex w-48 shrink-0 cursor-pointer items-center gap-3 rounded-panel border-2 px-3 py-2.5 text-left transition-colors xl:mb-1.5 xl:w-auto xl:shrink ${
-                    active ? 'border-brand bg-brand-soft' : 'border-transparent hover:bg-surface'
+                    active ? 'border-brand bg-card' : 'border-transparent hover:bg-surface'
                   }`}
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface text-xl">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-mat text-xl">
                     {item.url ? (
                       <img src={item.url} loading="lazy" decoding="async" alt="" className="h-full w-full object-contain" />
                     ) : (
@@ -1686,8 +1686,8 @@ export default function Editor() {
                       {item.name}
                     </span>
                     <span
-                      className={`block truncate text-[11px] font-semibold ${
-                        done ? 'text-brand-dark' : active ? 'text-amber-800' : 'text-sub'
+                      className={`block truncate text-[12px] font-semibold ${
+                        done ? 'text-brand-dark' : active ? 'text-warn' : 'text-sub'
                       }`}
                     >
                       {item.analysis?.needsManualCleanup ? w.cleanupAction : done ? e.statusDone : active ? e.statusEditing : e.statusWait}
@@ -1704,7 +1704,7 @@ export default function Editor() {
                     }}
                     aria-label={`${item.name}: ${e.deleteEmoji}`}
                     title={e.deleteEmoji}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-sub transition-colors hover:bg-red-50 hover:text-[#EF4444] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EF4444]"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-sub transition-colors hover:bg-hover hover:text-[#EF4444] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EF4444]"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -1713,7 +1713,7 @@ export default function Editor() {
             })}
           </div>
           {/* 이전 / 다음 (데스크톱) */}
-          <div className="hidden gap-2 border-t border-gray-100 p-2.5 xl:flex">
+          <div className="hidden gap-2 border-t border-line p-2.5 xl:flex">
             <Button
               variant="secondary"
               size="xs"
@@ -1738,33 +1738,33 @@ export default function Editor() {
         <section className="studio-editor-canvas relative min-w-0 flex flex-col items-center justify-center gap-4 overflow-hidden bg-surface pb-24 pt-5 lg:gap-5 lg:pb-8 lg:pt-5">
           <div className="w-full max-w-[800px] px-4">
             {isQaDeepLink && (
-              <div role="status" className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm">
-                <span className="min-w-0 flex-1 font-bold text-blue-900">{e.qaReturnBanner}</span>
-                <button type="button" disabled={reinspecting} onClick={() => void requestReinspect()} className="min-h-11 rounded-control bg-white px-3 font-bold text-blue-900 disabled:opacity-50">
+              <div role="status" className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface p-3 text-sm">
+                <span className="min-w-0 flex-1 font-bold text-ink">{e.qaReturnBanner}</span>
+                <button type="button" disabled={reinspecting} onClick={() => void requestReinspect()} className="min-h-11 rounded-control bg-card px-3 font-bold text-ink disabled:opacity-50">
                   {reinspecting ? e.qaInspecting : e.qaReinspect}
                 </button>
-                {qaProjectId && <button type="button" onClick={() => navigate(`/qa?projectId=${encodeURIComponent(qaProjectId)}`)} className="min-h-11 rounded-control border border-blue-200 bg-white px-3 font-bold text-blue-900">{e.qaBackToResults}</button>}
+                {qaProjectId && <Button type="button" onClick={() => navigate(`/qa?projectId=${encodeURIComponent(qaProjectId)}`)} variant="outline" size="sm">{e.qaBackToResults}</Button>}
               </div>
             )}
-            {(current.analysis?.needsManualCleanup || activeRegion.needsManualCleanup) && <div role="status" className="mb-3 flex flex-wrap items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
-              <details className="min-w-0 flex-1 text-amber-900"><summary className="min-h-11 cursor-pointer py-2 font-bold">{w.cleanup}</summary><p className="pb-2">{w.cleanupHint}</p></details>
-              <button type="button" className="min-h-11 rounded-control bg-white px-3 font-bold text-amber-900" onClick={openCleanupTools}>{w.cleanupAction}</button>
+            {(current.analysis?.needsManualCleanup || activeRegion.needsManualCleanup) && <div role="status" className="mb-3 flex flex-wrap items-start gap-2 rounded-lg border border-line bg-surface p-3 text-sm">
+              <details className="min-w-0 flex-1 text-warn"><summary className="min-h-11 cursor-pointer py-2 font-bold">{w.cleanup}</summary><p className="pb-2">{w.cleanupHint}</p></details>
+              <Button size="xs" variant="outline" onClick={openCleanupTools}>{w.cleanupAction}</Button>
             </div>}
-            <button type="button" onClick={() => setDownloadPreviewOpen(true)} className="mb-3 min-h-11 w-full rounded-control border border-gray-200 bg-white px-3 text-sm font-bold">{w.preview}</button>
+            <Button type="button" onClick={() => setDownloadPreviewOpen(true)} variant="outline" size="sm" className="mb-3 w-full">{w.preview}</Button>
             {busy && <p role="status" aria-live="polite" className="mb-3 text-center text-sm text-sub">{w.preparing}</p>}
-            {cloudError && <div role="alert" className="mb-3 text-sm text-red-700"><p>{cloudError}</p><button type="button" className="min-h-11 font-bold underline" onClick={() => { void flushCloudWork().catch(error => toast(error instanceof Error ? error.message : tCloud.cloudSaveFailed)) }}>{w.retry}</button></div>}
+            {cloudError && <div role="alert" className="mb-3 text-sm text-danger"><p>{cloudError}</p><button type="button" className="min-h-11 font-bold underline" onClick={() => { void flushCloudWork().catch(error => toast(error instanceof Error ? error.message : tCloud.cloudSaveFailed)) }}>{w.retry}</button></div>}
           </div>
           <div className="flex w-full max-w-[800px] flex-wrap items-center justify-between gap-3 px-5">
             <span className="text-xs font-bold text-sub">
               {activeRegion.korean ? e.foundText : e.enterTextTitle}
             </span>
-            <div className="flex shrink-0 gap-1 rounded-panel bg-white p-1">
+            <div className="flex shrink-0 gap-1 rounded-panel bg-card p-1">
               {ZOOMS.map(z => (
                 <button
                   key={z}
                   onClick={() => setZoom(z)}
                   className={`rounded-control px-2.5 py-1 text-xs font-bold transition-colors ${
-                    zoom === z ? 'bg-brand-soft text-brand-dark' : 'text-sub hover:bg-surface'
+                    zoom === z ? 'bg-surface text-ink' : 'text-sub hover:bg-surface'
                   }`}
                 >
                   {z}%
@@ -1788,8 +1788,8 @@ export default function Editor() {
                 onClick={() => setMobileCanvasTab(tab)}
                 className={`h-10 rounded-control text-sm font-bold transition-colors ${
                   mobileCanvasTab === tab
-                    ? 'bg-brand text-white'
-                    : 'bg-white text-sub'
+                    ? 'bg-card text-ink ring-2 ring-inset ring-brand'
+                    : 'bg-card text-sub'
                 }`}
               >
                 {tab === '원본' ? e.canvasOriginal : tab === '자동' ? e.canvasAuto : e.canvasPreview}
@@ -1806,20 +1806,20 @@ export default function Editor() {
                   <button
                     onClick={() => toggleAreaSelection('reselect')}
                     aria-pressed={selectionMode === 'reselect'}
-                    className={`flex min-h-11 items-center gap-1 rounded-control px-2 text-sm font-bold transition-colors ${selectionMode === 'reselect' ? 'bg-brand text-white' : 'bg-white text-sub hover:bg-brand-soft hover:text-brand-dark'}`}
+                    className={`flex min-h-11 items-center gap-1 rounded-control px-2 text-sm font-bold transition-colors ${selectionMode === 'reselect' ? 'bg-card text-ink ring-2 ring-inset ring-brand' : 'bg-card text-sub hover:bg-hover hover:text-ink'}`}
                   >
                     <ScanText className="h-3.5 w-3.5" /> {e.reselectArea}
                   </button>
                   <button
                     onClick={() => toggleAreaSelection('add')}
                     aria-pressed={selectionMode === 'add'}
-                    className={`flex min-h-11 items-center gap-1 rounded-control px-2 text-sm font-bold transition-colors ${selectionMode === 'add' ? 'bg-brand text-white' : 'bg-white text-sub hover:bg-brand-soft hover:text-brand-dark'}`}
+                    className={`flex min-h-11 items-center gap-1 rounded-control px-2 text-sm font-bold transition-colors ${selectionMode === 'add' ? 'bg-card text-ink ring-2 ring-inset ring-brand' : 'bg-card text-sub hover:bg-hover hover:text-ink'}`}
                   >
                     <Plus className="h-3.5 w-3.5" /> {e.addCaption}
                   </button>
                 </div>
               </div>
-              <div ref={mobileCanvasTab === '원본' ? canvasViewportRef : undefined} className="studio-canvas-stage bg-white" style={canvasStageBackground}>
+              <div ref={mobileCanvasTab === '원본' ? canvasViewportRef : undefined} className="studio-canvas-stage bg-card" style={canvasStageBackground}>
                 <div className="studio-logical-canvas relative flex shrink-0 items-center justify-center" style={canvasZoomStyle}>
                   {current.url ? (
                     <div className="absolute inset-0 flex items-center justify-center p-2">
@@ -1837,8 +1837,8 @@ export default function Editor() {
                             key={region.id}
                             className={`pointer-events-none absolute border-2 border-dashed ${
                               region.id === activeRegion.id
-                                ? 'border-brand bg-brand-soft/20'
-                                : 'border-amber-400/80 bg-amber-100/10'
+                                ? 'border-brand bg-brand/10'
+                                : 'border-warn bg-warn/10'
                             }`}
                             style={{
                               left: `${region.normalizedBox.x * 100}%`,
@@ -1850,7 +1850,7 @@ export default function Editor() {
                         ))}
                         {selectionRect && (
                           <span
-                            className="pointer-events-none absolute border-2 border-brand bg-brand-soft/25"
+                            className="pointer-events-none absolute border-2 border-brand bg-brand/10"
                             style={{
                               left: `${selectionRect.x * 100}%`,
                               top: `${selectionRect.y * 100}%`,
@@ -1860,7 +1860,7 @@ export default function Editor() {
                           />
                         )}
                         {selectionBusy && (
-                          <span className="absolute inset-x-3 top-3 flex items-center justify-center gap-1 rounded-lg bg-white/95 px-2 py-1.5 text-[11px] font-bold text-brand-dark shadow-sm">
+                          <span className="absolute inset-x-3 top-3 flex items-center justify-center gap-1 rounded-lg bg-card/95 px-2 py-1.5 text-[12px] font-bold text-brand-dark shadow-sm">
                             <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> {e.detectingArea}
                           </span>
                         )}
@@ -1889,7 +1889,7 @@ export default function Editor() {
                       key={region.id}
                       className={`pointer-events-none absolute border-2 ${
                         changedRegionIds.has(region.id)
-                          ? 'border-amber-500 bg-amber-100/20'
+                          ? 'border-warn bg-warn/10'
                           : 'border-transparent'
                       }`}
                       style={{
@@ -1994,7 +1994,7 @@ export default function Editor() {
                           <span
                             role="status"
                             title={e.hintTextOverflowsOriginalArea}
-                            className="pointer-events-none absolute -top-3 left-full z-10 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full border border-amber-300 bg-amber-50 text-amber-700"
+                            className="pointer-events-none absolute -top-3 left-full z-10 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full border border-warn bg-surface text-warn"
                           >
                             <AlertTriangle className="h-3 w-3" aria-hidden="true" />
                           </span>
@@ -2007,14 +2007,14 @@ export default function Editor() {
                               setSelected(true)
                               setCleanupSelected(false)
                             }}
-                            className={`select-none whitespace-pre ${textAlignClass} ${preview ? '' : 'cursor-pointer'}`}
+                            className={`artwork-text select-none whitespace-pre ${textAlignClass} ${preview ? '' : 'cursor-pointer'}`}
                             style={overlayStyle}
                           >
                             {overlayText}
                           </span>
                         ) : (
                           <div ref={boxRef} onPointerDown={event => startGesture(event, 'move')} className="touch-none relative cursor-move border-2 border-brand px-3 py-1">
-                            <span className={`select-none whitespace-pre ${textAlignClass}`} style={overlayStyle}>{overlayText}</span>
+                            <span className={`artwork-text select-none whitespace-pre ${textAlignClass}`} style={overlayStyle}>{overlayText}</span>
                             {cornerHandles.map(pos => <span key={pos} onPointerDown={event => startGesture(event, 'resize')} className={`touch-none absolute h-2.5 w-2.5 rounded-[2px] border-2 border-brand bg-white ${pos}`} />)}
                             {edgeHandles.map(pos => <span key={pos} className={`pointer-events-none absolute h-2 w-2 rounded-[2px] border-2 border-brand bg-white ${pos}`} />)}
                             <span className="pointer-events-none absolute -top-6 left-1/2 h-4 w-px -translate-x-1/2 bg-brand" />
@@ -2079,13 +2079,13 @@ export default function Editor() {
         {/* 컨트롤 패널 — 중간 화면에서는 슬라이드 패널 */}
         <aside
           data-collapsed={mobileToolsCollapsed}
-          className={`studio-editor-inspector relative z-10 -mt-6 flex flex-col gap-7 rounded-t-panel bg-white p-6 shadow-[0_-10px_30px_rgba(0,0,0,0.10)] xl:pb-0 lg:fixed lg:top-[var(--site-header-height)] lg:bottom-0 lg:right-0 lg:z-40 lg:mt-0 lg:w-[288px] lg:overflow-y-auto lg:rounded-none lg:border-l lg:border-gray-100 lg:shadow-[0_0_24px_rgba(0,0,0,0.12)] lg:transition-transform xl:static xl:z-auto xl:w-auto xl:translate-x-0 xl:shadow-none ${
+          className={`studio-editor-inspector relative z-10 -mt-6 flex flex-col gap-7 rounded-t-panel bg-card p-6 shadow-[0_-10px_30px_rgba(0,0,0,0.10)] xl:pb-0 lg:fixed lg:top-[var(--site-header-height)] lg:bottom-0 lg:right-0 lg:z-40 lg:mt-0 lg:w-[288px] lg:overflow-y-auto lg:rounded-none lg:border-l lg:border-line lg:shadow-[0_0_24px_rgba(0,0,0,0.12)] lg:transition-transform xl:static xl:z-auto xl:w-auto xl:translate-x-0 xl:shadow-none ${
             isInspectorOpen ? 'lg:translate-x-0' : 'lg:translate-x-full'
           }`}
         >
           <button type="button" className="ui-mobile-tools-toggle" aria-expanded={!mobileToolsCollapsed} onClick={() => setMobileToolsCollapsed(value => !value)}>{copy.tools}<span>{mobileToolsCollapsed ? copy.showTools : copy.hideTools}</span></button>
           <div className="-mb-2">
-            <div className="mx-auto h-1.5 w-10 rounded-full bg-gray-200 lg:hidden" />
+            <div className="mx-auto h-1.5 w-10 rounded-full bg-line lg:hidden" />
             <div className="studio-editor-tabs mt-4 grid grid-cols-3 gap-2 lg:mt-0">
               {(['번역', '폰트', '스타일'] as const).map(tab => (
                 <button
@@ -2094,8 +2094,8 @@ export default function Editor() {
                   onClick={() => setMobileTab(tab)}
                   className={`h-10 rounded-control border-2 text-sm font-bold transition-colors ${
                     mobileTab === tab
-                      ? 'border-brand bg-brand-soft text-brand-dark'
-                      : 'border-gray-100 bg-white text-sub'
+                      ? 'border-brand bg-card text-ink'
+                      : 'border-line bg-card text-sub'
                   }`}
                 >
                   {tab === '번역' ? e.tabTranslate : tab === '폰트' ? e.tabFont : e.tabStyle}
@@ -2113,14 +2113,13 @@ export default function Editor() {
 
           {/* ── 번역 탭 ── */}
           <section className={tabClass('번역')}>
-            <button
+            <Button
               type="button"
-              onClick={copyTranslatedText}
-              className="mb-4 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-control border border-gray-200 px-3 text-xs font-bold text-ink hover:bg-surface"
+              onClick={copyTranslatedText} variant="outline" size="sm" className="mb-4 w-full"
             >
               <Copy className="h-3.5 w-3.5" />
               {e.copyTextAll}
-            </button>
+            </Button>
             {textRegions.length > 1 && (
               <div className="mb-4">
                 <p className="mb-2 text-xs font-extrabold text-ink">{e.detectedCaptions}</p>
@@ -2130,21 +2129,21 @@ export default function Editor() {
                       key={region.id}
                       className={`flex min-h-10 items-center gap-1 rounded-control border pl-3 pr-1.5 py-1 transition-colors ${
                         activeRegion.id === region.id
-                          ? 'border-brand bg-brand-soft text-brand-dark'
-                          : 'border-gray-100 bg-white text-ink hover:border-gray-200'
+                          ? 'border-brand bg-card text-ink ring-1 ring-inset ring-brand'
+                          : 'border-line bg-card text-ink hover:border-sub'
                       }`}
                     >
                       <button
                         onClick={() => selectRegion(region.id)}
                         className="flex min-w-0 flex-1 items-center gap-2 text-left text-xs font-bold"
                       >
-                        <span className="w-5 shrink-0 text-center text-[11px] text-sub">{index + 1}</span>
+                        <span className="w-5 shrink-0 text-center text-[12px] text-sub">{index + 1}</span>
                         <span className="min-w-0 flex-1 truncate">{region.korean}</span>
                         {region.translationStatus === 'failed' && (
-                          <span className="shrink-0 rounded-md bg-red-50 px-1.5 py-0.5 text-[9px] text-red-600">{e.translationNeeded}</span>
+                          <span className="shrink-0 rounded-md bg-surface px-1.5 py-0.5 text-[12px] text-danger">{e.translationNeeded}</span>
                         )}
                         {(region.needsManualCleanup || region.needsManualOcrReview) && (
-                          <span className="shrink-0 rounded-md bg-amber-100 px-1.5 py-0.5 text-[9px] text-amber-700">{e.captionReview}</span>
+                          <span className="shrink-0 rounded-md bg-surface px-1.5 py-0.5 text-[12px] text-warn">{e.captionReview}</span>
                         )}
                       </button>
                       {textRegions.length > 1 && (
@@ -2153,7 +2152,7 @@ export default function Editor() {
                           disabled={deletingRegionId === region.id}
                           aria-label={`${region.korean}: ${e.deleteCaption}`}
                           title={e.deleteCaption}
-                          className="shrink-0 rounded-control p-1.5 text-sub hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                          className="shrink-0 rounded-control p-1.5 text-sub hover:bg-hover hover:text-danger disabled:opacity-50"
                         >
                           {deletingRegionId === region.id
                             ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
@@ -2165,25 +2164,24 @@ export default function Editor() {
                 </div>
               </div>
             )}
-            <div className={`mb-4 rounded-panel border p-3 ${needsManualOcrReview ? 'border-amber-200 bg-amber-50' : 'border-gray-100 bg-surface'}`}>
-              <p className="text-xs font-extrabold">{e.ocrEditTitle} {needsManualOcrReview && <span className="text-amber-700">{e.ocrNeedCheck}</span>}</p>
-              <p className="mt-1 text-[11px] text-sub">{e.ocrEditHint}</p>
-              <input aria-label={e.detectedAreaTitle} value={ocrDraft || activeRegion.korean} onChange={event => setOcrDraft(event.target.value)} className="mt-2 h-9 w-full rounded-control border border-gray-200 bg-white px-2 text-sm font-semibold outline-none focus:border-brand" />
-              <button onClick={() => { if (detectedBox) void reviseOcr(current.id, ocrDraft || activeRegion.korean, detectedBox, activeRegion.id).then(() => { setOcrDraft(''); refreshProject() }) }} disabled={!detectedBox || !(ocrDraft || activeRegion.korean).trim()} className="mt-2 rounded-control bg-brand px-3 py-1.5 text-xs font-extrabold text-white disabled:opacity-40">{e.ocrResave}</button>
+            <div className={`mb-4 rounded-panel border p-3 ${needsManualOcrReview ? 'border-line bg-surface' : 'border-line bg-surface'}`}>
+              <p className="text-xs font-extrabold">{e.ocrEditTitle} {needsManualOcrReview && <span className="text-warn">{e.ocrNeedCheck}</span>}</p>
+              <p className="mt-1 text-[12px] text-sub">{e.ocrEditHint}</p>
+              <input aria-label={e.detectedAreaTitle} value={ocrDraft || activeRegion.korean} onChange={event => setOcrDraft(event.target.value)} className="mt-2 h-9 w-full rounded-control border border-line bg-card px-2 text-sm font-semibold outline-none focus:border-ink" />
+              <Button onClick={() => { if (detectedBox) void reviseOcr(current.id, ocrDraft || activeRegion.korean, detectedBox, activeRegion.id).then(() => { setOcrDraft(''); refreshProject() }) }} disabled={!detectedBox || !(ocrDraft || activeRegion.korean).trim()} size="sm" className="mt-2">{e.ocrResave}</Button>
             </div>
             <PanelTitle>{e.aiSuggest}</PanelTitle>
             <p className="mt-1 text-xs text-sub">{e.aiSuggestDisclosure}</p>
             {activeRegion.translationStatus === 'failed' && (
-              <div className="mt-3 rounded-panel border border-amber-200 bg-amber-50 p-3">
-                <p className="text-xs font-semibold text-amber-800">{e.translationMissing}</p>
-                <button
+              <div className="mt-3 rounded-panel border border-line bg-surface p-3">
+                <p className="text-xs font-semibold text-warn">{e.translationMissing}</p>
+                <Button
                   onClick={() => void retryActiveTranslation()}
-                  disabled={retryingRegionId === activeRegion.id}
-                  className="mt-2 flex min-h-11 items-center gap-1.5 rounded-control bg-brand px-3 text-xs font-extrabold text-white disabled:opacity-50"
+                  disabled={retryingRegionId === activeRegion.id} size="sm" className="mt-2"
                 >
                   {retryingRegionId === activeRegion.id && <LoaderCircle className="h-3.5 w-3.5 animate-spin" />}
                   {retryingRegionId === activeRegion.id ? e.retryingTranslation : e.retryTranslation}
-                </button>
+                </Button>
               </div>
             )}
             <div className="mt-3 flex flex-col gap-2">
@@ -2195,22 +2193,22 @@ export default function Editor() {
                     onClick={() => update({ suggestion: i, customText: '' })}
                     className={`flex items-center gap-2.5 rounded-control border-2 px-4 py-3 text-left transition-colors ${
                       active
-                        ? 'border-brand bg-brand-soft'
-                        : 'border-gray-100 bg-white hover:border-gray-200'
+                        ? 'border-brand bg-card'
+                        : 'border-line bg-card hover:border-sub'
                     }`}
                   >
                     <span className="flex-1">
                       <span className="flex items-center gap-1.5">
                         {sug.best && (
-                          <span className="rounded-md bg-brand px-1.5 py-0.5 text-[10px] font-extrabold text-white">
+                          <span className="rounded-md bg-action px-1.5 py-0.5 text-[12px] font-extrabold text-on-action">
                             BEST
                           </span>
                         )}
-                        <span className="text-[11px] font-semibold text-sub">
+                        <span className="text-[12px] font-semibold text-sub">
                           {sug.tone}
                         </span>
                         {sug.cultureRisk && (
-                          <span className="flex items-center gap-0.5 rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-800">
+                          <span className="flex items-center gap-0.5 rounded-md bg-surface px-1.5 py-0.5 text-[12px] font-extrabold text-warn">
                             <AlertTriangle className="h-2.5 w-2.5" aria-hidden="true" />{e.cultureRiskBadge}
                           </span>
                         )}
@@ -2238,10 +2236,10 @@ export default function Editor() {
               const chosenText = resolved?.chosenText
               const userNote = resolved?.userNote ?? ''
               return (
-                <div className="mt-3 rounded-panel border border-amber-200 bg-amber-50 p-3">
-                  <p className="flex items-center gap-1.5 text-xs font-extrabold text-amber-900"><AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />{e.cultureRiskTitle}</p>
-                  <p className="mt-1 text-xs text-amber-900">{reason}</p>
-                  <p className="mt-3 text-[11px] font-bold text-amber-900">{e.cultureRiskAlternatives}</p>
+                <div className="mt-3 rounded-panel border border-line bg-surface p-3">
+                  <p className="flex items-center gap-1.5 text-xs font-extrabold text-warn"><AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />{e.cultureRiskTitle}</p>
+                  <p className="mt-1 text-xs text-warn">{reason}</p>
+                  <p className="mt-3 text-[12px] font-bold text-warn">{e.cultureRiskAlternatives}</p>
                   <div className="mt-1.5 flex flex-col gap-1.5">
                     {alternatives.map(alternative => (
                       <button
@@ -2253,8 +2251,8 @@ export default function Editor() {
                         })}
                         className={`rounded-control border-2 px-3 py-2 text-left text-sm font-bold transition-colors ${
                           chosenText === alternative
-                            ? 'border-brand bg-white'
-                            : 'border-amber-200 bg-white hover:border-amber-300'
+                            ? 'border-brand bg-card'
+                            : 'border-line bg-card hover:border-warn'
                         }`}
                       >
                         {alternative}
@@ -2263,14 +2261,14 @@ export default function Editor() {
                   </div>
                   {chosenText && (
                     <>
-                      <label className="mt-3 block text-[11px] font-bold text-amber-900" htmlFor="culture-risk-reason">{e.cultureRiskReasonLabel}</label>
+                      <label className="mt-3 block text-[12px] font-bold text-warn" htmlFor="culture-risk-reason">{e.cultureRiskReasonLabel}</label>
                       <input
                         id="culture-risk-reason"
                         type="text"
                         value={userNote}
                         onChange={event => live({ cultureRiskDecision: { originalReason: reason, alternatives, chosenText, userNote: event.target.value } })}
                         placeholder={e.cultureRiskReasonPlaceholder}
-                        className="mt-1 w-full rounded-control border-2 border-amber-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand"
+                        className="mt-1 w-full rounded-control border-2 border-line bg-card px-3 py-2 text-sm outline-none focus:border-ink"
                       />
                     </>
                   )}
@@ -2279,7 +2277,7 @@ export default function Editor() {
             })()}
             {activeLanguage.code === 'ja' && <JapaneseMeaning key={`${current.id}:${activeRegion.id}`} fileId={current.id} regionId={activeRegion.id} text={resolveText(style, activeRegion.suggestions)} />}
             {/* 직접 입력 */}
-            <p className="mt-4 text-[11px] font-semibold text-sub">
+            <p className="mt-4 text-[12px] font-semibold text-sub">
               {e.customHint}
             </p>
             <textarea
@@ -2291,14 +2289,14 @@ export default function Editor() {
               rows={3}
               className={`mt-2 min-h-20 w-full resize-y rounded-control border-2 px-3 py-2 text-[15px] font-semibold outline-none transition-colors ${
                 usingCustom
-                  ? 'border-brand bg-brand-soft'
-                  : 'border-gray-100 bg-white focus:border-brand'
+                  ? 'border-brand bg-card'
+                  : 'border-line bg-card focus:border-ink'
               }`}
             />
             {items.length > 1 && <div className="mt-3">
-              <button type="button" disabled={!resolveText(style, activeRegion.suggestions).trim() || busy} onClick={applyTextToFrames} className="min-h-11 w-full rounded-control border border-gray-200 px-3 py-2 text-sm font-bold disabled:opacity-40">{w.applyAll}</button>
+              <Button type="button" disabled={!resolveText(style, activeRegion.suggestions).trim() || busy} onClick={applyTextToFrames} variant="outline" size="sm" className="w-full">{w.applyAll}</Button>
               <p className="mt-2 text-xs text-sub">{w.applyHint}</p>
-              {batchUndo?.language === activeLanguage.code && batchUndo.project === projectStatus?.projectId && <button type="button" onClick={undoFrameText} className="mt-2 min-h-11 text-sm font-bold text-brand-dark underline">{w.undoAll}</button>}
+              {batchUndo?.language === activeLanguage.code && batchUndo.project === projectStatus?.projectId && <button type="button" onClick={undoFrameText} className="mt-2 min-h-11 text-sm font-bold text-ink underline">{w.undoAll}</button>}
             </div>}
           </section>
 
@@ -2314,21 +2312,21 @@ export default function Editor() {
                     weight: clampWeight(activeRegion.recommendedFont, style.weight),
                   })
                 }
-                className="mt-3 flex w-full items-center gap-2 rounded-control border-2 border-dashed border-brand/40 bg-brand-soft/60 px-4 py-2.5 text-left transition-colors hover:border-brand"
+                className="mt-3 flex w-full items-center gap-2 rounded-control border-2 border-dashed border-brand/40 bg-surface px-4 py-2.5 text-left transition-colors hover:border-sub"
               >
-                <Sparkles className="h-4 w-4 shrink-0 text-brand-dark" />
+                <Sparkles className="h-4 w-4 shrink-0 text-ink" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-semibold text-sub">
+                  <span className="block text-[12px] font-semibold text-sub">
                     {e.fontAiRec}
                   </span>
                   <span
-                    className="block truncate text-[15px] font-bold text-brand-dark"
+                    className="block truncate text-[15px] font-bold text-ink"
                     style={{ fontFamily: `'${activeRegion.recommendedFont}', sans-serif` }}
                   >
                     {activeRegion.recommendedFont}
                   </span>
                 </span>
-                <span className="shrink-0 rounded-lg bg-brand px-2.5 py-1 text-xs font-bold text-white">
+                <span className="shrink-0 rounded-lg bg-action px-2.5 py-1 text-xs font-bold text-on-action">
                   {e.apply}
                 </span>
               </button>
@@ -2343,7 +2341,7 @@ export default function Editor() {
                   weight: clampWeight(e.target.value, style.weight),
                 })
               }}
-              className="mt-3 h-11 w-full rounded-control border-2 border-gray-100 bg-white px-3 text-[15px] font-semibold outline-none focus:border-brand"
+              className="mt-3 h-11 w-full rounded-control border-2 border-line bg-card px-3 text-[15px] font-semibold outline-none focus:border-ink"
             >
               {FONT_NAMES.map(f => (
                 <option key={f} value={f} style={{ fontFamily: `'${f}', sans-serif` }}>
@@ -2370,8 +2368,8 @@ export default function Editor() {
                       onClick={() => update({ weight: w.value })}
                       className={`h-9 rounded-control border-2 text-xs font-bold transition-colors ${
                         style.weight === w.value
-                          ? 'border-brand bg-brand-soft text-brand-dark'
-                          : 'border-gray-100 bg-white text-sub hover:border-gray-200'
+                          ? 'border-brand bg-card text-ink'
+                          : 'border-line bg-card text-sub hover:border-sub'
                       }`}
                     >
                       {w.label}
@@ -2405,12 +2403,12 @@ export default function Editor() {
               />
             </div>
             <div className="mt-3 flex flex-col gap-2">
-              <button type="button" onClick={applyAutoFit} disabled={!activeRegion.normalizedBox} className="min-h-11 rounded-control border border-gray-200 px-3 py-2 text-sm font-bold disabled:opacity-40">{e.autoFit}</button>
+              <Button type="button" onClick={applyAutoFit} disabled={!activeRegion.normalizedBox} variant="outline" size="sm">{e.autoFit}</Button>
               {items.length > 1 && (
                 <>
-                  <button type="button" onClick={() => setAutoFitConfirmOpen(true)} className="min-h-11 text-xs font-bold text-brand-dark underline">{e.autoFitAll}</button>
+                  <button type="button" onClick={() => setAutoFitConfirmOpen(true)} className="min-h-11 text-xs font-bold text-ink underline">{e.autoFitAll}</button>
                   {batchAutoFitUndo?.language === activeLanguage.code && batchAutoFitUndo.project === projectStatus?.projectId && (
-                    <button type="button" onClick={undoAutoFitFrames} className="min-h-11 text-xs font-bold text-brand-dark underline">{w.undoAll}</button>
+                    <button type="button" onClick={undoAutoFitFrames} className="min-h-11 text-xs font-bold text-ink underline">{w.undoAll}</button>
                   )}
                 </>
               )}
@@ -2612,8 +2610,8 @@ export default function Editor() {
                       }
                       className={`h-9 rounded-control border-2 text-xs font-bold transition-colors ${
                         active
-                          ? 'border-brand bg-brand-soft text-brand-dark'
-                          : 'border-gray-100 bg-white text-sub hover:border-gray-200'
+                          ? 'border-brand bg-card text-ink'
+                          : 'border-line bg-card text-sub hover:border-sub'
                       }`}
                     >
                       {label}
@@ -2646,8 +2644,8 @@ export default function Editor() {
                       }
                       className={`h-9 rounded-control border-2 text-xs font-bold transition-colors ${
                         active
-                          ? 'border-brand bg-brand-soft text-brand-dark'
-                          : 'border-gray-100 bg-white text-sub hover:border-gray-200'
+                          ? 'border-brand bg-card text-ink'
+                          : 'border-line bg-card text-sub hover:border-sub'
                       }`}
                     >
                       {label}
@@ -2676,17 +2674,17 @@ export default function Editor() {
                   aria-pressed={outputPreset === value}
                   className={`flex h-14 flex-col items-center justify-center rounded-control border-2 text-sm font-bold transition-colors ${
                     outputPreset === value
-                      ? 'border-brand bg-brand-soft text-brand-dark'
-                      : 'border-gray-100 bg-white text-sub hover:border-gray-200'
+                      ? 'border-brand bg-card text-ink'
+                      : 'border-line bg-card text-sub hover:border-sub'
                   }`}
                 >
                   {label}
-                  <span className="text-[10px] font-semibold opacity-70">{OUTPUT_PRESETS[value].width}×{OUTPUT_PRESETS[value].height}</span>
+                  <span className="text-[12px] font-semibold opacity-70">{OUTPUT_PRESETS[value].width}×{OUTPUT_PRESETS[value].height}</span>
                 </button>
               ))}
             </div>
             {outputPreset !== 'default' && (
-              <p className="mt-2 text-[11px] font-semibold leading-relaxed text-sub">
+              <p className="mt-2 text-[12px] font-semibold leading-relaxed text-sub">
                 {style.transparent ? e.outputOgqHint : e.outputOgqOpaqueWarn}
               </p>
             )}
@@ -2724,8 +2722,8 @@ export default function Editor() {
                   onClick={() => update({ transparent: value })}
                   className={`h-10 rounded-control border-2 text-sm font-bold transition-colors ${
                     style.transparent === value
-                      ? 'border-brand bg-brand-soft text-brand-dark'
-                      : 'border-gray-100 bg-white text-sub hover:border-gray-200'
+                      ? 'border-brand bg-card text-ink'
+                      : 'border-line bg-card text-sub hover:border-sub'
                   }`}
                 >
                   {label}
@@ -2779,7 +2777,7 @@ export default function Editor() {
                         updateManualCleanup({ shape })
                         if (shape === 'brush') setSelected(true)
                       }}
-                      className={`h-10 rounded-control border-2 text-sm font-bold ${(manualCleanup.shape ?? 'rect') === shape ? 'border-brand bg-brand-soft text-brand-dark' : 'border-gray-100 text-sub'}`}
+                      className={`h-10 rounded-control border-2 text-sm font-bold ${(manualCleanup.shape ?? 'rect') === shape ? 'border-brand bg-card text-ink' : 'border-line text-sub'}`}
                     >
                       {shape === 'rect' ? e.eraseShapeRect : e.eraseShapeBrush}
                     </button>
@@ -2790,7 +2788,7 @@ export default function Editor() {
                     <button
                       key={mode}
                       onClick={() => updateManualCleanup({ mode })}
-                      className={`h-10 rounded-control border-2 text-sm font-bold ${manualCleanup.mode === mode ? 'border-brand bg-brand-soft text-brand-dark' : 'border-gray-100 text-sub'}`}
+                      className={`h-10 rounded-control border-2 text-sm font-bold ${manualCleanup.mode === mode ? 'border-brand bg-card text-ink' : 'border-line text-sub'}`}
                     >
                       {mode === 'transparent' ? e.eraseTransparent : e.eraseSolid}
                     </button>
@@ -2805,12 +2803,11 @@ export default function Editor() {
                 {manualCleanup.shape === 'brush' ? (
                   <>
                     <RangeRow label={e.brushSize} min={2} max={40} value={Math.round(brushSize)} suffix="%" onBegin={beginGesture} onLive={value => updateManualCleanup({ brushSize: value })} />
-                    <button
-                      onClick={clearBrushMask}
-                      className="h-10 rounded-control border-2 border-gray-100 text-sm font-bold text-sub"
+                    <Button
+                      onClick={clearBrushMask} variant="outline" size="sm"
                     >
                       {e.brushClear}
-                    </button>
+                    </Button>
                   </>
                 ) : (
                   <>
@@ -2826,13 +2823,13 @@ export default function Editor() {
           </section>
 
           {/* ── 내보내기 (모바일에선 항상 표시) ── */}
-          <section className="mt-auto border-t border-gray-100 bg-white pt-6 xl:sticky xl:bottom-0 xl:pb-6">
+          <section className="mt-auto border-t border-line bg-card pt-6 xl:sticky xl:bottom-0 xl:pb-6">
             <PanelTitle>{e.exportTitle}</PanelTitle>
             <input
               aria-label={copy.exportName}
               value={exportName}
               onChange={e => setExportName(e.target.value)}
-              className="mt-3 h-11 w-full rounded-control border-2 border-gray-100 bg-white px-3 text-[14px] font-semibold outline-none focus:border-brand"
+              className="mt-3 h-11 w-full rounded-control border-2 border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-ink"
             />
             <div className="mt-2 grid grid-cols-2 gap-1.5">
               {(['PNG', 'ZIP'] as const).map(fmt => (
@@ -2842,8 +2839,8 @@ export default function Editor() {
                   onClick={() => setExportFormat(fmt)}
                   className={`flex h-9 items-center justify-center gap-1.5 rounded-control border-2 text-xs font-bold transition-colors ${
                     exportFormat === fmt
-                      ? 'border-brand bg-brand-soft text-brand-dark'
-                      : 'border-gray-100 bg-white text-sub hover:border-gray-200'
+                      ? 'border-brand bg-card text-ink'
+                      : 'border-line bg-card text-sub hover:border-sub'
                   }`}
                 >
                   {fmt === 'PNG'
@@ -2856,7 +2853,7 @@ export default function Editor() {
             <p className="mt-4 text-xs font-semibold text-sub underline decoration-gray-300 underline-offset-4">
               {e.aiLocalizationApplied}
             </p>
-            <Button className="mt-3 w-full" glow onClick={handleExport} disabled={busy}>
+            <Button className="mt-3 w-full" onClick={handleExport} disabled={busy}>
               <Download className="h-4 w-4" /> {busy ? e.making : e.download}
             </Button>
           </section>
@@ -2877,13 +2874,13 @@ export default function Editor() {
               value={selectionDraft.text}
               onChange={event => setSelectionDraft(previous => previous ? { ...previous, text: event.target.value } : previous)}
               rows={4}
-              className="mt-4 w-full resize-none rounded-control border-2 border-gray-100 px-3 py-2 text-sm font-semibold outline-none focus:border-brand"
+              className="mt-4 w-full resize-none rounded-control border-2 border-line px-3 py-2 text-sm font-semibold outline-none focus:border-ink"
             />
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <button disabled={selectionSaving} onClick={cancelAreaSelection} className="h-11 rounded-control border-2 border-gray-100 text-sm font-bold text-sub">{e.cancelArea}</button>
-              <button onClick={() => void confirmAreaSelection()} disabled={selectionSaving || !selectionDraft.text.trim()} className="flex h-11 items-center justify-center gap-1.5 rounded-control bg-brand text-sm font-extrabold text-white disabled:opacity-50">
+              <Button disabled={selectionSaving} onClick={cancelAreaSelection} variant="outline" size="sm">{e.cancelArea}</Button>
+              <Button onClick={() => void confirmAreaSelection()} disabled={selectionSaving || !selectionDraft.text.trim()} size="sm">
                 {selectionSaving && <LoaderCircle className="h-4 w-4 animate-spin" />}{e.confirmArea}
-              </button>
+              </Button>
             </div>
         </Modal>
       )}
@@ -2892,8 +2889,8 @@ export default function Editor() {
           <h2 id="auto-fit-confirm-title" className="pr-8 font-bold">{e.autoFitConfirmTitle}</h2>
           <p className="mt-2 text-sm text-sub">{e.autoFitConfirmBody}</p>
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <button onClick={() => setAutoFitConfirmOpen(false)} className="h-11 rounded-control border-2 border-gray-100 text-sm font-bold text-sub">{w.close}</button>
-            <button onClick={applyAutoFitToFrames} className="h-11 rounded-control bg-brand text-sm font-extrabold text-white">{e.autoFitConfirmAction}</button>
+            <Button onClick={() => setAutoFitConfirmOpen(false)} variant="outline" size="sm">{w.close}</Button>
+            <Button onClick={applyAutoFitToFrames} size="sm">{e.autoFitConfirmAction}</Button>
           </div>
         </Modal>
       )}

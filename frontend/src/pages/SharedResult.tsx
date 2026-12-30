@@ -12,6 +12,7 @@ import type { UploadFile } from '../store/uploads'
 import { useSiteLang } from '../i18n/LanguageContext'
 import { workflowCopy } from '../i18n/workflow'
 import { SITE_LANGS } from '../i18n/translations'
+import Button from '../components/Button'
 
 /** 로그인 없이 보는 읽기전용 결과 화면. 편집·다운로드 없이 완성본만 보여준다. */
 export default function SharedResult() {
@@ -51,10 +52,10 @@ export default function SharedResult() {
   }
 
   return <main id="main-content" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-    <h1 className="text-2xl font-extrabold sm:text-3xl">{data.name || w.sharedUntitled}</h1>
+    <h1 className="page-title">{data.name || w.sharedUntitled}</h1>
     <div className="mt-8 space-y-8">{groups.map(group => <section key={group.code}>
       <h2 className="font-bold">{SITE_LANGS.find(option => option.code === group.code)?.label ?? group.code}</h2>
-      <div className="studio-result-gallery mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">{group.items.map(item => <article key={item.id} className="min-w-0 rounded-panel border border-gray-200 bg-white p-3">
+      <div className="studio-result-gallery mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">{group.items.map(item => <article key={item.id} className="min-w-0 rounded-panel border border-line bg-card p-3">
         <PngPreview item={item} overlays={textOverlaysForItem(item, group.code, styles)} baseStyle={imageStyleForItem(item, group.code, styles)} preset="default" onEnlarge={() => setEnlarged(entries.findIndex(entry => entry.item.id === item.id && entry.code === group.code))} />
         <p className="mt-2 truncate text-xs text-sub" title={item.name}>{item.name}</p>
       </article>)}</div>
@@ -63,8 +64,8 @@ export default function SharedResult() {
       <h2 id="shared-result-preview-title" className="break-words pr-8 font-bold">{active.item.name} · {enlarged + 1}/{entries.length}</h2>
       <div className="mt-4"><PngPreview large item={active.item} overlays={textOverlaysForItem(active.item, active.code, styles)} baseStyle={imageStyleForItem(active.item, active.code, styles)} preset="default" /></div>
       <div className="mt-4 flex items-center justify-between gap-2">
-        <button type="button" aria-label={w.previous} disabled={enlarged === 0} className="flex items-center gap-1 rounded-control border border-gray-300 px-3 py-2 text-sm font-bold disabled:opacity-40" onClick={() => setEnlarged(enlarged - 1)}><ChevronLeft className="h-4 w-4" />{w.previous}</button>
-        <button type="button" aria-label={w.next} disabled={enlarged === entries.length - 1} className="flex items-center gap-1 rounded-control border border-gray-300 px-3 py-2 text-sm font-bold disabled:opacity-40" onClick={() => setEnlarged(enlarged + 1)}>{w.next}<ChevronRight className="h-4 w-4" /></button>
+        <Button type="button" aria-label={w.previous} disabled={enlarged === 0} variant="outline" size="sm" onClick={() => setEnlarged(enlarged - 1)}><ChevronLeft className="h-4 w-4" />{w.previous}</Button>
+        <Button type="button" aria-label={w.next} disabled={enlarged === entries.length - 1} variant="outline" size="sm" onClick={() => setEnlarged(enlarged + 1)}>{w.next}<ChevronRight className="h-4 w-4" /></Button>
       </div>
     </Modal>}
   </main>

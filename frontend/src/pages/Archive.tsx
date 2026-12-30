@@ -13,12 +13,12 @@ export default function Archive() {
   const { lang } = useSiteLang()
   const t = cloudCopy(lang)
   if (!isAuthenticated && !checkingSession) return <Navigate to={enteredAuthenticated.current ? '/' : '/login?next=/archive'} replace />
-  return <div className="studio-archive min-h-screen bg-[#FAFBFC]">
-    <main id="main-content" tabIndex={-1} className="layout-app py-10 sm:py-16">
+  return <div className="studio-archive min-h-screen bg-card">
+    <main id="main-content" tabIndex={-1} className="layout-app archive-page">
       <SessionNotice />
       <h1 className="page-title">{t.cloudArchive}</h1>
       <p className="mt-3 text-sub">{experienceCopy[lang].archiveHint}</p>
-      <ProjectLibrary archive />
+      <ProjectLibrary />
     </main>
   </div>
 }

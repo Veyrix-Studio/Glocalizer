@@ -33,13 +33,13 @@ export default function LoginHistoryCard() {
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2 font-bold text-ink">
                   <span className="truncate">{record.deviceLabel ?? t.accountSessionsUnknownDevice}</span>
-                  {record.current && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand-dark">{t.accountSessionsCurrent}</span>}
+                  {record.current && <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-bold text-brand-dark">{t.accountSessionsCurrent}</span>}
                 </p>
                 <p className="mt-0.5 text-xs text-sub">
                   {dateTime.format(new Date(record.createdAt))} · {methodLabel[record.loginMethod]}{record.ipMasked ? ` · ${record.ipMasked}` : ''}
                 </p>
               </div>
-              <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${record.active ? 'bg-brand-soft text-brand-dark' : 'bg-surface text-sub'}`}>
+              <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${record.active ? 'bg-surface text-brand-dark' : 'bg-surface text-sub'}`}>
                 {record.active ? t.accountLoginHistoryActive : t.accountLoginHistoryEnded}
               </span>
             </li>

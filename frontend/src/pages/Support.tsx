@@ -3,6 +3,7 @@ import { useSiteLang } from '../i18n/LanguageContext'
 import { legalUi } from '../i18n/legalUi'
 import { LEGAL_CONTACT } from '../i18n/legal'
 import Footer from '../components/Footer'
+import { buttonClass } from '../components/buttonClass'
 
 export default function Support() {
   const { lang } = useSiteLang()
@@ -12,15 +13,14 @@ export default function Support() {
   return (
     <div className="flex min-h-screen flex-col bg-surface">
       <main id="main-content" tabIndex={-1} className="layout-app flex flex-1 items-start justify-center py-10 sm:py-16">
-        <article className="w-full max-w-3xl rounded-panel border border-gray-200/70 bg-white p-6 sm:p-10">
+        <article className="w-full max-w-3xl rounded-panel border border-line bg-card p-6 sm:p-10">
           <h1 className="page-title">{copy.supportTitle}</h1>
           <p className="mt-3 text-base leading-7 text-sub">{copy.supportDescription}</p>
-          <section className="mt-8 border-t border-gray-200 pt-6">
+          <section className="mt-8 border-t border-line pt-6">
             <h2 className="font-extrabold text-ink">{copy.supportEmail}</h2>
             <p className="mt-2 text-sm leading-6 text-sub">{copy.supportEmailHint}</p>
             <a
-              href={`mailto:${LEGAL_CONTACT}`}
-              className="mt-4 inline-flex min-h-11 items-center rounded-control bg-action px-5 py-2.5 text-sm font-extrabold text-white transition-colors hover:bg-brand-dark"
+              href={`mailto:${LEGAL_CONTACT}`} className={buttonClass('primary', 'md', 'mt-4')}
             >
               {LEGAL_CONTACT}
             </a>

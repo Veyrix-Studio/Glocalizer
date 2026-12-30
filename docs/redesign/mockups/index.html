@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glocalizer 리디자인 시안</title>
+<link rel="stylesheet" href="mockup.css">
+<link rel="stylesheet" href="window.css">
+<link rel="stylesheet" href="flow.css">
+</head>
+<body>
+<form class="review" aria-label="시안 바꿔 보기"></form>
+<p class="note"></p>
+<main class="stage"></main>
+
+<script src="assets/icons.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/window.js"></script>
+<script src="assets/errors.js"></script>
+<script src="assets/mosaic.js"></script>
+<script src="assets/emails.js"></script>
+<script src="assets/flow.js"></script>
+<script>
+const I = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] ?? ''}</svg>`
+const A = f => `assets/${f}.webp`
+const state = Object.assign({ screen: 'landing', layout: 'center', dash: 'compare', accent: 'compare', theme: 'light', width: 'desktop', scene: '1', st: 'work', ds: 'files', lg: 'ways', la: 'night', em: 'welcome', bg: 'grain', hero: 'win', ac: 'profile', av: 'ok', ex: 'nf' }, Object.fromEntries(new URLSearchParams(location.hash.slice(1))))
+const GROUPS = {
+  screen: ['화면', { landing: '랜딩', dashboard: '대시보드', editor: '에디터', account: '설정', login: '로그인', errors: '예외 화면', emails: '이메일' }],
+  layout: ['구성', { compare: '나란히 비교', center: '1안', side: '2안' }],
+  dash: ['구성', { compare: '나란히 비교', resume: '지금 시안', jitter: 'Jitter 스타일' }],
+  st: ['상태', { work: '편집 중', load: '처리 중', miss: '번역 누락', fail: '저장 실패', zip: '파일 만드는 중' }],
+  ds: ['상태', { files: '작업 있음', empty: '작업 없음', load: '불러오는 중', fail: '불러오기 실패', guest: '로그인 전', maint: '점검 중' }],
+  la: ['왼쪽 그림', { night: '밤', day: '낮', none: '없음 (Figma)' }],
+  lg: ['화면', { ways: '로그인', email: '이메일 로그인', err: '로그인 실패', join: '회원가입', joinmail: '이메일 회원가입' }],
+  em: ['메일', EMN],
+  ex: ['화면', EXN],
+  ac: ['묶음', { profile: '프로필', plan: '플랜', security: '보안', prefs: '환경설정', privacy: '데이터·개인정보' }],
+  av: ['상태', { ok: '보통', load: '불러오는 중', fail: '불러오기 실패', none: '내역 없음' }],
+  hero: ['제품 데모', { win: '앱 창 하나', tabs: '네 개로 나누기' }],
+  bg: ['첫 화면 배경', { grain: '그레인 블러', crayon: '크레용 그림', plain: '흰색' }],
+  accent: ['주요 버튼', { compare: '나란히 비교', ink: '검정', green: '초록' }],
+  width: ['크기', { desktop: '데스크톱', laptop: '태블릿 가로', tablet: '태블릿', mobile: '모바일' }],
+  theme: ['테마', { light: '라이트', dark: '다크' }],
+}
+const SIZE = { desktop: [1440, 900], laptop: [1180, 820], tablet: [820, 1180], mobile: [390, 844], narrow: [320, 700] }
+const NOTES = {
+  landing: '첫 화면 아래에 기존 랜딩의 내용을 옮겼습니다. 점선 안내가 붙은 구간은 임시 그림입니다. 작업 과정은 스크롤하면 카드가 쌓입니다. 앱 창 데모는 생성부터 검토까지 저절로 이어지고, 창 왼쪽 목록을 누르면 그 기능부터 보입니다.',
+  dashboard: 'Jitter 스타일은 파일 위에 마우스를 올리면 다른 언어로 바뀌는 모습이 보입니다. 왼쪽 목록을 누르면 파일이 걸러집니다. 오른쪽 위 종 모양을 누르면 알림이, 동그란 프로필을 누르면 계정 메뉴가 열립니다.',
+  editor: '내보내기를 오른쪽 위 한 곳으로 모으고, "완료하고 다음"을 주요 버튼으로 뒀습니다. 번역, 폰트, 스타일 탭에 지금 에디터의 기능을 모두 넣었습니다. "상태"에서 처리 중이나 저장 실패 모습도 볼 수 있습니다.',
+  account: '지금 설정 페이지의 항목을 모두 옮겼습니다. 왼쪽 목록에서 묶음을 고르고, 프로필 수정, 비밀번호 변경, 기기 로그아웃, 계정 탈퇴도 눌러 볼 수 있습니다. 이름과 숫자는 예시입니다.',
+  emails: '서비스가 보내는 메일 7종입니다. 메일 앱에서도 똑같이 보이는 방법만 썼고, 이름과 숫자는 예시입니다.',
+  errors: '지금 서비스에 있는 예외 화면을 모두 새 디자인으로 옮겼습니다. 잠깐 뜨는 안내는 비교하기 쉽게 한꺼번에 모아 두었습니다.',
+  login: 'Figma 화면을 옮긴 것입니다. "화면"에서 이메일 로그인, 회원가입과 약관 동의, 로그인 실패 모습을 볼 수 있습니다.',
+}
+const press = (list, on, extra = () => '') => list.map((v, n) => `<button type="button" aria-pressed="${n === on}" ${extra(n)}>${v}</button>`).join('')
+
+const ALL = [['워크스페이스', ['이모티콘 생성', '이모티콘 현지화', 'OGQ 출시 검토', 'AI 문구 추천']], ['서비스 소개', ['Glocalizer 사용법', 'Glocalizer GitHub', 'Glocalizer Instagram']], ['가격', []]]
+const LANG4 = ['한국어', 'English', '日本語', '中文']
+const langs = () => `<div class="l4" role="group" aria-label="언어">${press(LANG4, 0)}</div>`
+const header = () => `<header class="hd"><a class="logo" href="#" aria-label="Glocalizer 홈"><img src="${A('logo')}" alt="">Glocalizer</a>
+  <nav>${ALL.map(([t, sub], n) => sub.length ? `<div class="nd"><button type="button" data-pop="n${n}" aria-expanded="false">${t} ${I('chevron-down')}</button><div class="pop np2" data-panel="n${n}" hidden>${sub.map(x => `<button type="button">${x}</button>`).join('')}</div></div>` : `<button type="button">${t}</button>`).join('')}</nav>
+  <div class="r">${state.screen === 'login' ? '' : '<button class="b s">로그인</button>'}</div>
+  <button class="ib burger" data-pop="burger" aria-expanded="false" aria-label="메뉴">${I('menu')}</button></header>
+  <section class="pop bm" data-panel="burger" aria-label="메뉴" hidden>${state.screen === 'login' ? '' : '<button type="button" class="b p">로그인</button>'}${ALL.map(([t, sub]) => `<h3>${t}</h3>${(sub.length ? sub : ['요금제 보기']).map(x => `<button type="button">${x}</button>`).join('')}`).join('')}</section>`
+
+// 로그인한 작업 화면의 헤더: 소개용 메뉴 대신 알림과 계정만 둔다.
+const news = (pic, title, sub, cls = '', unread = false) => `<button type="button" class="nw" ${unread ? 'data-new' : ''}><span class="np">${pic}</span><span class="nt"><b>${title}</b><small class="${cls}">${sub}</small></span>${unread ? '<i class="dot"><span class="sr">읽지 않음</span></i>' : ''}</button>`
+const pic = f => `<img src="${A(f)}" alt="">`
+const appHeader = () => `<header class="hd app"><a class="logo" href="#" aria-label="Glocalizer 홈"><img src="${A('logo')}" alt="">Glocalizer</a>
+  <div class="r">
+  <button class="ib bell" data-pop="alerts" aria-expanded="false" aria-label="알림, 읽지 않은 소식 3개">${I('bell')}<i class="dot"></i></button>
+  <button class="me" data-pop="account" aria-expanded="false" aria-label="계정 메뉴">윤</button></div></header>
+  <section class="pop alerts" data-panel="alerts" aria-label="알림" hidden><header><h2>알림</h2><button type="button" data-readall>모두 읽음</button></header><div class="nl">
+    <div class="nw run"><span class="np">${pic('hello-en')}</span><span class="nt"><b>여름 휴가 햄스터</b><small>번역하는 중, 16개 중 10개</small><span class="bar"><i style="width:62.5%"></i></span></span></div>
+    ${news(pic('hero-en'), '지구 여행 햄스터', '24개 모두 완료했어요', 'done', true)}
+    ${news(pic('hello-ja'), '일본어 인사 모음', '2개를 확인해 주세요', 'warn', true)}
+    ${news(I('megaphone'), '중국어 번역이 더 자연스러워졌어요', '업데이트 소식', '', true)}
+    ${news(pic('hello-ko'), '영어 인사 모음', '16개 모두 완료했어요', 'done')}</div></section>
+  <section class="pop account" data-panel="account" aria-label="계정 메뉴" hidden><div class="who"><span class="me">윤</span><p><b>윤재</b><small>yunjae@example.com</small></p></div>${['워크스페이스', '보관함', '계정 설정'].map(x => `<button type="button">${x}</button>`).join('')}<button type="button" data-ask="feedback">의견 보내기</button><hr>${['서비스 소개', '가격'].map(x => `<button type="button">${x}</button>`).join('')}<button type="button" class="lm" data-lm aria-expanded="false">언어<span>한국어</span></button><div data-lmbox hidden>${langs()}</div><hr><button type="button">로그아웃</button></section>`
+
+// 확인 창. 문구는 지금 서비스의 것을 옮겼다.
+const ASK = {
+  rename: ['작업 이름', '<div class="f"><input value="햄스터의 하루" maxlength="60" aria-label="작업 이름"></div><p>60자까지 쓸 수 있어요. 비우면 기본 이름으로 바뀌어요.</p>', '저장', 'p'],
+  remove: ['작업을 삭제할까요?', '<p>저장된 이미지와 편집 내용이 모두 지워지고 되돌릴 수 없어요.</p>', '영구 삭제', 'dz'],
+  start: ['새 작업을 시작할까요?', '<p>지금 열려 있는 작업은 워크스페이스에 저장되어 있어요.</p>', '새 작업 시작', 'p'],
+  device: ['이 기기에서 로그아웃할까요?', '<p>해당 기기에서는 다시 로그인해야 해요.</p>', '로그아웃하기', 'p'],
+  devices: ['다른 기기 모두 로그아웃', '<p>이 기기를 뺀 모든 기기에서 로그아웃돼요.</p>', '로그아웃하기', 'p'],
+  feedback: ['의견 보내기', '<div class="seg">' + ['버그', '기능 제안', '기타'].map((x, n) => `<button type="button" aria-pressed="${n === 0}">${x}</button>`).join('') + '</div><textarea class="f ta" rows="4" placeholder="10자 이상 적어 주세요" aria-label="내용"></textarea><p class="warn">메시지는 공개 GitHub 이슈로 등록돼요. 개인정보는 적지 마세요.</p>', '보내기', 'p'],
+}
+const ask = k => { if (k === 'quit') return `<div class="veil"><section class="dlg" role="dialog" aria-modal="true" aria-label="계정 탈퇴">${quit(0)}</section></div>`
+  const [t, body, yes, c] = ASK[k]; return `<div class="veil"><section class="dlg" role="dialog" aria-modal="true" aria-label="${t}"><header><h2>${t}</h2><button type="button" class="ib" data-shut aria-label="닫기">${I('x')}</button></header>${body}<div class="row"><button type="button" class="b" data-shut>취소</button><button type="button" class="b ${c}" data-shut>${yes}</button></div></section></div>` }
+
+const foot = () => `<footer class="foot"><span>개인정보처리방침</span><span>서비스 이용약관</span><label class="lang">${I('globe')}<select aria-label="언어 바꾸기">${LANG4.map(x => `<option>${x}</option>`).join('')}</select></label></footer>`
+
+const HELLO = [['hello-ko', '한국어'], ['hello-en', '영어'], ['hello-ja', '일본어']]
+const reel = on => `<div class="reel">${HELLO.map(([f, l], n) => { const p = (n - on + 4) % 3 - 1; return `<button type="button" data-reel="${n}" data-p="${p}" aria-label="${l} 이모티콘 보기"><img src="${A(f)}" alt=""></button>` }).join('')}<p>${HELLO[on][1]}</p></div>`
+const ok = (t, v) => `<div class="ok">${I('check')}<b>${t}</b><em>${v}</em></div>`
+// 제품 데모: 영상 파일이 아니라 실제 UI 조각을 단계별로 움직인다.
+const DEMO = { 영어: ['Hi there!', 'Hey, you!', 'Hello!'], 일본어: ['こんにちは！', 'やっほー！', 'どうも！'] }
+const STEPS = [
+  { ms: 1500, cap: '이미지를 올리면' },
+  { ms: 1500, cap: '그림 속 문구를 찾고' },
+  { ms: 1900, cap: '나라에 맞는 표현을 추천해요', lang: '영어' },
+  { ms: 2100, cap: '고르면 그림에 바로 들어가요', lang: '영어', pick: true, at: '.q' },
+  { ms: 2300, cap: '언어를 바꿔도 같은 자리에', lang: '일본어', pick: true, at: '[data-l="일본어"]' },
+  { ms: 3000, cap: '여러 언어의 이모티콘 완성', lang: '일본어', pick: true },
+]
+const PAUSE = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>', PLAY = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>'
+const demo = () => `<div class="demo" data-step="0"><div class="dv"><img src="${A('hero-blank')}" alt="햄스터 이모티콘"><span class="txt"><em>안녕!</em><u></u><u></u><u></u><u></u></span></div>
+  <div class="side dp" aria-hidden="true"><div class="seg">${Object.keys(DEMO).map(l => `<span data-l="${l}">${l}</span>`).join('')}</div>${[0, 1, 2].map(n => `<div class="q" style="--n:${n}">${DEMO.영어[n]}</div>`).join('')}</div>
+  ${reel(1)}<svg class="cur" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6.2 1.6L9.6 18z"/></svg>
+  <div class="dc"><p></p><button type="button" class="ib" data-play aria-label="데모 멈추기">${PAUSE}</button></div></div>`
+// 긴 문구는 말풍선 안에 들어가도록 줄인다(실제 앱의 자동 맞춤 흉내).
+const fill = (el, t) => { el.querySelector('em').textContent = t; el.style.fontSize = el.matches('.two') ? '' : [...t].length > 10 || [...t].length > 5 && /[ぁ-ヿ]/.test(t) ? '6.6cqw' : '' }
+function showStep(el, n) {
+  const s = STEPS[n], q = [...el.querySelectorAll('.dp .q')], list = DEMO[s.lang ?? '영어']
+  el.dataset.step = n
+  el.querySelector('.dc p').textContent = s.cap
+  const cur = el.querySelector('.cur'), target = s.at && el.querySelector(s.at)
+  if (target) { const k = el.getBoundingClientRect().width / el.offsetWidth, a = el.getBoundingClientRect(), b = target.getBoundingClientRect()
+    cur.style.transform = `translate(${(b.left - a.left + b.width * .62) / k}px,${(b.top - a.top + b.height * .55) / k}px)` }
+  const apply = () => { q.forEach((x, i) => { x.textContent = list[i]; x.classList.toggle('on', !!s.pick && i === 0) })
+    el.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x.dataset.l === (s.lang ?? '영어')))
+    fill(el.querySelector('.txt'), s.pick ? list[0] : '안녕!') }
+  clearTimeout(el.press); target && !still ? el.press = setTimeout(() => { cur.classList.add('tap'); setTimeout(() => cur.classList.remove('tap'), 180); apply() }, 750) : apply()
+}
+var still = matchMedia('(prefers-reduced-motion:reduce)').matches || 'step' in state
+function play(el) {
+  let n = +(state.step ?? (still ? 3 : 0)); showStep(el, n)
+  const next = () => { if (!el.isConnected) return; n = (n + 1) % STEPS.length; showStep(el, n); el.timer = setTimeout(next, STEPS[n].ms) }
+  el.toggle = on => { clearTimeout(el.timer); const b = el.querySelector('[data-play]'); b.innerHTML = on ? PAUSE : PLAY; b.setAttribute('aria-label', on ? '데모 멈추기' : '데모 재생'); el.on = on; if (on) el.timer = setTimeout(next, STEPS[n].ms) }
+  el.toggle(!still)
+}
+const SCENES = [
+  ['생성', '만드세요', () => `<div class="side"><small>표정과 동작 설명</small><div class="q">손을 흔들며 반갑게 인사하는 햄스터</div></div><img src="${A('hero-blank')}" alt="손을 흔드는 햄스터 이모티콘">`],
+  ['현지화', '현지화하세요', () => demo()],
+  ['문구 추천', 'AI로 추천 받으세요', () => `<img src="${A('hero-blank')}" alt="문구가 비어 있는 햄스터 이모티콘"><div class="side"><small>표정에 어울리는 문구</small><div class="q on">안녕!</div><div class="q">반가워!</div><div class="q">나 왔어!</div></div>`],
+  ['검토', '검토하세요', () => `<img src="${A('hello-ko')}" alt="검토 중인 햄스터 이모티콘"><div class="side"><small>OGQ 규격</small>${ok('이미지 크기', '740×640')}${ok('파일 용량', '1MB 이하')}${ok('투명 배경', 'PNG')}</div>`],
+]
+// 기존 랜딩에서 가져온 구간. 문구는 지금 사이트의 것을 그대로 쓴다.
+const L = f => `assets/landing/${f}`
+const VOICES = [
+  ["옥*디오", "2026.09.17", "oktudio", "일본어 한자를 읽기 어려워 번역 표현을 판단할 때 활용할 수 있는 발음 듣기를 요청합니다.", "일본어 번역문이 실제로 어떤 뜻인지 한 문장으로 설명해 주는 뜻풀이를 추가했어요."],
+  ["손*치", "2026.10.28", "sondochi", "텍스트를 좌/우로 배치할 때, 글자가 잘린 상태로 배치되는 경우가 있었습니다.", "정렬(좌·중앙·우)에 맞춰 글자 기준점을 바꿔서, 에디터 미리보기와 PNG 다운로드 모두 캔버스 밖으로 잘리지 않아요."],
+  ["손*치", "2026.10.28", "sondochi", "외곽선 처리 개선 필요. 굵기가 두꺼워질수록 글자가 가려지는 현상… 일본어와 중국어의 경우 외곽선이 텍스트를 가로질러 형성", "PNG 다운로드에서 외곽선이 미리보기보다 2배 두껍게 그려지던 문제를 고치고, 미리보기도 외곽선이 글자를 덮지 않도록 PNG와 맞췄어요."],
+  ["손*치", "2026.10.28", "sondochi", "다만 일본어와 중국어 전용 폰트는 없어서 아쉬웠습니다… 폰트마다 스타일 차이가 크지 않아 다양한 분위기를 표현하기는 어려웠습니다.", "일본어 3종·중국어(간체) 3종 폰트를 추가하고, 일본어와 중국어도 영어·한글처럼 AI가 원본과 가장 비슷한 폰트를 골라 주도록 바꿨어요."],
+  ["무*도원", "2026.10.27", "mureungdowon", "현지 정서나 유행에 안 맞거나 무례하게 읽히는 표현인지 판단하기 어렵다.", "번역 후보가 문화적으로 위험해 보이면 알려 주고 대안 표현을 제안하는 문화·정책 위험 확인(Culture & Policy Risk Guard)을 갖췄어요."],
+  ["무*도원", "2026.10.27", "mureungdowon", "텍스트박스 항목이 중복으로 생성됐을 때, 삭제 버튼을 찾지 못해 어떻게 지워야 하는지 알기 어려웠습니다.", "감지된 문구 목록에 삭제 버튼을 추가해서, 중복으로 잡힌 텍스트박스를 바로 지울 수 있어요."],
+  ["무*도원", "2026.10.27", "mureungdowon", "번역된 이미지가 폰트로 적용된다면 그대로 활용하기는 어렵다… 제작 단계에서 문구를 번역하고 검토한 뒤 직접 그려 넣는 편이 더 편리하다.", "번역 탭에 “번역 텍스트 복사” 버튼을 추가해서, 검토한 번역문을 한 번에 복사해 직접 옮겨 쓸 수 있어요."],
+]
+const voice = ([name, date, img, quote, change]) => `<article class="vc"><header><img src="${L(img + '.webp')}" alt="" width="44" height="44"><p><b>${name}</b><small>이모티콘 작가, ${date} 피드백</small></p></header><blockquote>“${quote}”</blockquote><div><b>${I('check')}이렇게 고쳤어요</b><p>${change}</p></div></article>`
+const INSTA = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37zM17.5 6.5h.01"/></svg>'
+const device = (kind, frame) => `<div class="dev ${kind}"><img class="scr" src="${L('new-' + kind + '.webp')}" alt=""><img class="frm" src="${L(frame + '.webp')}" alt=""></div>`
+const rest = () => `${flow()}
+  <section class="ls"><div class="lh"><h2>OGQ 스티커 갤러리</h2><p>OGQ 마켓에서 제공하는 무료 스티커입니다.</p></div>
+    <p class="ph">임시 칸이에요. 실제 화면에는 OGQ 마켓의 무료 스티커 12개가 나와요.</p>
+    <div class="og" aria-hidden="true">${'<span class="mat"></span>'.repeat(12)}</div><p class="credit">OGQ 마켓 제공 무료 스티커</p></section>
+  <section class="ls"><div class="lh row2"><div><h2>작가님들의 피드백, 그리고 바뀐 것</h2><p>이모티콘 작가님 세 분이 직접 써 보고 남긴 의견과, 그에 맞춰 고친 내용입니다.</p></div>
+      <div class="ar"><button class="b ic" data-move="-1" aria-label="이전 피드백 보기" disabled>${I('chevron-left')}</button><button class="b ic" data-move="1" aria-label="다음 피드백 보기">${I('chevron-right')}</button></div></div>
+    <div class="vl" tabindex="0" role="region" aria-label="작가님 피드백 카드 목록 (좌우로 넘겨 보기)">${VOICES.map(voice).join('')}</div><p class="credit">아직 반영하지 못한 의견은 계속 개선하고 있습니다.</p></section>
+  <section class="ls en"><div><h2><span>어떤 기기에서든,</span> <span>이모티콘 제작을</span> <span>시작하세요.</span></h2><p>캐릭터 생성부터 다국어 현지화, 출시 전 검토까지 한곳에서 진행하세요.</p><button class="b p">워크스페이스 열기</button></div>
+    <div class="ds">${device('tablet', 'ipad')}${device('laptop', 'macbook')}${device('phone', 'iphone')}</div></section>`
+const bigFoot = () => `<footer class="bf"><div role="note" aria-label="이용 안내"><b>이용 안내</b><p>Glocalizer는 AI로 이모티콘을 만들고, 이미지 속 문구를 인식·번역하며, 출시 전 검사를 돕습니다. AI 결과는 틀릴 수 있으니 내보내기 전에 직접 확인해 주세요. 타인의 권리를 침해하는 이미지와 문구는 올리지 마세요. 검사의 PASS는 Glocalizer 자체 기준에 따른 결과이며 OGQ의 승인이 아니고, 제출과 결과물 이용에 대한 확인은 이용자가 합니다. <u>서비스 이용약관에서 자세히 보기</u></p></div>
+  <div class="ft1"><div class="logo"><img src="${A('logo')}" alt="">Glocalizer</div><button class="ib" aria-label="GitHub"><img class="gh" src="${L('github-mark.svg')}" alt=""></button><button class="ib" aria-label="Instagram">${INSTA}</button>
+    <nav aria-label="정책 및 지원"><span>개인정보처리방침</span><span>서비스 이용약관</span><span>고객 지원</span><span>Apache License 2.0</span></nav>
+    <label class="lang">${I('globe')}<select aria-label="언어 바꾸기">${LANG4.map(x => `<option>${x}</option>`).join('')}</select>${I('chevron-down')}</label></div>
+  <div class="ft2"><p>미림마이스터고등학교 · Glocalizer Team</p><p>Naver OGQ 공모전 · 박소연 | 이윤재 | 장예나 | 김래원</p><p><span>© 2026 Veyrix. All rights reserved.</span> <span>호스팅: Vercel, Render</span></p></div></footer>`
+const landing = v => { const n = +state.scene; return `<div class="${state.bg === 'plain' ? 'sky flat' : state.bg === 'grain' ? 'sky grain' : 'sky'}">${header()}<div class="land" data-v="${v}"><div class="intro"><h1><span data-noun>이모티콘을</span><span data-verb>${state.hero === 'win' ? '만드세요' : SCENES[n][1]}</span></h1>
+  <p class="lead">이모티콘 생성·현지화·출시 전 검토를 지원합니다.</p>
+  <div class="cta"><button class="b p">워크스페이스 열기</button><button class="tl" data-look>둘러보기</button></div></div>
+  ${state.hero === 'win' ? appWindow() : `<div class="show"><div class="seg">${press(SCENES.map(x => x[0]), n, i => `data-scene="${i}"`)}</div><div class="scene">${SCENES[n][2]()}</div></div>`}</div></div>${rest()}${bigFoot()}` }
+
+// 작업 목록. 완료·확인 필요 개수는 서버가 아직 보내지 않아 상태와 이미지 수만 적는다. 생성만 n/24를 안다.
+const FILES = [
+  ['hello-ko', '햄스터의 하루', '현지화', 'work', 0, '편집 중, 이미지 24개', '영어, 일본어', '12월 30일'], ['hello-ja', '일본어 인사 모음', '현지화', 'fix', 0, '확인 필요, 이미지 16개', '일본어', '12월 29일'],
+  ['hero-en', '지구 여행 햄스터', '생성', 'done', 0, '완료, 이미지 24개', '', '12월 27일'], ['hello-en', '여름 휴가 햄스터', '현지화', 'work', 0, '처리 중, 이미지 16개', '영어', '12월 26일'],
+  ['hello-en', '영어 인사 모음', '현지화', 'done', 0, '완료, 이미지 16개', '영어', '12월 20일'], ['hello-ko', '출근하는 햄스터', '생성', 'work', 25, '생성 중, 6/24', '', '12월 18일'],
+  ['hello-ja', '겨울 간식 햄스터', '생성', 'done', 0, '완료, 이미지 24개', '', '12월 11일'], ['hero-en', '햄스터 응원단', '현지화', 'done', 0, '완료, 이미지 32개', '영어, 중국어', '12월 3일'],
+]
+const VIEWS = [['all', '전체', 'layout-grid', () => true], ['work', '작업 중', 'circle-dashed', f => f[3] === 'work'], ['fix', '확인 필요', 'triangle-alert', f => f[3] === 'fix'], ['done', '완료', 'check', f => f[3] === 'done']]
+const KINDS = [['k0', '현지화', 'globe', f => f[2] === '현지화'], ['k1', '생성', 'smile-plus', f => f[2] === '생성']]
+const flip = f => [f, ...HELLO.map(x => x[0]).filter(x => x !== f).slice(0, 2)]
+const card = ([img, name, kind, st, pct, meta, to, day], jit) => `<div class="fw"><button class="item ${jit ? 'file' : ''}"><span class="mat">${(jit ? flip(img) : [img]).map(x => `<img src="${A(x)}" alt="">`).join('')}${pct ? `<span class="bar"><i style="width:${pct}%"></i></span>` : ''}</span><b>${name}</b><small class="${{ fix: 'warn', done: 'done' }[st] ?? ''}">${st === 'work' ? '' : I(st === 'fix' ? 'triangle-alert' : 'check')}${meta}</small><small>${kind}${to ? `, ${to}` : ''}<span class="day">${day}</span></small></button>
+  <button type="button" class="ib more" data-more aria-expanded="false" aria-label="${name} 작업 메뉴">${I('ellipsis')}</button><div class="pop fm" hidden>${kind === '현지화' ? '<button type="button">QA 검사 결과 보기</button>' : ''}<button type="button" data-ask="rename">이름 변경</button><button type="button" class="del" data-ask="remove">삭제</button></div></div>`
+const sel = (t, list, extra = '') => `<label class="b lsel" ><select aria-label="${t}" ${extra}>${list.map(x => `<option>${x}</option>`).join('')}</select>${I('chevron-down')}</label>`
+const SORT = ['최근 생성순', '오래된 생성순', '이름순']
+const starts = first => [['smile-plus', '이모티콘 생성'], ['globe', '이모티콘 현지화'], ['shield-check', 'OGQ 출시 검토'], ['message-square-text', 'AI 문구 추천']].map(([ic, t], n) => `<button class="b ${first && !n ? 'p' : ''}" ${n % 2 ? 'data-ask="start"' : ''}>${I(ic)}${t}</button>`).join('')
+const none = (t, sub, btn = '') => `<div class="none"><b>${t}</b><p>${sub}</p>${btn}</div>`
+// 작업이 없거나 불러오지 못할 때 목록 자리에 들어가는 것
+const other = () => ({ empty: none('아직 만든 작업이 없어요', '위에서 하나를 골라 시작해 보세요.'), load: `<div class="grid jf" role="status" aria-label="작업 목록을 불러오는 중">${'<div><div class="sk sq"></div><div class="sk ln"></div></div>'.repeat(4)}</div>`,
+  fail: none('작업 목록을 불러오지 못했어요', '저장된 작업은 그대로 있어요.', '<button class="b">다시 시도</button>'), guest: none('로그인하면 작업이 저장돼요', '워크스페이스를 클라우드에 저장하고 다른 기기에서도 이어서 할 수 있어요.', '<button class="b p">로그인</button>') })[state.ds]
+const maint = () => state.ds === 'maint' ? '<p class="mt" role="status">지금 점검 중이라 새 작업과 결제가 잠시 멈춰 있어요.</p>' : ''
+const top2 = () => maint() + (state.ds === 'guest' ? header() : appHeader())
+const has = () => ['files', 'maint'].includes(state.ds)
+const dashboard = () => `${top2()}<div class="dash">
+  ${has() ? `<section class="resume"><div><h1>햄스터의 하루<br>이어서 작업하기</h1><p>이모티콘 24개 중 9개를 완료했어요.</p>
+    <div class="bar"><i style="width:37.5%"></i></div>
+    <div class="row"><button class="b p">이어하기</button><button class="b" data-ask="start">새 작업</button></div></div>
+    <div class="mat trio"><img src="${A('hello-ko')}" alt="안녕!"><img src="${A('hello-en')}" alt="Hi there!"><img src="${A('hello-ja')}" alt="일본어 인사"></div></section>` : '<h1 class="h">워크스페이스</h1>'}
+  <section class="sec"><h2>새로 시작하기</h2><div class="starts">${starts(false)}</div></section>
+  <section class="sec"><div class="tools"><h2>내 워크스페이스</h2>${has() ? `<label class="f">${I('search')}<input placeholder="이름으로 찾기" aria-label="프로젝트 검색"></label>
+    ${sel('작업 종류', ['모든 종류', '현지화', '생성'])}${sel('상태', ['모든 상태', '작업 준비', '처리 중', '편집 중', '확인 필요', '완료'])}${sel('정렬', SORT)}<button type="button" class="ib" aria-label="새로고침">${I('refresh-cw')}</button>` : ''}</div>
+    ${has() ? `<div class="grid">${[0, 2, 1, 4].map(n => card(FILES[n])).join('')}</div>` : other()}</section></div>`
+
+// Jitter 파일 화면의 짜임새: 왼쪽 목록, 파일 칸과 줄을 맞춘 만들기 버튼, 그림이 주인공인 파일.
+const views = (list, on) => list.map(([id, t, ic, fn]) => `<button type="button" data-view="${id}" aria-pressed="${id === on}">${I(ic)}<span>${t}</span>${has() ? `<em>${FILES.filter(fn).length}</em>` : ''}</button>`).join('')
+const jitter = () => `${top2()}<div class="jd"><nav class="jn" aria-label="작업 목록">${views(VIEWS, 'all')}<hr>${views(KINDS)}<hr><button type="button">${I('archive')}<span>보관함</span></button></nav>
+  <div class="jm"><div class="jt"><h1>전체</h1>${has() ? `<label class="f">${I('search')}<input data-q placeholder="이름으로 찾기" aria-label="프로젝트 검색"></label>${sel('정렬', SORT, 'data-sort')}<button type="button" class="ib" aria-label="새로고침">${I('refresh-cw')}</button>` : ''}</div>
+  <div class="jg">${starts(true)}</div>
+  ${has() ? `<div class="go2"><img src="${A('hello-ko')}" alt=""><p><b>햄스터의 하루</b><small>마지막으로 하던 작업</small></p><button class="b s">이어하기</button></div><div class="jg jf" data-files>${FILES.map(f => card(f, 1)).join('')}</div>` : other()}</div></div>`
+const list2 = s => { const id = [...s.querySelectorAll('[data-view][aria-pressed=true]')].map(x => x.dataset.view), on = [...VIEWS, ...KINDS].filter(v => id.includes(v[0])), q = s.querySelector('[data-q]')?.value.trim() ?? '', by = SORT.indexOf(s.querySelector('[data-sort]')?.value)
+  let l = FILES.filter(f => on.every(v => v[3](f)) && f[1].includes(q)); if (by === 1) l = l.reverse(); if (by === 2) l = l.sort((a, b) => a[1].localeCompare(b[1], 'ko'))
+  s.querySelector('.jt h1').textContent = on.length > 1 ? on.filter(v => v[0] !== 'all').map(v => v[1]).join(', ') : on[0][1]
+  const box = s.querySelector('[data-files]'); if (box) box.innerHTML = l.length ? l.map(f => card(f, 1)).join('') : none('조건에 맞는 작업이 없어요', '이름이나 조건을 바꿔 보세요.', '<button type="button" class="b" data-clear>조건 초기화</button>'); fit() }
+
+const FRAMES = ['hero-en', 'hello-ko', 'hello-en', 'hello-ja', 'hero-en', 'hello-ko', 'hello-en', 'hello-ja', 'hero-en', 'hello-ko']
+// 한 이모티콘에 문구가 여러 개일 수 있다. [번역, 말투, 확인 필요 이유, 대안]
+const TEXT = [
+  { ko: '안녕!',
+    English: [['Hi there!', '친근한 인사, 추천'], ['Hey, you!', '가볍고 장난스러운 말투'], ["What's good?", '아주 편한 사이의 말투', '모르는 사이에서는 시비를 거는 말로 들릴 수 있어요.', ['Hey there!', "What's up?"]]],
+    '日本語': [['やっほー！', '친한 사이의 인사, 추천'], ['こんにちは！', '누구에게나 쓰는 말투'], ['どうも！', '짧고 가벼운 말투']],
+    '中文': [['你好！', '누구에게나 쓰는 인사, 추천'], ['嗨！', '가볍고 친근한 말투'], ['哈喽！', '친한 사이의 말투']] },
+  { ko: '짠!', review: true,
+    English: [['Ta-da!', '깜짝 등장, 추천'], ['Boom!', '크고 강한 느낌'], ['Pop!', '작고 귀여운 느낌']],
+    '日本語': [['じゃーん！', '깜짝 등장, 추천'], ['ぱっ！', '짧고 가벼운 느낌'], ['どーん！', '크고 강한 느낌']],
+    '中文': [['锵锵！', '깜짝 등장, 추천'], ['当当！', '밝고 가벼운 느낌'], ['哒哒！', '짧고 귀여운 느낌']] },
+]
+const MEAN = { 'やっほー！': ['야호! 안녕!', '친구나 가까운 사이에서 쓰는 밝은 인사', '윗사람이나 처음 만난 사람에게는 쓰지 않아요.'], 'こんにちは！': ['안녕하세요!', '누구에게나 쓰는 기본 인사', '낮 시간에 주로 써요.'], 'どうも！': ['안녕하세요, 고마워요!', '짧고 가벼운 인사', '상황에 따라 고맙다는 뜻도 돼요.'], 'じゃーん！': ['짜잔!', '무언가를 보여 줄 때 내는 소리', '선물이나 결과를 공개할 때 어울려요.'], 'ぱっ！': ['팟!', '갑자기 나타나는 소리', '짧은 등장 장면에 어울려요.'], 'どーん！': ['두둥!', '크게 등장하는 소리', '힘이 센 느낌을 줄 때 써요.'] }
+const LANGS = ['English', '日本語', '中文']
+const opts = (l, n = 0) => TEXT[n][l].map(([t, d, risk], k) => `<button class="opt" data-t="${t}" data-k="${k}" aria-pressed="${k === 0}"><span><b>${t}</b><small>${d}</small>${risk ? `<small class="warn">${I('triangle-alert')}확인 필요</small>` : ''}</span>${I('check')}</button>`).join('')
+const extra = (l, n, k, t) => { const [, , risk, alt] = TEXT[n][l][k] ?? [], m = MEAN[t]
+  return (risk ? `<div class="call"><b>${I('triangle-alert')}이 문구는 확인이 필요해요</b><p>${risk}</p><small>대안 표현</small><div class="chips">${alt.map(x => `<button type="button" class="chip" data-alt="${x}" aria-pressed="${x === t}">${x}</button>`).join('')}</div>${alt.includes(t) ? `<label>왜 이렇게 골랐나요? (선택)<input placeholder="예: 대상 국가에서 더 자연스러운 표현이라서"></label>` : ''}</div>` : '')
+    + (m ? `<div class="mean"><p><b>${m[0]}</b>${m[1]}</p><details><summary>더 알아보기</summary>${m[2]}</details><div class="row"><button type="button" class="b s">${I('volume-2')}발음 듣기</button><button type="button" class="b s">느리게 듣기</button></div></div>` : '') }
+const range = (t, v, min, max, u) => `<label class="rg"><span>${t}</span><input type="range" min="${min}" max="${max}" value="${v}" data-u="${u}"><output>${v}${u}</output></label>`
+const sw = (t, on) => `<button type="button" class="sw" role="switch" aria-checked="${on}" aria-label="${t}"><i></i></button>`
+const colors = (t, list) => `<div class="cl" role="group" aria-label="${t}">${list.map((c, n) => `<button type="button" style="--c:${c}" aria-label="${c}" aria-pressed="${n === 0}"></button>`).join('')}<label class="pick" title="원하는 색 직접 고르기">${I('plus')}<input type="color" aria-label="${t} 직접 고르기"></label></div>`
+const segs = (t, list, on = 0) => `<div class="sg"><span>${t}</span><div class="seg">${press(list, on)}</div></div>`
+const fold = (t, body, on = null, open = false) => `<section class="fold" ${open ? 'data-open' : ''}><header><button type="button" class="fh" data-fold aria-expanded="${open}">${t}${on === null ? I('chevron-down') : ''}</button>${on === null ? '' : sw(t + ' 켜기', on)}</header><div class="fb">${body}</div></section>`
+const paneText = () => `<div class="rh"><h3>찾은 문구</h3><button type="button" class="tx" data-orig>${I('plus')}빠진 문구 추가</button></div>
+  <div class="regs"><div class="chips">${TEXT.map((x, n) => `<button type="button" class="chip" data-reg="${n}" aria-pressed="${n === 0}">${x.ko}${x.review ? `<span class="warn">${I('triangle-alert')}<span class="sr">검수 필요</span></span>` : ''}</button>`).join('')}</div><button type="button" class="tx" data-fix aria-expanded="false">수정</button><button type="button" class="tx">삭제</button></div>
+  <div class="call plain" data-fixbox hidden><label>인식한 문구<input value="안녕!"></label><p>저장하면 이 이미지만 다시 번역하고 정리해요.</p><div class="row"><button type="button" class="b s">저장하고 다시 번역</button><button type="button" class="b s" data-orig>영역 다시 지정</button></div></div>
+  ${state.st === 'miss' ? `<div class="call"><b>${I('triangle-alert')}번역이 누락됐어요</b><p>다시 시도하거나 직접 입력해 주세요.</p><button type="button" class="b s">번역 다시 시도</button></div>` : `<h3>번역 고르기</h3><div class="opts" data-opts>${opts('English')}</div><div data-extra></div>`}
+  <h3>직접 쓰기</h3><textarea class="f ta" rows="2" placeholder="원하는 문구를 입력해 주세요" aria-label="직접 쓰기"></textarea>
+  <div class="more"><button type="button" class="tx">${I('layout-grid')}모든 이모티콘에 같은 문구 적용</button><button type="button" class="tx">${I('copy')}번역 텍스트 복사</button></div>
+  <p class="ai">AI가 생성한 추천이에요. 참고해서 고를 수 있어요.</p>`
+const paneFont = () => `<h3>폰트</h3><button type="button" class="opt rec"><span><small>원본 글씨체와 어울리는 AI 추천</small><b>배민 주아체</b></span><u>적용</u></button>
+  <label class="f sel"><select aria-label="폰트"><option>Pretendard</option><option>배민 주아체 (추천)</option><option>나눔손글씨 펜</option></select>${I('chevron-down')}</label>
+  ${segs('굵기', ['보통', '중간', '굵게', '아주 굵게'], 3)}
+  ${range('크기', 28, 10, 96, 'px')}${range('회전', -3, -180, 180, '°')}
+  <div class="more"><button type="button" class="b">자동 배치</button><button type="button" class="tx">모든 이모티콘에 자동 배치 적용</button></div>`
+const paneStyle = () => `${segs('배경 바꿔 보기', ['투명', '라이트', '다크']).replace('class="sg"', 'class="sg" data-dark')}
+  <div class="call" data-darkwarn hidden><p>선택한 글자가 어두워서 다크모드에서 안 보일 수 있어요.</p><button type="button" class="b s" data-stroke>흰 외곽선 켜기</button></div>
+  ${fold('글자 색', colors('글자 색', ['#191F28', '#FFFFFF', '#22C55E', '#EF4444', '#3B82F6', '#F59E0B']), null, true)}
+  ${fold('글자 배경', colors('글자 배경색', ['#FFFFFF', '#191F28', '#22C55E', '#FDE047']) + range('불투명도', 85, 0, 100, '%') + range('여백', 6, 0, 24, 'px') + range('모서리', 8, 0, 32, 'px'), false)}
+  ${fold('테두리', range('굵기', 2, 1, 6, 'px') + colors('테두리 색', ['#FFFFFF', '#191F28', '#22C55E']), false)}
+  ${fold('그림자', colors('그림자 색', ['#000000', '#191F28', '#22C55E']) + range('흐림', 6, 0, 30, 'px') + range('가로', 0, -20, 20, 'px') + range('세로', 2, -20, 20, 'px') + range('투명도', 60, 0, 100, '%'), false)}
+  ${fold('정렬', segs('가로', ['좌', '가운데', '우'], 1) + segs('세로', ['상', '가운데', '하'], 0))}
+  ${fold('이미지', range('크기', 100, 50, 150, '%') + segs('배경', ['투명', '화이트']))}
+  ${fold('원문 지우기', '<p>자동 정리 결과가 어색할 때만 직접 보정해 주세요.</p>' + segs('도구', ['사각형', '브러시']) + segs('채우기', ['투명 처리', '배경색']) + range('모서리', 10, 0, 50, '%') + range('가로 위치', 32, 0, 100, '%') + range('세로 위치', 12, 0, 100, '%') + range('가로 크기', 38, 1, 100, '%') + range('세로 크기', 18, 1, 100, '%') + '<button type="button" class="tx">전체 지우기</button>', false)}
+  <button type="button" class="tx">${I('undo-2')}이 글자 스타일 초기화</button>`
+const PANES = [paneText, paneFont, paneStyle]
+const history2 = c => `<button class="ib ${c}" aria-label="실행 취소">${I('undo-2')}</button><button class="ib ${c}" aria-label="다시 실행" disabled>${I('redo-2')}</button>`
+const spec = [['기본', '512×512'], ['OGQ 메인', '240×240'], ['OGQ 스티커', '740×640'], ['OGQ 탭', '96×74']]
+const editor = () => { const st = state.st, load = st === 'load', zip = st === 'zip'; return `<div class="ed"><div class="top">
+    <button class="ib" aria-label="대시보드로 돌아가기">${I('arrow-left')}</button><div class="name"><b>햄스터의 하루</b><small class="${st === 'fail' ? 'warn' : ''}">${st === 'fail' ? '저장 안 됨' : zip || load ? '' : '저장됨'}</small></div>
+    ${history2('dk')}<div class="seg dk" data-lang>${press(LANGS, 0)}</div>
+    <label class="b s small lsel"><select data-cycle aria-label="편집할 언어">${LANGS.map(l => `<option>${l}</option>`).join('')}</select>${I('chevron-down')}</label>
+    <button class="b s" data-dl aria-expanded="false" aria-label="다운로드" ${zip || load ? 'disabled' : ''}>${I(zip ? 'loader-circle' : 'download')}<span class="dk">${zip ? '만드는 중…' : '다운로드'}</span></button>
+    <div class="menu" hidden><h3>출력 규격</h3><div class="spec">${press(spec.map(([a, b]) => `${a}<small>${b}</small>`), 2)}</div>
+      <button class="b">${I('eye')}원본과 비교해 보기</button><button class="b">${I('image')}이 이미지만 PNG 저장</button><hr>
+      <label for="zn">ZIP 파일 이름</label><div class="f"><input id="zn" value="glocalizer_export"></div><button class="b">${I('file-archive')}전체 ZIP 저장</button></div></div>
+  <div class="work"><aside class="rail"><header><span>10개 중 4개 완료</span><div class="bar"><i style="width:40%"></i></div><button type="button" class="ib del" aria-label="5번 이모티콘 삭제" title="이모티콘 삭제">${I('trash-2')}</button></header>
+    <div class="frames">${FRAMES.map((f, n) => `<button class="fr" aria-label="${n + 1}번 이모티콘, ${n < 4 ? '완료' : n === 4 ? '편집 중' : n === 6 ? '원래 글자 확인 필요' : '대기'}" aria-pressed="${n === 4}"><img src="${A(f)}" alt="">${n < 4 ? `<i>${I('check')}</i>` : n === 6 ? `<i class="w">${I('triangle-alert')}</i>` : ''}</button>`).join('')}</div></aside>
+  <section class="cv"><div class="cvt"><div class="seg" data-mode>${press(['원본', '자동', '편집'], 2)}</div><span class="sp"></span>${history2('small')}
+      <div class="zoom"><button class="ib" data-z="-1" aria-label="축소">${I('minus')}</button><button class="zv" data-z="0" aria-label="원래 크기로">100%</button><button class="ib" data-z="1" aria-label="확대">${I('plus')}</button></div></div>
+    ${st === 'fail' ? `<div class="strip warn2" role="alert">저장하지 못했어요. 바꾼 내용은 이 화면에 남아 있어요.<button class="b s">다시 시도</button></div>` : zip ? `<div class="strip" role="status">파일을 준비하고 있어요. 10개 중 3개</div>` : ''}
+    <div class="hold">${load ? `<div class="wait" role="status"><img src="${A('hello-ko')}" alt=""><b>번역할 문구를 찾고 있어요</b><div class="bar"><i style="width:45%"></i></div><button class="b s">대시보드에서 기다리기</button></div>` : `<div class="board" data-m="2"><img src="${A('hero-blank')}" alt=""><span class="txt two" data-r="1"><em>Ta-da!</em><u></u><u></u><u></u><u></u><s aria-hidden="true">${I('rotate-cw')}</s></span><span class="txt on" data-r="0"><em>Hi there!</em><u></u><u></u><u></u><u></u><s aria-hidden="true">${I('rotate-cw')}</s></span></div>`}</div>
+    <div class="origbar" hidden><span>그림에서 문구가 있는 곳을 드래그해 주세요.</span><button type="button" class="b s">${I('scan-text')}빠진 문구 추가</button><button type="button" class="b s">영역 다시 지정</button></div>
+    <div class="step"><button class="ib" aria-label="이전 이모티콘">${I('chevron-left')}</button>5 / 10<button class="ib" aria-label="다음 이모티콘">${I('chevron-right')}</button></div></section>
+  <aside class="ins"><div class="tabs">${press(['번역', '폰트', '스타일'], +(state.tab ?? 0), n => `data-tab="${n}"`)}</div>
+    <div class="pane">${load ? '<div class="sk"></div><div class="sk"></div><div class="sk"></div>' : PANES[+(state.tab ?? 0)]()}</div>
+    <div class="ft"><button class="b p" ${load ? 'disabled' : ''}>완료하고 다음</button></div></aside></div></div>` }
+
+const G = '<svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.4-.18-2.07H12v3.92h5.38a4.6 4.6 0 0 1-2 3.02v2.54h3.24c1.9-1.75 2.98-4.33 2.98-7.41Z"/><path fill="#34A853" d="M12 22c2.7 0 4.97-.9 6.62-2.36l-3.24-2.54c-.9.6-2.05.96-3.38.96-2.61 0-4.82-1.76-5.61-4.13H3.04v2.62A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.39 13.93A6.02 6.02 0 0 1 6.08 12c0-.67.11-1.32.31-1.93V7.45H3.04A10 10 0 0 0 2 12c0 1.61.38 3.14 1.04 4.55l3.35-2.62Z"/><path fill="#EA4335" d="M12 5.94c1.47 0 2.79.5 3.83 1.5l2.87-2.87A9.61 9.61 0 0 0 12 2a10 10 0 0 0-8.96 5.45l3.35 2.62C7.18 7.7 9.39 5.94 12 5.94Z"/></svg>'
+const N = '<svg class="l" viewBox="0 0 24 24" fill="#03a94d" aria-hidden="true"><path d="M16.273 12.845 7.376 0H0v24h7.726V11.156L16.624 24H24V0h-7.727z"/></svg>'
+const K = '<svg class="l" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.477 3 2 6.463 2 10.735c0 2.76 1.862 5.183 4.66 6.56-.205.74-.742 2.67-.85 3.084-.133.513.19.506.4.368.165-.108 2.62-1.78 3.683-2.5.69.1 1.4.152 2.107.152 5.523 0 10-3.463 10-7.734C22 6.463 17.523 3 12 3Z"/></svg>'
+const field = (t, type, ph, extra = '') => `<label class="fl">${t}<span class="f"><input type="${type}" placeholder="${ph}">${extra}</span></label>`
+const pw = join => field('비밀번호', 'password', join ? '8자 이상' : '', `<button type="button" class="ib" data-eye aria-label="비밀번호 표시">${I('eye')}</button>`)
+const agree = '<label class="ag"><input type="checkbox"><span><u>서비스 이용약관</u>과 <u>개인정보처리방침</u>에 동의합니다. (필수)</span></label>'
+const go = (to, t) => `<button type="button" class="ln2" data-lg="${to}">${t}</button>`
+const login = () => { const st = state.lg, join = st.startsWith('join'), mail = ['email', 'err', 'joinmail'].includes(st), w = join ? '가입' : '로그인'
+  return `${header()}<div class="${state.la === 'none' ? '' : 'lgn'}" ${mail ? 'data-mail' : ''}>${mosaic()}<div class="login"><h1>${join ? '회원가입' : '창작자들을 위한 Glocalizer'}</h1>${mail ? `<form class="ways">${st === 'err' ? `<p class="call" role="alert">${I('triangle-alert')}이메일 또는 비밀번호가 맞지 않아요.</p>` : ''}
+  ${join ? field('이름 (선택)', 'text', '') : ''}${field('이메일', 'email', 'name@example.com')}${pw(join)}${join ? agree : ''}<button type="button" class="b p">${join ? '회원가입' : '로그인'}</button>${go(join ? 'join' : 'ways', `다른 방법으로 ${w}`)}</form>` : `<div class="ways">${join ? agree : ''}
+  <button class="b">${G}Google로 ${w}</button><button class="b">${N}네이버로 ${w}${join ? '' : '<span class="pill">최근 사용</span>'}</button>
+  <button class="b">${K}카카오로 ${w}</button><button class="b" data-lg="${join ? 'joinmail' : 'email'}">${I('mail')}이메일로 ${w}</button></div>`}
+  <p>${join ? '이미 계정이 있으신가요? ' + go('ways', '로그인') : '계정이 없으신가요? ' + go('join', '회원가입')}</p>${foot()}</div></div>` }
+
+const SCREENS = { landing, dashboard: v => v === 'jitter' ? jitter() : dashboard(), editor, login, account, errors, emails }
+const LABEL = { ink: 'A. 검정 버튼, 초록은 상태에만', green: 'B. 초록 버튼 유지', center: '1안. 가운데 제목, 아래 넓은 무대', side: '2안. 왼쪽 제목, 오른쪽 무대', resume: '지금 시안. 하던 작업이 먼저', jitter: 'Jitter 스타일. 내 파일이 먼저' }
+
+function render() {
+  const land = state.screen === 'landing', key = { landing: 'layout', dashboard: 'dash' }[state.screen] ?? 'accent'
+  const hide = { landing: ['em', 'la', 'accent', 'dash', 'st', 'ds', 'lg', 'ac', 'av', 'ex'], dashboard: ['em', 'la', 'layout', 'hero', 'bg', 'st', 'lg', 'ac', 'av', 'ex'], editor: ['em', 'la', 'layout', 'hero', 'bg', 'dash', 'ds', 'lg', 'ac', 'av', 'ex'], account: ['em', 'la', 'layout', 'hero', 'bg', 'dash', 'accent', 'st', 'ds', 'lg', 'ex'], errors: ['em', 'la', 'layout', 'hero', 'bg', 'dash', 'accent', 'st', 'ds', 'lg', 'ac', 'av'], login: ['em', 'layout', 'hero', 'bg', 'dash', 'accent', 'st', 'ds', 'ac', 'av', 'ex'], emails: ['la', 'layout', 'hero', 'bg', 'dash', 'accent', 'st', 'ds', 'lg', 'ac', 'av', 'ex', 'theme'] }[state.screen]
+  document.querySelector('.review').innerHTML = Object.entries(GROUPS).filter(([k]) => !hide.includes(k)).map(([k, [title, values]]) =>
+    `<fieldset><legend>${title}</legend>${Object.entries(values).map(([v, text]) => `<label><input type="radio" name="${k}" value="${v}" ${state[k] === v ? 'checked' : ''}><span>${text}</span></label>`).join('')}</fieldset>`).join('')
+  document.querySelector('.note').textContent = NOTES[state.screen]
+  const single = ['login', 'account', 'errors', 'emails'].includes(state.screen)
+  const list = single ? ['ink'] : state[key] === 'compare' ? ({ layout: ['center', 'side'], dash: ['resume', 'jitter'], accent: ['ink', 'green'] })[key] : [state[key]]
+  const stage = document.querySelector('.stage'), [w, h] = SIZE[state.width]
+  stage.dataset.n = list.length
+  stage.innerHTML = list.map(v => `<section class="shot" style="--w:${w}px">${single ? '' : `<h2>${LABEL[v]}</h2>`}<div class="fit"><div class="screen" style="--h:${h}px" data-accent="${key === 'accent' ? v : !land && state.accent === 'green' ? 'green' : 'ink'}" data-theme="${state.theme}">${SCREENS[state.screen](v)}</div></div></section>`).join('')
+  fit()
+  stage.querySelectorAll('.demo').forEach(play); stage.querySelectorAll('.win').forEach(playWin); stage.querySelectorAll('.mz').forEach(playMosaic); stage.querySelectorAll('.fl2').forEach(playFlow)
+  if (state.open) stage.querySelectorAll(`[data-pop=${state.open}]`).forEach(x => x.click())
+}
+// 실제 크기로 그린 뒤 창 폭에 맞춰 줄인다.
+function fit() {
+  const [w, h] = SIZE[state.width]
+  document.querySelectorAll('.fit').forEach(box => {
+    const el = box.firstElementChild, k = Math.min(1, box.parentElement.clientWidth / w)
+    el.style.width = w + 'px'; el.style.minHeight = h + 'px'; el.style.transform = `scale(${k})`
+    box.style.width = w * k + 'px'; box.style.height = el.offsetHeight * k + 'px'
+  })
+}
+document.querySelector('.review').addEventListener('change', e => { state[e.target.name] = e.target.value; history.replaceState(null, '', '#' + new URLSearchParams(state)); render(); document.querySelector(`input[name=${e.target.name}]:checked`).focus() })
+const closePops = (root = document) => { root.querySelectorAll('.pop').forEach(x => { x.hidden = true }); root.querySelectorAll('[data-pop],[data-more]').forEach(x => x.setAttribute('aria-expanded', false)) }
+addEventListener('keydown', e => { const v = e.key === 'Escape' && document.querySelector('.veil'); if (v) { v.remove(); v.back?.focus(); return }
+  const on = e.key === 'Escape' && document.querySelector('[data-pop][aria-expanded=true]'); if (on) { closePops(); on.focus() } })
+document.querySelector('.stage').addEventListener('click', e => {
+  if (!e.target.closest('.pop,[data-pop],[data-more]')) closePops()
+  const b = e.target.closest('button'); if (!b) return
+  if (b.dataset.pop) { const root = b.closest('.screen'), was = b.getAttribute('aria-expanded') === 'true'; closePops(root); if (!was) { root.querySelector(`[data-panel=${b.dataset.pop}]`).hidden = false; b.setAttribute('aria-expanded', true) } return }
+  if ('readall' in b.dataset || b.matches('.nw')) { const root = b.closest('.screen'); (b.matches('.nw') ? [b] : root.querySelectorAll('.nw[data-new]')).forEach(x => { delete x.dataset.new; x.querySelector('.dot')?.remove() })
+    const n = root.querySelectorAll('.nw[data-new]').length, bell = root.querySelector('.bell'); bell.querySelector('.dot')?.toggleAttribute('hidden', !n); bell.setAttribute('aria-label', n ? `알림, 읽지 않은 소식 ${n}개` : '알림'); return }
+  const s = b.closest('.screen'), menu = s.querySelector('.menu'), d = b.dataset
+  if (accountClick(s, b, d)) return
+  const only = on => on.parentElement.querySelectorAll('[aria-pressed]').forEach(x => x.setAttribute('aria-pressed', x === on))
+  const reg = +(s.querySelector('[data-reg][aria-pressed=true]')?.dataset.reg ?? s.dataset.nowreg ?? 0), now = s.dataset.nowlang ?? 'English'
+  const say = (t, n = reg) => fill(s.querySelector(`.board [data-r="${n}"]`), t)
+  const more = (k, t) => { const x = s.querySelector('[data-extra]'); if (x) x.innerHTML = extra(s.dataset.nowlang ?? 'English', reg, k, t) }
+  const pick = n => { s.dataset.nowreg = n; s.querySelectorAll('.board .txt').forEach(x => x.classList.toggle('on', +x.dataset.r === n)); s.querySelectorAll('[data-reg]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.reg === n)); const o = s.querySelector('[data-opts]'); if (o) { o.innerHTML = opts(s.dataset.nowlang ?? 'English', n); s.querySelector('[data-fixbox] input').value = TEXT[n].ko; const x = s.querySelector('[data-extra]'), t = TEXT[n][s.dataset.nowlang ?? 'English'][0][0]; x.innerHTML = extra(s.dataset.nowlang ?? 'English', n, 0, t); say(t, n) } }
+  const mode = n => { const m = s.querySelector('.board'); if (!m) return; m.dataset.m = n; only(s.querySelectorAll('[data-mode] button')[n]); s.querySelector('.origbar').hidden = n !== 0; m.firstElementChild.src = A(n ? 'hero-blank' : 'hero-en'); m.querySelectorAll('.txt').forEach(x => { const r = +x.dataset.r; fill(x, n ? TEXT[r][s.dataset.nowlang ?? 'English'][0][0] : TEXT[r].ko) }) }
+  if ('view' in d) { const kind = d.view[0] === 'k', on = b.getAttribute('aria-pressed') === 'true'; s.querySelectorAll('[data-view]').forEach(x => { if ((x.dataset.view[0] === 'k') === kind) x.setAttribute('aria-pressed', x === b && !(kind && on)) }); return list2(s) }
+  if ('clear' in d) { s.querySelector('[data-q]').value = ''; s.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === 'all')); return list2(s) }
+  if ('more' in d) { const m = b.nextElementSibling, was = !m.hidden; closePops(s); m.hidden = was; b.setAttribute('aria-expanded', !was); return }
+  if ('ask' in d) { closePops(s); s.insertAdjacentHTML('beforeend', ask(d.ask)); const v = s.querySelector('.veil'); v.back = b; v.firstElementChild.style.marginTop = Math.max(24, Math.min(180, s.offsetHeight / 5)) + 'px'; v.querySelector('input,textarea,.row .b').focus(); return }
+  if ('shut' in d) { const v = b.closest('.veil'); v.remove(); v.back?.focus(); return }
+  if ('lm' in d) { const x = s.querySelector('[data-lmbox]'); x.hidden = !x.hidden; b.setAttribute('aria-expanded', !x.hidden); return }
+  if (b.closest('.l4') && s.querySelector('.lm span')) { only(b); s.querySelector('.lm span').textContent = b.textContent; return }
+  if ('lg' in d) { state.lg = d.lg; history.replaceState(null, '', '#' + new URLSearchParams(state)); return render() }
+  if ('eye' in d) { const x = b.previousElementSibling, on = x.type === 'password'; x.type = on ? 'text' : 'password'; b.setAttribute('aria-label', on ? '비밀번호 숨기기' : '비밀번호 표시'); return }
+  if ('flow' in d) return b.closest('.fl2').go(+d.flow)
+  if ('look' in d) { const t = s.querySelector('[data-work]'); return scrollTo({ top: t.getBoundingClientRect().top + scrollY - document.querySelector('.review').offsetHeight, behavior: still ? 'auto' : 'smooth' }) }
+  if ('move' in d) { const l = s.querySelector('.vl'); return l.scrollBy({ left: d.move * (l.firstElementChild.offsetWidth + 16), behavior: still ? 'auto' : 'smooth' }) }
+  if ('play' in d) { const el = b.closest('.demo,.win,.mz'); return el.toggle(!el.on) }
+  if ('jump' in d) return b.closest('.win').jump(+d.jump)
+  if ('dl' in d) { menu.hidden = !menu.hidden; b.setAttribute('aria-expanded', !menu.hidden); return }
+  if ('scene' in d) { state.scene = d.scene; only(b); s.querySelector('[data-verb]').textContent = SCENES[d.scene][1]; s.querySelector('.scene').innerHTML = SCENES[d.scene][2](); s.querySelectorAll('.demo').forEach(play); return fit() }
+  if ('reel' in d) { s.querySelectorAll('[data-reel]').forEach((x, n) => { x.dataset.p = (n - d.reel + 4) % 3 - 1 }); s.querySelector('.reel p').textContent = HELLO[d.reel][1]; return }
+  if ('tab' in d) { only(b); s.querySelector('.pane').innerHTML = PANES[d.tab](); s.querySelector('.pane').scrollTop = 0; if (d.tab === '0') pick(+(s.dataset.nowreg ?? 0)); return }
+  if ('reg' in d) return pick(+d.reg)
+  if ('fix' in d) { const x = s.querySelector('[data-fixbox]'); x.hidden = !x.hidden; b.setAttribute('aria-expanded', !x.hidden); return }
+  if ('orig' in d) return mode(0)
+  if (b.closest('[data-mode]')) return mode([...b.parentElement.children].indexOf(b))
+  if ('fold' in d) { const f = b.closest('.fold'), on = f.toggleAttribute('data-open'); b.setAttribute('aria-expanded', on); return }
+  if (b.matches('.sw')) { const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); const f = b.closest('.fold'); f.toggleAttribute('data-open', on); f.querySelector('.fh').setAttribute('aria-expanded', on); return }
+  if (b.closest('[data-dark]')) { only(b); const n = [...b.parentElement.children].indexOf(b); s.querySelector('.board').dataset.bg = n; s.querySelector('[data-darkwarn]').hidden = n !== 2; return }
+  if ('stroke' in d) { s.querySelector('.board').dataset.stroke = ''; b.parentElement.hidden = true; return }
+  if ('alt' in d) { say(d.alt); return more([...s.querySelectorAll('.opt')].findIndex(x => x.getAttribute('aria-pressed') === 'true'), d.alt) }
+  if ('z' in d) { const Z = [50, 100, 200], v = s.querySelector('.zv'), i = Z.indexOf(parseInt(v.textContent)), phone = s.offsetWidth <= 680, n = d.z === '0' ? (phone ? Z[(i + 1) % 3] : 100) : Z[Math.max(0, Math.min(2, i + +d.z))]; v.textContent = n + '%'; s.querySelector('.board').style.scale = n / 100; return }
+  if (b.closest('.cl')) return only(b)
+  if (b.closest('div[data-lang]')) return setLang(s, b.textContent)
+  if (b.hasAttribute('aria-pressed')) only(b)
+  if (b.matches('.opt[data-t]')) { say(d.t); more(+d.k, d.t) }
+})
+document.querySelector('.stage').addEventListener('click', e => { if (e.target.closest('a[href="#"]')) e.preventDefault() })
+document.querySelector('.stage').addEventListener('input', e => { if ('q' in e.target.dataset) list2(e.target.closest('.screen')); })
+document.querySelector('.stage').addEventListener('scroll', e => { const l = e.target; if (!l.matches?.('.vl')) return; const [a, b] = l.closest('.ls').querySelectorAll('[data-move]'); a.disabled = l.scrollLeft < 2; b.disabled = l.scrollLeft + l.clientWidth > l.scrollWidth - 2 }, true)
+function setLang(s, l) { s.dataset.nowlang = l; s.querySelectorAll('div[data-lang] button').forEach(x => x.setAttribute('aria-pressed', x.textContent === l)); s.querySelector('[data-cycle]').value = l
+  s.querySelectorAll('.board .txt').forEach(x => fill(x, TEXT[x.dataset.r][l][0][0])); const n = +(s.dataset.nowreg ?? 0), o = s.querySelector('[data-opts]'); if (o) { o.innerHTML = opts(l, n); s.querySelector('[data-extra]').innerHTML = extra(l, n, 0, TEXT[n][l][0][0]) } }
+document.querySelector('.stage').addEventListener('change', e => { if ('sort' in e.target.dataset) return list2(e.target.closest('.screen')); if ('cycle' in e.target.dataset) setLang(e.target.closest('.screen'), e.target.value) })
+document.querySelector('.stage').addEventListener('input', e => { const o = e.target.closest('.rg')?.querySelector('output'); if (o) o.textContent = e.target.value + e.target.dataset.u; if (e.target.matches('.ta')) { const s = e.target.closest('.screen'); if (e.target.value) fill(s.querySelector(`.board [data-r="${s.dataset.nowreg ?? 0}"]`), e.target.value) } })
+document.querySelector('.stage').addEventListener('input', accountInput)
+addEventListener('resize', fit)
+document.fonts.ready.then(fit)
+render()
+</script>
+</body>
+</html>

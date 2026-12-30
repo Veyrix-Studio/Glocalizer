@@ -1,0 +1,4 @@
+/* 출시 검토 (pages/Review) */
+.studio-review .review-feedback { border-top: 1px solid var(--color-line); padding-top: 24px; }
+.studio-review .review-feedback > div { box-shadow: none; }
+.studio-review .review-feedback :is(.bg-surface,.shadow-sm) { background: var(--color-card); box-shadow: none; }

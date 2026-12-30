@@ -165,20 +165,20 @@ export default function CaptionSuggest() {
   const activeSuggestion = activeFile ? suggestions[activeFile.id] : undefined
   const activeChoice = activeFile ? choices[activeFile.id] : undefined
 
-  return <div className="min-h-screen bg-white">
+  return <div className="min-h-screen bg-card">
     <main id="main-content" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
       <SessionNotice />
 
       {step === 'detect' && <section>
-        <h1 className="text-2xl font-extrabold sm:text-3xl">{t.bannerTitle.replace('{n}', String(textless.length))}</h1>
+        <h1 className="page-title">{t.bannerTitle.replace('{n}', String(textless.length))}</h1>
         <p className="mt-3 text-sm leading-6 text-sub">{t.bannerDesc}</p>
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {selectedFiles.map(file => {
             const hasCaption = (file.analysis?.regions.length ?? 0) > 0
-            return <div key={file.id} className="rounded-panel border border-gray-200 bg-white p-3">
+            return <div key={file.id} className="rounded-panel border border-line bg-card p-3">
               <img src={file.url} loading="lazy" decoding="async" alt={file.name} className="checkerboard aspect-square w-full rounded-lg object-contain" />
               <p className="mt-2 truncate text-xs text-sub" title={file.name}>{file.name}</p>
-              <span className={`mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold ${hasCaption ? 'bg-brand-soft text-brand-dark' : 'bg-amber-50 text-amber-700'}`}>
+              <span className={`mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold ${hasCaption ? 'bg-surface text-brand-dark' : 'bg-surface text-warn'}`}>
                 {hasCaption ? t.hasCaption : t.noCaption}
               </span>
             </div>
@@ -191,21 +191,21 @@ export default function CaptionSuggest() {
       </section>}
 
       {step === 'analyze' && <section>
-        <h1 className="text-2xl font-extrabold sm:text-3xl">{t.analyzeTitle}</h1>
+        <h1 className="page-title">{t.analyzeTitle}</h1>
         <p className="mt-2 text-sm text-sub">{t.analyzeSubtitle}</p>
         <div className="mt-6 grid gap-5 lg:grid-cols-[220px_1fr]">
           <div className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
             {textless.map(file => {
               const done = Boolean(choices[file.id]?.text.trim())
               return <button key={file.id} type="button" onClick={() => setActiveFileId(file.id)}
-                className={`flex shrink-0 items-center gap-2 rounded-lg border p-2 text-left text-xs font-bold lg:w-full ${activeFileId === file.id ? 'border-brand bg-brand-soft' : 'border-gray-200 bg-white'}`}>
+                className={`flex shrink-0 items-center gap-2 rounded-lg border p-2 text-left text-xs font-bold lg:w-full ${activeFileId === file.id ? 'border-brand bg-card ring-1 ring-inset ring-brand' : 'border-line bg-card'}`}>
                 <img src={file.url} loading="lazy" decoding="async" alt="" className="h-10 w-10 shrink-0 rounded object-contain" />
                 <span className="min-w-0 truncate">{file.name}</span>
-                <span className="ml-auto shrink-0 text-sub">{analyzing[file.id] ? t.analyzing : done ? <Check className="h-4 w-4 text-brand" /> : t.waiting}</span>
+                <span className="ml-auto shrink-0 text-sub">{analyzing[file.id] ? t.analyzing : done ? <Check className="h-4 w-4 text-brand-dark" /> : t.waiting}</span>
               </button>
             })}
           </div>
-          <div className="rounded-panel border border-gray-200 p-5">
+          <div className="rounded-panel border border-line p-5">
             {!activeFile ? null : analyzing[activeFile.id] ? (
               <div className="flex items-center gap-2 text-sm text-sub"><Loader2 className="h-4 w-4 animate-spin" />{t.analyzing}</div>
             ) : analyzeErrors[activeFile.id] ? (
@@ -213,7 +213,7 @@ export default function CaptionSuggest() {
             ) : activeSuggestion ? (
               <div className="grid gap-5 sm:grid-cols-[1fr_1.2fr]">
                 <div>
-                  <div className="relative mx-auto aspect-square max-w-xs overflow-hidden rounded-lg border border-gray-200">
+                  <div className="relative mx-auto aspect-square max-w-xs overflow-hidden rounded-lg border border-line">
                     <img src={activeFile.url} alt={activeFile.name} className="checkerboard h-full w-full object-contain" />
                     {activeChoice?.text && <div className={`absolute inset-x-3 flex justify-center ${activeChoice.anchor === 'top' ? 'top-3' : 'bottom-3'}`}>
                       <span className="rounded-full bg-black/75 px-3 py-1 text-sm font-bold text-white">{activeChoice.text}</span>
@@ -232,16 +232,16 @@ export default function CaptionSuggest() {
                   <div className="mt-2 space-y-2">
                     {activeSuggestion.candidates.map((candidate, index) => <button key={index} type="button"
                       onClick={() => setChoiceText(activeFile.id, candidate.text)}
-                      className={`flex w-full items-center justify-between rounded-lg border p-2.5 text-left text-sm ${activeChoice?.text === candidate.text ? 'border-brand bg-brand-soft font-bold' : 'border-gray-200'}`}>
+                      className={`flex w-full items-center justify-between rounded-lg border p-2.5 text-left text-sm ${activeChoice?.text === candidate.text ? 'border-brand bg-card ring-1 ring-inset ring-brand font-bold' : 'border-line'}`}>
                       <span>{candidate.text}</span>
-                      {candidate.best && <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">{t.recommended}</span>}
+                      {candidate.best && <span className="rounded-full bg-action px-2 py-0.5 text-xs font-bold text-on-action">{t.recommended}</span>}
                     </button>)}
                   </div>
 
                   <label className="mt-4 block text-sm font-bold text-sub">{t.customInput}</label>
                   <input type="text" maxLength={12} placeholder={t.customPlaceholder} value={activeChoice && !activeSuggestion.candidates.some(candidate => candidate.text === activeChoice.text) ? activeChoice.text : ''}
                     onChange={event => setChoiceText(activeFile.id, event.target.value)}
-                    className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
+                    className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm" />
 
                   <label className="mt-4 block text-sm font-bold text-sub">{t.position}</label>
                   <div className="mt-1 flex gap-2">
@@ -260,14 +260,14 @@ export default function CaptionSuggest() {
       </section>}
 
       {step === 'review' && <section>
-        <h1 className="text-2xl font-extrabold sm:text-3xl">{t.reviewTitle}</h1>
+        <h1 className="page-title">{t.reviewTitle}</h1>
         <p className="mt-2 text-sm text-sub">{t.reviewSubtitle.replace('{n}', String(reviewItems.length))}</p>
         <div className="mt-6 space-y-3">
           {reviewPool.map(file => {
             const isRemoved = removed.has(file.id)
             const choice = choices[file.id]
             if (!choice?.text.trim() && !isRemoved) return null
-            return <div key={file.id} className="flex items-center gap-3 rounded-panel border border-gray-200 p-3">
+            return <div key={file.id} className="flex items-center gap-3 rounded-panel border border-line p-3">
               <img src={file.url} loading="lazy" decoding="async" alt={file.name} className="checkerboard h-14 w-14 shrink-0 rounded-lg object-contain" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold" title={file.name}>{file.name}</p>

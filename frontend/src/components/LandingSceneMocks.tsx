@@ -31,7 +31,7 @@ function MockFrame({ lang, compact, children }: { lang: SiteLang; compact: boole
           {!compact && nav}
           <div className="flex items-center gap-2">
             <span className="rounded-full border border-line px-3 py-1 text-xs font-bold">{LANG_LABEL[lang]}</span>
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-action text-xs font-bold text-white">W</span>
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-action text-xs font-bold text-on-action">W</span>
           </div>
         </div>
         {compact && nav}
@@ -67,10 +67,10 @@ export function CaptionSuggestMock({ lang, compact }: { lang: SiteLang; compact:
       <div className={`mt-5 grid gap-4 ${compact ? '' : 'grid-cols-[190px_1fr]'}`}>
         <div className={`flex gap-2 ${compact ? 'overflow-hidden' : 'flex-col'}`}>
           {thumbs.map((src, index) => (
-            <div key={index} className={`flex shrink-0 items-center gap-2 rounded-lg border p-2 text-xs font-bold ${index === 0 ? 'border-brand bg-brand-soft' : 'border-line bg-card'} ${compact ? 'min-w-0 flex-1 justify-between' : ''}`}>
+            <div key={index} className={`flex shrink-0 items-center gap-2 rounded-lg border p-2 text-xs font-bold ${index === 0 ? 'border-brand bg-card' : 'border-line bg-card'} ${compact ? 'min-w-0 flex-1 justify-between' : ''}`}>
               <img src={src} alt="" className="h-9 w-9 shrink-0 rounded object-contain" />
               {!compact && <span className="min-w-0 truncate">{index + 1}</span>}
-              <span className="ml-auto shrink-0 text-sub">{index === 0 ? <Check className="h-4 w-4 text-brand" /> : t.waiting}</span>
+              <span className="ml-auto shrink-0 text-sub">{index === 0 ? <Check className="h-4 w-4 text-brand-dark" /> : t.waiting}</span>
             </div>
           ))}
         </div>
@@ -92,9 +92,9 @@ export function CaptionSuggestMock({ lang, compact }: { lang: SiteLang; compact:
               <h2 className="mt-2 text-xs font-bold text-sub">{t.suggestedCaptions}</h2>
               <div className="mt-1.5 space-y-1">
                 {CAPTION_CANDIDATES.map((candidate, index) => (
-                  <div key={candidate.text} className={`flex items-center justify-between rounded-lg border p-2 text-sm ${index === 0 ? 'border-brand bg-brand-soft font-bold' : 'border-line'}`}>
+                  <div key={candidate.text} className={`flex items-center justify-between rounded-lg border p-2 text-sm ${index === 0 ? 'border-brand bg-card font-bold' : 'border-line'}`}>
                     <span>{candidate.text}</span>
-                    {candidate.best && <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">{t.recommended}</span>}
+                    {candidate.best && <span className="rounded-full bg-action px-2 py-0.5 text-xs font-bold text-on-action">{t.recommended}</span>}
                   </div>
                 ))}
               </div>
@@ -102,7 +102,7 @@ export function CaptionSuggestMock({ lang, compact }: { lang: SiteLang; compact:
                 <p className="mt-2 text-xs font-bold text-sub">{t.position}</p>
                 <div className="mt-1 flex gap-2">
                   <span className="rounded-lg border border-line px-3 py-1.5 text-xs font-bold">{t.positionTop}</span>
-                  <span className="rounded-lg bg-action px-3 py-1.5 text-xs font-bold text-white">{t.positionBottom}</span>
+                  <span className="rounded-lg bg-action px-3 py-1.5 text-xs font-bold text-on-action">{t.positionBottom}</span>
                 </div>
               </>}
             </div>
@@ -111,7 +111,7 @@ export function CaptionSuggestMock({ lang, compact }: { lang: SiteLang; compact:
       </div>
       <div className={`flex gap-3 ${compact ? 'mt-auto pt-3' : 'mt-3'}`}>
         {!compact && <span className="flex-1 rounded-lg bg-surface py-2.5 text-center text-sm font-bold">{t.backToDetect}</span>}
-        <span className="flex-1 rounded-lg bg-action py-2.5 text-center text-sm font-bold text-white">{t.reviewAllAtOnce}</span>
+        <span className="flex-1 rounded-lg bg-action py-2.5 text-center text-sm font-bold text-on-action">{t.reviewAllAtOnce}</span>
       </div>
     </MockFrame>
   )

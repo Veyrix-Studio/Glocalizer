@@ -4,7 +4,7 @@ import { Fragment } from 'react'
  *
  *  어절을 전부 같은 그리드 셀에 겹쳐 쌓기 때문에 컨테이너 폭이 가장 긴 어절 기준으로
  *  고정된다 — 단어가 바뀌어도 제목이 좌우로 흔들리지 않는다.
- *  타이밍은 index.css의 `roll-word` 키프레임에 있고, 슬롯 길이만 여기서 맞춘다. */
+ *  타이밍은 styles/motion.css의 `roll-word` 키프레임에 있고, 슬롯 길이만 여기서 맞춘다. */
 
 /** 한 어절이 화면에 머무는 시간(초). 전체 애니메이션 길이는 items 수에 맞춰 계산한다. */
 const SLOT_SECONDS = 2.4

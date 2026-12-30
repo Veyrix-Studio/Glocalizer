@@ -24,6 +24,7 @@ import {
 import StickerThumbnail from '../components/StickerThumbnail'
 import { displayPrompt, generationRequest, latestCompletedImages, projectDisplayName, type GenerationImage, type GenerationProject } from '../lib/generationApi'
 import { useAuth } from '../store/AuthContext'
+import { buttonClass } from '../components/buttonClass'
 
 // 프로젝트 하나에 캡션이 아무리 많아도, 검색 요청 수를 합리적인 범위로 제한한다.
 const MAX_KEYWORDS = 5
@@ -43,7 +44,7 @@ type ReviewProject =
 function ReviewProjectSkeleton({ label }: { label: string }) {
   return <div role="status" aria-label={label} aria-busy="true" className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
     <span className="sr-only">{label}</span>
-    {Array.from({ length: 3 }, (_, index) => <div key={index} aria-hidden="true" className="flex animate-pulse items-center gap-4 rounded-panel border-2 border-gray-100 p-4 motion-reduce:animate-none"><div className="h-16 w-16 shrink-0 rounded-panel bg-brand-soft" /><div className="min-w-0 flex-1"><div className="h-4 w-2/3 rounded-full bg-gray-200" /><div className="mt-3 h-3 w-1/3 rounded-full bg-gray-100" /></div></div>)}
+    {Array.from({ length: 3 }, (_, index) => <div key={index} aria-hidden="true" className="flex animate-pulse items-center gap-4 rounded-panel border-2 border-line p-4 motion-reduce:animate-none"><div className="h-16 w-16 shrink-0 rounded-panel bg-surface" /><div className="min-w-0 flex-1"><div className="h-4 w-2/3 rounded-full bg-line" /><div className="mt-3 h-3 w-1/3 rounded-full bg-surface" /></div></div>)}
   </div>
 }
 
@@ -212,15 +213,15 @@ export default function Review() {
   }
 
   return (
-    <div className="studio-review min-h-screen bg-white">
+    <div className="studio-review min-h-screen bg-card">
 
       <main id="main-content" tabIndex={-1} className="layout-app pb-24 pt-10 sm:py-16">
         <SessionNotice />
-        <h1 className="text-[32px] font-extrabold tracking-tight sm:text-[34px]">{t.hubReview}</h1>
+        <h1 className="page-title">{t.hubReview}</h1>
         <p className="mt-2 text-[16px] font-medium text-sub">{t.hubReviewDesc}</p>
 
         {!isAuthenticated && (
-          <div className="mt-6 rounded-panel border border-gray-200 bg-white p-5">
+          <div className="mt-6 rounded-panel border border-line bg-card p-5">
             <p className="text-sm text-sub">{tCloud.cloudLogin}</p>
             <Button className="mt-3" onClick={() => navigate('/login?next=/review')}>{t.navLogin}</Button>
           </div>
@@ -237,7 +238,7 @@ export default function Review() {
               )}
               {(projectsFailed || partialFailure) && <StateNotice error className="mt-5" action={<Button variant="outline" onClick={() => setRetry(value => value + 1)}>{copy.retry}</Button>}>{projectsFailed ? tReview.reviewProjectsFailed : copy.partialFailure}</StateNotice>}
               {projects !== null && !projectsFailed && projects.length === 0 && (
-                <div className="mt-5 rounded-panel border border-dashed border-gray-200 p-6 text-center">
+                <div className="mt-5 rounded-panel border border-dashed border-line p-6 text-center">
                   <p className="text-sm text-sub">{tReview.reviewProjectsEmpty}</p>
                   <Button className="mt-3" onClick={() => navigate('/localize')}>{tReview.reviewProjectsEmptyCta}</Button>
                 </div>
@@ -259,7 +260,7 @@ export default function Review() {
                       onClick={() => toggleProject(reviewProject.key)}
                       aria-pressed={selected}
                       className={`flex min-w-0 items-center gap-4 overflow-hidden rounded-control border-2 p-4 text-left transition-colors ${
-                        selected ? 'border-brand bg-brand-soft' : 'border-gray-100 bg-white hover:border-gray-200'
+                        selected ? 'border-brand bg-card' : 'border-line bg-card hover:border-sub'
                       }`}
                     >
                       <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-panel sticker-stage-soft">
@@ -285,8 +286,8 @@ export default function Review() {
                 <ul className="mt-4 flex flex-wrap gap-3">
                   {selectedLocalizations.map(item => (
                     <li key={item.key}>
-                      <Link to={`/qa?projectId=${encodeURIComponent(item.project.id)}`} className="inline-flex min-h-11 items-center gap-2 rounded-control border border-gray-200 px-4 text-sm font-bold hover:border-brand">
-                        <CheckCircle2 className="h-4 w-4 text-brand" aria-hidden="true" />
+                      <Link to={`/qa?projectId=${encodeURIComponent(item.project.id)}`} className={buttonClass('outline', 'sm')}>
+                        <CheckCircle2 className="h-4 w-4 text-ink" aria-hidden="true" />
                         <span className="max-w-[16rem] truncate">{item.project.name}</span>
                         <span className="text-sub">· {tQa.qaEntryOpen}</span>
                       </Link>
@@ -311,7 +312,7 @@ export default function Review() {
 
                 {keywordResults?.map(result => (
                   <div key={result.keyword} className="mt-6">
-                    <h3 className="text-sm font-bold text-brand-dark">&ldquo;{result.keyword}&rdquo;</h3>
+                    <h3 className="text-sm font-bold text-ink">&ldquo;{result.keyword}&rdquo;</h3>
                     {result.failed && <p className="mt-2 text-sm text-sub">{tReview.reviewKeywordFailed}</p>}
                     {!result.failed && result.stickers.length === 0 && <p className="mt-2 text-sm text-sub">{tReview.reviewKeywordEmpty}</p>}
                     {!result.failed && result.stickers.length > 0 && (
@@ -320,17 +321,17 @@ export default function Review() {
                           const category = sticker.categories[0]
                           const categoryLabel = category ? (lang === 'ko' ? category.krName : category.enName) : null
                           return (
-                            <div key={sticker.assetId} className="overflow-hidden rounded-panel border border-gray-100 bg-white">
+                            <div key={sticker.assetId} className="overflow-hidden rounded-panel border border-line bg-card">
                               <div className="relative aspect-square sticker-stage">
                                 <img src={sticker.thumbnailUrl} alt={sticker.title ?? ''} loading="lazy" className="h-full w-full object-contain p-2" />
                                 {sticker.animated && (
-                                  <span className="absolute right-1.5 top-1.5 rounded-badge bg-black/70 px-2 py-0.5 text-[10px] font-bold text-white">{tReview.reviewAnimatedBadge}</span>
+                                  <span className="absolute right-1.5 top-1.5 rounded-badge bg-black/70 px-2 py-0.5 text-[12px] font-bold text-white">{tReview.reviewAnimatedBadge}</span>
                                 )}
                               </div>
                               {(sticker.title || categoryLabel) && (
-                                <div className="min-w-0 overflow-hidden border-t border-gray-100 px-2 py-1.5">
-                                  {sticker.title && <p className="truncate text-[11px] font-semibold text-ink">{sticker.title}</p>}
-                                  {categoryLabel && <p className="truncate text-[10px] text-sub">{categoryLabel}</p>}
+                                <div className="min-w-0 overflow-hidden border-t border-line px-2 py-1.5">
+                                  {sticker.title && <p className="truncate text-[12px] font-semibold text-ink">{sticker.title}</p>}
+                                  {categoryLabel && <p className="truncate text-[12px] text-sub">{categoryLabel}</p>}
                                 </div>
                               )}
                             </div>
@@ -344,10 +345,10 @@ export default function Review() {
             )}
 
             {selectedKeys.length > 0 && (
-              <section id="review-ai" className="mt-10 border-t border-gray-200 pt-6">
+              <section id="review-ai" className="mt-10 border-t border-line pt-6">
                 <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
                   <div>
-                    <div className="flex items-center gap-2 text-brand-dark"><BrainCircuit className="h-5 w-5" /><h2 className="text-lg font-bold">{tReview.reviewAiTitle}</h2></div>
+                    <div className="flex items-center gap-2 text-ink"><BrainCircuit className="h-5 w-5" /><h2 className="text-lg font-bold">{tReview.reviewAiTitle}</h2></div>
                     <p className="mt-2 max-w-2xl text-sm font-medium text-sub">{tReview.reviewAiDesc}</p>
                   </div>
                   <Button onClick={() => { void runDeepReview() }} disabled={loadingDeepFeedback || loadingWorkspace || selectedKeys.length > MAX_DEEP_REVIEW_PROJECTS} className="shrink-0">
@@ -355,41 +356,41 @@ export default function Review() {
                   </Button>
                 </div>
 
-                {selectedKeys.length > MAX_DEEP_REVIEW_PROJECTS && <p role="alert" className="mt-4 text-sm font-semibold text-amber-700">{tReview.reviewAiLimit}</p>}
+                {selectedKeys.length > MAX_DEEP_REVIEW_PROJECTS && <p role="alert" className="mt-4 text-sm font-semibold text-warn">{tReview.reviewAiLimit}</p>}
 
                 {deepFeedbackFailed && <StateNotice error className="mt-5">{tReview.reviewAiFailed}</StateNotice>}
 
                 {deepFeedback && (
                   <div className="review-feedback mt-7 space-y-6">
-                    <div className="grid gap-4 rounded-panel border border-gray-100 bg-white p-5 shadow-sm sm:grid-cols-[auto_1fr] sm:items-center">
-                      <div className="flex h-24 w-24 flex-col items-center justify-center rounded-full border-8 border-brand-soft text-brand-dark">
+                    <div className="grid gap-4 rounded-panel border border-line bg-card p-5 shadow-sm sm:grid-cols-[auto_1fr] sm:items-center">
+                      <div className="flex h-24 w-24 flex-col items-center justify-center rounded-full border-8 border-line text-ink">
                         <strong className="text-3xl font-black">{deepFeedback.readinessScore}</strong>
-                        <span className="text-[11px] font-bold">/ 100</span>
+                        <span className="text-[12px] font-bold">/ 100</span>
                       </div>
                       <div><h3 className="font-bold">{tReview.reviewAiScore}</h3><p className="mt-2 text-sm leading-6 text-sub">{deepFeedback.summary}</p></div>
                     </div>
 
                     <div className="grid gap-4 lg:grid-cols-2">
-                      <div className="border-t border-gray-200 py-5"><h3 className="font-bold">{tReview.reviewAiStrengths}</h3><ul className="mt-3 space-y-2">{deepFeedback.strengths.map(item => <li key={item} className="flex gap-2 text-sm leading-6"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-brand" /><span>{item}</span></li>)}</ul></div>
-                      <div className="border-t border-gray-200 py-5"><h3 className="font-bold">{tReview.reviewAiFixes}</h3><div className="mt-3 space-y-4">{deepFeedback.priorityFixes.map(item => <div key={item.title}><p className="text-sm font-bold">{item.title}</p><p className="mt-1 text-sm leading-6 text-sub">{item.reason}</p><p className="mt-1 text-sm font-semibold text-brand-dark">→ {item.action}</p></div>)}</div></div>
+                      <div className="border-t border-line py-5"><h3 className="font-bold">{tReview.reviewAiStrengths}</h3><ul className="mt-3 space-y-2">{deepFeedback.strengths.map(item => <li key={item} className="flex gap-2 text-sm leading-6"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-brand-dark" /><span>{item}</span></li>)}</ul></div>
+                      <div className="border-t border-line py-5"><h3 className="font-bold">{tReview.reviewAiFixes}</h3><div className="mt-3 space-y-4">{deepFeedback.priorityFixes.map(item => <div key={item.title}><p className="text-sm font-bold">{item.title}</p><p className="mt-1 text-sm leading-6 text-sub">{item.reason}</p><p className="mt-1 text-sm font-semibold text-brand-dark">→ {item.action}</p></div>)}</div></div>
                     </div>
 
-                    {deepFeedback.imageFeedback.length > 0 && <div className="border-t border-gray-200 py-5"><h3 className="font-bold">{tReview.reviewAiImages}</h3><div className="mt-3 grid gap-3 sm:grid-cols-2">{deepFeedback.imageFeedback.map(item => <div key={item.imageName} className="min-w-0 overflow-hidden border-t border-gray-200 py-4"><p className="truncate text-sm font-bold">{item.imageName}</p><p className="mt-2 text-sm leading-6 text-sub">{item.feedback}</p></div>)}</div></div>}
-                    {deepFeedback.localizationFeedback.length > 0 && <div className="border-t border-gray-200 py-5"><h3 className="font-bold">{tReview.reviewAiLocalization}</h3><div className="mt-3 space-y-3">{deepFeedback.localizationFeedback.map(item => <div key={item.language} className="border-t border-gray-200 pt-4"><p className="text-sm font-bold">{item.language}</p><p className="mt-1 text-sm leading-6 text-sub">{item.feedback}</p></div>)}</div></div>}
+                    {deepFeedback.imageFeedback.length > 0 && <div className="border-t border-line py-5"><h3 className="font-bold">{tReview.reviewAiImages}</h3><div className="mt-3 grid gap-3 sm:grid-cols-2">{deepFeedback.imageFeedback.map(item => <div key={item.imageName} className="min-w-0 overflow-hidden border-t border-line py-4"><p className="truncate text-sm font-bold">{item.imageName}</p><p className="mt-2 text-sm leading-6 text-sub">{item.feedback}</p></div>)}</div></div>}
+                    {deepFeedback.localizationFeedback.length > 0 && <div className="border-t border-line py-5"><h3 className="font-bold">{tReview.reviewAiLocalization}</h3><div className="mt-3 space-y-3">{deepFeedback.localizationFeedback.map(item => <div key={item.language} className="border-t border-line pt-4"><p className="text-sm font-bold">{item.language}</p><p className="mt-1 text-sm leading-6 text-sub">{item.feedback}</p></div>)}</div></div>}
                     <p className="text-xs leading-5 text-sub">{deepFeedback.disclaimer}</p>
                   </div>
                 )}
               </section>
             )}
 
-            {selectedKeys.length > 0 && <section className="mt-8 border-t border-gray-200 pt-6"><h2 className="text-lg font-bold">{copy.reviewAction}</h2><div className="mt-4 flex flex-wrap gap-3">{projects?.filter(project => selectedKeys.includes(project.key)).map(project => <Button key={project.key} variant="outline" disabled={opening} onClick={() => { void editProject(project) }}>{(project.kind === 'generation' ? projectDisplayName(project.project) : project.project.name || project.project.id.slice(0, 8))} · {copy.editing}</Button>)}</div></section>}
+            {selectedKeys.length > 0 && <section className="mt-8 border-t border-line pt-6"><h2 className="text-lg font-bold">{copy.reviewAction}</h2><div className="mt-4 flex flex-wrap gap-3">{projects?.filter(project => selectedKeys.includes(project.key)).map(project => <Button key={project.key} variant="outline" disabled={opening} onClick={() => { void editProject(project) }}>{(project.kind === 'generation' ? projectDisplayName(project.project) : project.project.name || project.project.id.slice(0, 8))} · {copy.editing}</Button>)}</div></section>}
 
-            <section className="mt-10 border-t border-gray-200 pt-6">
+            <section className="mt-10 border-t border-line pt-6">
               <h2 className="text-lg font-bold">{tReview.reviewChecklistTitle}</h2>
               <ul className="mt-4 space-y-3">
                 {tReview.reviewChecklistItems.map(item => (
                   <li key={item} className="flex items-start gap-3 text-sm">
-                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" />
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-sub" />
                     <span>{item}</span>
                   </li>
                 ))}

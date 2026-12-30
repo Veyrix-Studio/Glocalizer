@@ -19,11 +19,13 @@
       })()
     </script>
     <script>
+      // 로그인한 사람의 공지는 헤더의 알림 창에 있어서 자리를 잡지 않는다.
       // 공지 배너: 지난번에 받은 공지를 닫지 않았으면 렌더 전에 자리를 잡아 화면이 밀리지 않게 한다. 랜딩의 iframe 목업에는 띄우지 않는다.
-      // 저장 키는 src/store/SiteStatusContext.tsx, src/components/NoticeBanner.tsx와 같아야 한다.
+      // 저장 키는 src/store/SiteStatusContext.tsx, src/lib/noticeDismissed.ts와 같아야 한다.
       (function () {
         if (window.self !== window.top) return
         try {
+          if (localStorage.getItem('glocalizer:authToken') && localStorage.getItem('glocalizer:authUser')) return
           var notice = JSON.parse(localStorage.getItem('glocalizer:notice') || 'null')
           if (!notice || String(notice.version) === localStorage.getItem('glocalizer:notice:dev-period')) return
           document.documentElement.setAttribute('data-notice', '')

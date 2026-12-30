@@ -6,7 +6,7 @@ import { useAuth } from '../store/AuthContext'
 import { pollWhileVisible, STATUS_FRESH_MS, useSiteStatus } from '../store/SiteStatusContext'
 import { AppErrorBoundary } from './AppErrorBoundary'
 import Button from './Button'
-import LanguageSelect from './LanguageSelect'
+import LanguagePicker from './LanguagePicker'
 import Logo from './Logo'
 
 /**
@@ -44,7 +44,7 @@ export function ClosedSite({ children }: { children: ReactNode }) {
     <>
       {hidden && (
         <div className="site-closed">
-          <div className="layout-wide site-closed-bar"><Logo /><LanguageSelect /></div>
+          <div className="layout-wide site-closed-bar"><Logo /><LanguagePicker /></div>
           <MaintenanceNotice closed message={status?.message ?? ''} />
         </div>
       )}
@@ -69,7 +69,7 @@ function MaintenanceNotice({ message, closed = false }: { message: string; close
   return (
     <main id="main-content" tabIndex={-1} className="ui-recovery-page">
       <section>
-        <h1 className="text-2xl font-extrabold sm:text-3xl">{copy.title}</h1>
+        <h1 className="page-title">{copy.title}</h1>
         <p className="mt-3 break-keep text-balance text-sub">{closed ? copy.closedDescription : copy.description}</p>
         {message && <p className="mt-5 whitespace-pre-line break-words rounded-panel border border-line bg-card p-4 text-ink">{message}</p>}
         <div className="mt-6 flex flex-col items-center gap-2">

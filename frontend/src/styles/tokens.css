@@ -1,0 +1,84 @@
+/* 색, 글자, 모서리, 헤더 높이 같은 공용 값.
+   기준은 저장소 루트의 DESIGN.md다. 값을 바꿀 때는 그 문서를 먼저 고친다.
+   이름은 Tailwind 클래스로 쓴다: bg-card, text-sub, border-line, rounded-control */
+@theme {
+  --font-sans:
+    'Pretendard Variable', -apple-system, BlinkMacSystemFont,
+    system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+
+  /* 바탕과 글자 */
+  --color-ink: #111111;
+  --color-sub: #636363;
+  --color-card: #ffffff;    /* 화면 바탕 (DESIGN.md의 canvas) */
+  --color-raised: #ffffff;  /* 모달처럼 떠 있는 면 */
+  --color-surface: #f4f4f4; /* 안내 상자, 칩, 업로드 칸 */
+  --color-mat: #f4f4f4;     /* 이모티콘 받침. 다크에서도 밝다 */
+  --color-hover: #f7f7f7;
+  --color-track: #efefef;
+  --color-thumb: #ffffff;
+  --color-line: #e5e5e5;
+
+  /* 누르는 것은 검정 */
+  --color-action: #111111;
+  --color-on-action: #ffffff;
+
+  /* 초록은 상태에만: 선택, 진행, 완료. brand는 테두리와 막대, brand-dark는 글자와 아이콘 */
+  --color-brand: #22c55e;
+  --color-brand-dark: #15803d;
+  --color-warn: #a34a07;
+  --color-danger: #b42318;
+
+  --radius-badge: 99px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --radius-small: 12px;
+  --radius-control: 14px;
+  --radius-thumb: 16px;
+  --radius-panel: 20px;
+  --radius-dialog: 20px;
+
+  /* 굵기 이름은 그대로 두고 값만 DESIGN.md 단계로 맞춘다 */
+  --font-weight-semibold: 550; /* 버튼, 탭 */
+  --font-weight-bold: 650;     /* 작은 제목, 강조 */
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;
+
+  /* 가장 작은 본문 글자는 13px */
+  --text-xs: 13px;
+  --text-xs--line-height: 1.5;
+  --text-lg: 17px; /* 구역 안의 작은 제목 */
+  --text-lg--line-height: 1.5;
+
+  --shadow-pop: 0 16px 48px rgb(0 0 0 / .14); /* 알림, 메뉴처럼 떠 있는 창 */
+}
+
+:root.dark {
+  --shadow-pop: 0 16px 48px rgb(0 0 0 / .5);
+  --color-ink: #f4f4f4;
+  --color-sub: #a6a6a6;
+  --color-card: #111111;
+  --color-raised: #1b1b1b;
+  --color-surface: #1f1f1f;
+  --color-mat: #ececec;
+  --color-hover: #1c1c1c;
+  --color-track: #1f1f1f;
+  --color-thumb: #3a3a3a;
+  --color-line: #303030;
+
+  --color-action: #f4f4f4;
+  --color-on-action: #111111;
+
+  --color-brand-dark: #4ade80;
+  --color-warn: #f5a45b;
+  --color-danger: #ff9d92;
+}
+
+/* 공지 배너가 켜지면 헤더 높이 변수가 함께 늘어, 헤더 아래 위치를 계산하는 화면들이 자동으로 맞는다. */
+:root { --notice-height: 0px; --site-header-height: calc(60px + var(--notice-height)); }
+:root[data-notice] { --notice-height: 52px; }
+@media (min-width: 640px) {
+  :root[data-notice] { --notice-height: 40px; }
+}
+@media (min-width: 681px) {
+  :root { --site-header-height: calc(72px + var(--notice-height)); }
+}

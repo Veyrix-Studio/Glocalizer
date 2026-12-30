@@ -51,23 +51,30 @@ async function setup({ width = 1440, lang = 'ko', signedIn = true } = {}) {
   page.on('pageerror', error => errors.push(error.message))
   return { context, page, state }
 }
+// 카드의 ⋯ 메뉴. 이름 변경과 삭제가 이 안에 있다.
+async function cardAction(page, card, name) {
+  await card.locator('.project-card-menu > button').click()
+  await card.getByRole('button', { name, exact: true }).click()
+  await page.getByRole('dialog').waitFor()
+}
 async function until(page, predicate, label) {
   for (let i = 0; i < 100; i++) { if (await predicate()) return; await page.waitForTimeout(50) }
   assert.fail(label)
 }
 const keys = page => page.locator('[data-project-key]').evaluateAll(nodes => nodes.map(node => node.dataset.projectKey))
-const waitCount = (page, count) => until(page, async () => (await keys(page)).length === count && await page.locator('.project-library-skeleton').count() === 0, `Expected ${count} loaded cards`)
+const waitCount = (page, count) => until(page, async () => (await keys(page)).length === count && await page.locator('.project-skeleton').count() === 0, `Expected ${count} loaded cards`)
 await mkdir('/tmp/glocalizer-project-library', { recursive: true })
 try {
   for (const width of [320, 390, 768, 1440]) {
     for (const lang of ['ko', 'en', 'ja', 'zh']) {
       const { page, context } = await setup({ width, lang })
       await page.goto(base + '/dashboard')
-      await waitCount(page, 5)
-      assert.deepEqual(await keys(page), ['localization:running', 'generation:shared', 'generation:gen-fail', 'localization:shared', 'localization:failed'])
+      await waitCount(page, 7)
+      // 완료한 작업도 대시보드에 나온다.
+      assert.deepEqual(await keys(page), ['localization:running', 'generation:gen-done', 'generation:shared', 'generation:gen-fail', 'localization:shared', 'localization:failed', 'localization:archive'])
       assert.equal(await page.locator('main#main-content').count(), 1)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `${lang} ${width}`)
-      if (lang !== 'ko') assert.equal(await page.locator('.project-library').evaluate(node => /[가-힣]/.test(node.innerText)), false)
+      if (lang !== 'ko') assert.equal(await page.locator('main').evaluate(node => /[가-힣]/.test(node.innerText)), false)
       if (lang === 'ko') await page.screenshot({ path: `/tmp/glocalizer-project-library/dashboard-${width}.png`, fullPage: true })
       await context.close()
     }
@@ -75,28 +82,33 @@ try {
   {
     const { page, context, state } = await setup()
     await page.goto(base + '/dashboard?keep=1')
-    await waitCount(page, 5)
+    await waitCount(page, 7)
+    const view = name => page.locator('.dashboard-nav').getByRole('button', { name })
+    for (const [name, count] of [['작업 중', 3], ['확인 필요', 2], ['완료', 2], ['현지화', 4], ['생성', 3]]) {
+      await view(name).click(); await waitCount(page, count)
+      assert.equal(await page.locator('h1').innerText(), name)
+      assert.equal(await view(name).getAttribute('aria-pressed'), 'true')
+      await view('전체').click(); await waitCount(page, 7)
+    }
     await page.getByLabel('프로젝트 검색', { exact: true }).fill(' BLUE CAT ')
-    await waitCount(page, 2)
-    await page.getByLabel('작업 상태', { exact: true }).selectOption('attention')
+    await waitCount(page, 3)
+    await view('확인 필요').click()
     await waitCount(page, 1)
     assert.deepEqual(await keys(page), ['generation:gen-fail'], 'Latest failed retry remains visible while obsolete failure is ignored')
     await page.reload(); await waitCount(page, 1)
     assert.equal(await page.getByLabel('프로젝트 검색', { exact: true }).inputValue(), ' BLUE CAT ')
-    await page.getByRole('button', { name: '조건 초기화', exact: true }).click(); await waitCount(page, 5)
+    await page.getByRole('button', { name: '조건 초기화', exact: true }).click(); await waitCount(page, 7)
     assert.equal(new URL(page.url()).searchParams.get('keep'), '1')
     await page.getByLabel('정렬', { exact: true }).selectOption('oldest')
-    await until(page, async () => (await keys(page))[0] === 'localization:failed', 'Sort oldest')
+    await until(page, async () => (await keys(page))[0] === 'localization:archive', 'Sort oldest')
     await page.getByLabel('정렬', { exact: true }).selectOption('name')
     await until(page, async () => (await keys(page))[0] === 'localization:shared', 'Sort name')
-    await page.getByLabel('작업 종류', { exact: true }).selectOption('localization'); await waitCount(page, 3)
+    await view('현지화').click(); await waitCount(page, 4)
     await page.getByLabel('프로젝트 검색', { exact: true }).fill('missing'); await waitCount(page, 0)
     await page.getByText('조건에 맞는 프로젝트가 없어요.', { exact: true }).waitFor()
-    await page.getByRole('button', { name: '조건 초기화', exact: true }).first().click(); await waitCount(page, 5)
+    await page.getByRole('button', { name: '조건 초기화', exact: true }).first().click(); await waitCount(page, 7)
     const card = page.locator('[data-project-key="generation:shared"]')
-    if (!await card.locator('details').evaluate(node => node.open)) await card.locator('summary').click();
-    await card.getByRole('button', { name: '이름 변경', exact: true }).click()
-    await page.getByRole('dialog').waitFor()
+    await cardAction(page, card, '이름 변경')
     await page.locator('#library-name').fill('Renamed')
     await page.keyboard.press('Tab')
     assert.equal(await page.getByRole('dialog').evaluate(node => node.contains(document.activeElement)), true)
@@ -104,25 +116,24 @@ try {
     await until(page, async () => await card.locator('h3').innerText() === 'Renamed', 'Rename reflected')
     assert.equal(state.mutations.length, 1)
     assert.equal(state.mutations[0].path, '/generation/projects/shared', 'Same identifiers are separated by project type')
-    await waitCount(page, 5)
-    if (!await card.locator('details').evaluate(node => node.open)) await card.locator('summary').click()
-    await card.getByRole('button', { name: '이름 변경', exact: true }).click(); await page.locator('#library-name').fill('Keep this draft')
+    await waitCount(page, 7)
+    await cardAction(page, card, '이름 변경'); await page.locator('#library-name').fill('Keep this draft')
     state.mutationStatus = 503
     await page.locator('#library-name').press('Enter')
     await page.getByRole('alert').filter({ hasText: '서버 응답' }).waitFor()
     assert.equal(await page.locator('#library-name').inputValue(), 'Keep this draft')
     state.mutationStatus = 204
     await page.locator('#library-name').press('Enter'); await page.getByRole('dialog').waitFor({ state: 'detached' })
-    await waitCount(page, 5)
+    await waitCount(page, 7)
     const remove = page.locator('[data-project-key="localization:shared"]')
-    await remove.locator('summary').click(); await remove.getByRole('button', { name: '삭제', exact: true }).click()
-    await page.getByRole('dialog').getByRole('button', { name: '영구 삭제', exact: true }).click(); await waitCount(page, 4)
+    await cardAction(page, remove, '삭제')
+    await page.getByRole('dialog').getByRole('button', { name: '영구 삭제', exact: true }).click(); await waitCount(page, 6)
     assert.equal(state.mutations.at(-1).path, '/projects/shared')
     assert.equal(await page.locator('[data-project-key="generation:shared"]').count(), 1)
     const reads = state.reads
     state.cloud.push(cloud('returned', 'Another device', 'completed', false, 9))
     await page.evaluate(() => window.dispatchEvent(new Event('focus')))
-    await waitCount(page, 5)
+    await waitCount(page, 7)
     assert.ok(state.reads > reads)
     state.cloud.find(project => project.id === 'running').status = 'completed'
     await page.waitForFunction(() => document.querySelector('[data-project-key="localization:running"] [data-state="editing"]'), null, { timeout: 15000 })
@@ -130,28 +141,29 @@ try {
     await page.goto(base + '/archive'); await waitCount(page, 2)
     assert.deepEqual(await keys(page), ['generation:gen-done', 'localization:archive'])
     await page.screenshot({ path: '/tmp/glocalizer-project-library/archive.png', fullPage: true })
-    await page.locator('[data-project-key="generation:gen-done"]').getByRole('button', { name: '작업 열기', exact: true }).last().click()
+    await page.locator('[data-project-key="generation:gen-done"]').locator('h3 button').click()
     await page.waitForURL('**/generate?project=gen-done')
     await context.close()
   }
   for (const failedSource of ['cloudStatus', 'generationStatus']) {
     const { page, context, state } = await setup({ width: 390 })
     state[failedSource] = 503
-    await page.goto(base + '/dashboard'); await waitCount(page, failedSource === 'cloudStatus' ? 2 : 3)
+    await page.goto(base + '/dashboard'); await waitCount(page, failedSource === 'cloudStatus' ? 3 : 4)
     await page.getByRole('alert').filter({ hasText: '일부 프로젝트' }).waitFor()
     await page.screenshot({ path: `/tmp/glocalizer-project-library/partial-${failedSource}.png`, fullPage: true })
     state[failedSource] = 200
-    await page.getByRole('button', { name: '다시 시도', exact: true }).click(); await waitCount(page, 5)
+    await page.getByRole('button', { name: '다시 시도', exact: true }).click(); await waitCount(page, 7)
     assert.equal(await page.getByRole('alert').count(), 0)
     state.cloudStatus = state.generationStatus = 503
     await page.getByRole('button', { name: '새로고침', exact: true }).click(); await waitCount(page, 0)
     await page.getByRole('alert').waitFor()
-    assert.equal(await page.locator('.project-library-empty').count(), 0, 'Total failure is not an empty library')
+    assert.equal(await page.getByText('아직 만든 작업이 없어요').count(), 0, 'Total failure is not an empty library')
     await context.close()
   }
   {
     const { page, context, state } = await setup({ lang: 'en', signedIn: false })
     await page.goto(base + '/login')
+    await page.locator('.login-provider--email').click()
     await page.locator('input[type="email"]').fill('creator@example.test')
     await page.locator('input[type="password"]').fill('preserved-password')
     await page.locator('button[type="submit"]').click()
@@ -199,7 +211,7 @@ try {
   {
     const { page, context } = await setup({ lang: 'en', signedIn: false })
     await page.goto(base + '/login')
-    await page.locator('input[type="email"]').waitFor()
+    await page.locator('#login-title').waitFor()
     await page.evaluate(async () => {
       const { default: { createElement } } = await import('/node_modules/.vite/deps/react.js')
       const { default: { createRoot } } = await import('/node_modules/.vite/deps/react-dom_client.js')

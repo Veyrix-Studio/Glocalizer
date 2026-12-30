@@ -20,7 +20,7 @@
   .creator-voice-card:hover { translate: 0 -2px; border-color: var(--color-action); }
 }
 .creator-voice-author { display: flex; align-items: center; gap: 12px; }
-.creator-voice-avatar { display: inline-flex; flex: 0 0 44px; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--color-brand-soft); color: var(--color-ink); font-size: 18px; font-weight: 800; object-fit: cover; }
+.creator-voice-avatar { display: inline-flex; flex: 0 0 44px; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--color-mat); color: var(--color-ink); font-size: 18px; font-weight: 800; object-fit: cover; }
 .creator-voice-name { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.4; }
 .creator-voice-meta { margin: 2px 0 0; color: var(--color-sub); font-size: 13px; line-height: 1.4; }
 .creator-voice-quote { margin: 0; color: var(--color-ink); font-size: 16px; font-weight: 500; line-height: 1.75; }

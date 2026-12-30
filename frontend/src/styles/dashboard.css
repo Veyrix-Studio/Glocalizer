@@ -1,0 +1,47 @@
+/* 대시보드 (pages/Dashboard). 왼쪽 작업 목록, 오른쪽 만들기 버튼과 작업 카드. 카드 모양은 library.css에 있다. */
+.dashboard { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 40px; max-width: 1400px; margin-inline: auto; padding: 32px 40px 96px; }
+.dashboard[data-guest] { display: block; max-width: 1080px; padding-bottom: 48px; }
+.dashboard-main { min-width: 0; outline: none; }
+.dashboard-nav { position: sticky; top: calc(var(--site-header-height) + 32px); display: grid; align-self: start; margin-inline-start: -12px; }
+.dashboard-nav > div { display: grid; gap: 2px; }
+.dashboard-nav > div + div { position: relative; margin-top: 10px; padding-top: 11px; }
+.dashboard-nav > div + div::before { content: ''; position: absolute; top: 0; inset-inline: 12px; height: 1px; background: var(--color-line); }
+.dashboard-nav :is(button, a) { display: flex; min-height: 44px; align-items: center; gap: 10px; padding: 0 12px; border-radius: var(--radius-small); color: var(--color-sub); font-size: 15px; font-weight: 500; text-align: start; cursor: pointer; }
+.dashboard-nav :is(button, a):hover { background: var(--color-hover); color: var(--color-ink); }
+.dashboard-nav button[aria-pressed="true"] { background: var(--color-track); color: var(--color-ink); font-weight: 650; }
+.dashboard-nav svg { width: 20px; height: 20px; flex: none; stroke-width: 1.8; }
+.dashboard-nav em { margin-inline-start: auto; color: var(--color-sub); font-size: 14px; font-style: normal; font-weight: 400; font-variant-numeric: tabular-nums; }
+.dashboard-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; min-height: 48px; }
+.dashboard-starts { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px 16px; margin-top: 20px; }
+.dashboard-starts .studio-button { min-width: 0; padding-inline: 10px; font-size: 15px; word-break: keep-all; }
+.dashboard-starts svg { width: 20px; height: 20px; flex: none; stroke-width: 1.8; }
+.dashboard-resume { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 10px 14px 10px 10px; border: 1px solid var(--color-line); border-radius: var(--radius-thumb); }
+.dashboard-resume img { width: 52px; height: 52px; flex: none; padding: 4px; border-radius: 10px; background: var(--color-mat); object-fit: contain; }
+.dashboard-resume p { min-width: 0; flex: 1; }
+.dashboard-resume b { display: block; overflow: hidden; font-size: 15px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.dashboard-resume small { display: block; color: var(--color-sub); font-size: 13px; }
+.dashboard-resume .studio-button { flex: none; }
+.dashboard .project-library { margin-top: 24px; }
+
+@media (max-width: 1180px) {
+  .dashboard { gap: 28px; }
+  .dashboard-starts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 900px) {
+  .dashboard { display: block; padding: 4px 28px 72px; }
+  /* 한 줄로 넘기는 목록. 화면 끝까지 이어지고 끝이 흐려져 더 있음을 알린다. */
+  .dashboard-nav { position: static; display: flex; margin: 0 -28px 12px; padding: 4px 28px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
+  .dashboard-nav::after { content: ''; width: 32px; flex: none; }
+  .dashboard-nav > div { display: flex; flex: none; }
+  .dashboard-nav > div + div { margin: 0 0 0 10px; padding: 0 0 0 11px; }
+  .dashboard-nav > div + div::before { inset: 10px auto 10px 0; width: 1px; height: auto; }
+  .dashboard-nav svg { display: none; }
+  .dashboard-nav :is(button, a) { gap: 6px; white-space: nowrap; }
+}
+@media (max-width: 680px) {
+  .dashboard { padding: 4px 16px 56px; }
+  .dashboard-nav { margin-inline: -16px; padding-inline: 10px 16px; }
+  .dashboard-heading { gap: 10px; }
+  .dashboard-heading .page-title, .dashboard-heading .project-tools { width: 100%; }
+  .dashboard-starts { gap: 10px; margin-top: 10px; }
+}

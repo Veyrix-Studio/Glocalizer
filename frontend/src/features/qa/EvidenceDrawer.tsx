@@ -25,7 +25,7 @@ export default function EvidenceDrawer({ image, findings, copy, onClose, fixLink
   const sectionDesc = (source: QaEvidenceSource) => source === 'rule' ? copy.qaRuleSectionDesc : source === 'ai_suggestion' ? copy.qaAiSectionDesc : null
 
   return (
-    <aside aria-labelledby="qa-evidence-title" className="rounded-panel border border-gray-100 bg-white p-5">
+    <aside aria-labelledby="qa-evidence-title" className="rounded-panel border border-line bg-card p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-bold text-sub">{copy.qaDrawerTitle}</p>
@@ -54,19 +54,19 @@ export default function EvidenceDrawer({ image, findings, copy, onClose, fixLink
             {desc && <p className="mt-0.5 text-xs text-sub">{desc}</p>}
             <ul className="mt-3 flex flex-col gap-3">
               {items.map((finding, index) => (
-                <li key={`${finding.code}-${index}`} className="rounded-control border border-gray-100 p-3">
+                <li key={`${finding.code}-${index}`} className="rounded-control border border-line p-3">
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-sm font-bold text-ink">{finding.message}</p>
                     <SeverityBadge severity={effectiveSeverity(finding)} copy={copy} className="shrink-0" />
                   </div>
-                  <p className="mt-1 font-mono text-[11px] text-sub">{finding.code}</p>
+                  <p className="mt-1 font-mono text-[12px] text-sub">{finding.code}</p>
                   <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
                     {finding.measuredValue !== undefined && <><dt className="text-sub">{copy.qaMeasured}</dt><dd className="font-medium text-ink">{String(finding.measuredValue)}</dd></>}
                     {finding.criterion && <><dt className="text-sub">{copy.qaCriterion}</dt><dd className="font-medium text-ink">{finding.criterion}</dd></>}
                     {finding.recommendation && <><dt className="text-sub">{copy.qaRecommendation}</dt><dd className="font-medium text-ink">{finding.recommendation}</dd></>}
                   </dl>
                   {fixLink && effectiveSeverity(finding) !== 'pass' && (
-                    <Link to={fixLink(finding)} className="mt-3 inline-flex min-h-9 items-center gap-1 text-sm font-bold text-brand hover:underline">
+                    <Link to={fixLink(finding)} className="mt-3 inline-flex min-h-9 items-center gap-1 text-sm font-bold text-brand-dark hover:underline">
                       {copy.qaFixInEditor}
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </Link>

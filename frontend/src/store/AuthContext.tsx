@@ -1,5 +1,6 @@
 import { setApiAccountToken } from '../lib/api'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { forgetLoginMethod, rememberLoginMethod, type LoginMethod } from '../lib/lastLogin'
 import { BLOCKED_EVENT, blockedUntil } from '../lib/requestError'
 import {
   AuthApiError,
@@ -118,30 +119,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     persistSession(nextToken, nextUser)
   }, [])
 
-  const loginWithEmail = useCallback(async (email: string, password: string) => {
-    const result = await apiLoginWithEmail(email, password)
+  /** 로그인에 성공했을 때만 방법을 기억한다. 로그인 화면의 '최근 사용' 표시에 쓴다. */
+  const startSession = useCallback((method: LoginMethod, result: { token: string; user: AuthUser }) => {
     applySession(result.token, result.user)
+    rememberLoginMethod(method)
   }, [applySession])
+
+  const loginWithEmail = useCallback(async (email: string, password: string) => {
+    startSession('email', await apiLoginWithEmail(email, password))
+  }, [startSession])
 
   const signupWithEmail = useCallback(async (email: string, password: string, name?: string) => {
-    const result = await apiSignupWithEmail(email, password, name)
-    applySession(result.token, result.user)
-  }, [applySession])
+    startSession('email', await apiSignupWithEmail(email, password, name))
+  }, [startSession])
 
   const completeNaverLogin = useCallback(async (code: string, state: string) => {
-    const result = await apiLoginWithNaver(code, state)
-    applySession(result.token, result.user)
-  }, [applySession])
+    startSession('naver', await apiLoginWithNaver(code, state))
+  }, [startSession])
 
   const completeKakaoLogin = useCallback(async (code: string, redirectUri: string) => {
-    const result = await apiLoginWithKakao(code, redirectUri)
-    applySession(result.token, result.user)
-  }, [applySession])
+    startSession('kakao', await apiLoginWithKakao(code, redirectUri))
+  }, [startSession])
 
   const completeGoogleLogin = useCallback(async (accessToken: string) => {
-    const result = await apiLoginWithGoogle(accessToken)
-    applySession(result.token, result.user)
-  }, [applySession])
+    startSession('google', await apiLoginWithGoogle(accessToken))
+  }, [startSession])
 
   // 서버가 이미 토큰을 무효로 본 경우(401, 비밀번호 변경)에는 서버 호출 없이 로컬만 정리한다.
   const clearSession = useCallback(() => {
@@ -237,6 +239,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const deleteAccount = useCallback(async (proof?: VerificationProof) => {
     if (!token) throw new AuthApiError('로그인이 필요해요.')
     await apiDeleteAccount(token, proof)
+    forgetLoginMethod()
     setApiAccountToken(null)
     tokenRef.current = null
     setCheckingSession(false)

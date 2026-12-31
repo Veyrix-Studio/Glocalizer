@@ -21,7 +21,7 @@ export default function Pricing() {
     <div className="pricing-page flex min-h-svh flex-col bg-card">
       <main id="main-content" tabIndex={-1} className="pricing-main">
         <section className="pricing-intro" aria-labelledby="pricing-title">
-          <h1 id="pricing-title">{copy.title.split('\n').map((line, i) => <span key={line}>{i > 0 && <br />}{line}</span>)}</h1>
+          <h1 id="pricing-title">{copy.title.split('\n').map((line, i) => <span key={line}>{i > 0 && <br />}<span>{line}</span></span>)}</h1>
           <p className="pricing-lead">{copy.intro}</p>
           <p className="pricing-notice" id="pricing-notice"><Info size={20} strokeWidth={1.8} aria-hidden="true" /><span>{copy.notice}</span></p>
         </section>

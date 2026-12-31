@@ -142,7 +142,7 @@ export default function ShareSection() {
         <p>{copy.description}</p>
         <div className="share-actions">
           {canShare && <Button variant="secondary" onClick={share}><Share2 aria-hidden size={18} />{copy.share}</Button>}
-          <Button variant="secondary" onClick={copyLink}>{copied ? <Check aria-hidden size={18} /> : <Link2 aria-hidden size={18} />}{copy.copy}</Button>
+          <Button variant="secondary" onClick={copyLink}>{copied ? <Check aria-hidden size={18} /> : <Link2 aria-hidden size={18} />}<span>{copy.copy}</span></Button>
         </div>
       </div>
       {qr && (

@@ -51,7 +51,7 @@ export default function EditorDialogs({ editor }: { editor: EditorController }) 
           <div className="mt-5 grid grid-cols-2 gap-2">
             <Button disabled={selectionSaving} onClick={cancelAreaSelection} variant="outline">{e.cancelArea}</Button>
             <Button onClick={() => void confirmAreaSelection()} disabled={selectionSaving || !selectionDraft.text.trim()}>
-              {selectionSaving && <LoaderCircle className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}{e.confirmArea}
+              {selectionSaving && <LoaderCircle className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}<span>{e.confirmArea}</span>
             </Button>
           </div>
         </Modal>

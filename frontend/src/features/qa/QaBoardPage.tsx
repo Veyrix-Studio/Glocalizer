@@ -221,7 +221,7 @@ export default function QaBoardPage() {
                 </label>
               <Button onClick={() => void runInspection()} disabled={running || !workspace || images.length === 0}>
                 {running ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <RefreshCw className="h-4 w-4" aria-hidden="true" />}
-                {running ? (progress && progress.total > 0 ? copy.qaPreparing.replace('{done}', String(progress.done)).replace('{total}', String(progress.total)) : copy.qaRunning) : qa.latest ? copy.qaRerun : copy.qaRun}
+                <span>{running ? (progress && progress.total > 0 ? copy.qaPreparing.replace('{done}', String(progress.done)).replace('{total}', String(progress.total)) : copy.qaRunning) : qa.latest ? copy.qaRerun : copy.qaRun}</span>
               </Button>
               </div>
             )}

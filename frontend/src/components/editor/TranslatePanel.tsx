@@ -81,7 +81,7 @@ export default function TranslatePanel({ editor }: { editor: EditorController })
         <button type="button" className="ed-link" aria-expanded={fixOpen} aria-controls={`${id}-fix`} onClick={() => setFix({ region: activeRegion.id, open: !fixOpen })}>{e.ocrEditTitle}</button>
         {textRegions.length > 1 && (
           <button type="button" className="ed-link is-danger" disabled={deleting} aria-label={`${activeRegion.korean}: ${e.deleteCaption}`} onClick={() => deleteRegion(activeRegion.id)}>
-            {deleting && <LoaderCircle className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}{e.deleteCaption}
+            {deleting && <LoaderCircle className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}<span>{e.deleteCaption}</span>
           </button>
         )}
       </div>
@@ -101,7 +101,7 @@ export default function TranslatePanel({ editor }: { editor: EditorController })
         <StateNotice error className="mt-4" action={
           <Button variant="outline" size="sm" onClick={() => void retryActiveTranslation()} disabled={retrying}>
             {retrying && <LoaderCircle className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
-            {retrying ? e.retryingTranslation : e.retryTranslation}
+            <span>{retrying ? e.retryingTranslation : e.retryTranslation}</span>
           </Button>
         }>{e.translationMissing}</StateNotice>
       )}

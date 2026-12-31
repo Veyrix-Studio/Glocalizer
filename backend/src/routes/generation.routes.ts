@@ -28,7 +28,7 @@ generationRouter.get('/generation/projects',asyncHandler(async(req,res)=>{
  res.json({projects:await generationWorkspaces(projects.filter(project => !project.deleting_at))});
 }));
 generationRouter.post('/generation/projects',asyncHandler(async(req,res)=>{
- const {prompt,reference}=z.object({prompt:z.string().trim().min(1).max(1000),reference:z.string().max(850_000).optional()}).parse(req.body);
+ const {prompt,reference,folderId}=z.object({folderId:z.uuid().nullable().optional(),prompt:z.string().trim().min(1).max(1000),reference:z.string().max(850_000).optional()}).parse(req.body);
  const owner=requireAuth(req).sub;
  const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const existing=unwrapNullableRow<GenerationProject>(await supabase.from('generation_projects').select().eq('owner_id',owner).eq('status','active').maybeSingle(),'생성 작업 조회 실패');
@@ -42,7 +42,9 @@ generationRouter.post('/generation/projects',asyncHandler(async(req,res)=>{
   const normalized=await sharp(bytes,{limitInputPixels:16_777_216}).rotate().resize(800,800,{fit:'inside',withoutEnlargement:true}).png().toBuffer();
   referencePath=`generation/${owner}/${id}/reference.png`;normalizedReference = normalized;
  }
- const project=unwrapRow<GenerationProject>(await supabase.from('generation_projects').insert({id,owner_id:owner,prompt,reference_path:referencePath,day}).select().single(),'생성 작업 저장 실패');
+ const inserted=await supabase.from('generation_projects').insert({id,owner_id:owner,prompt,reference_path:referencePath,day,...(folderId?{folder_id:folderId}:{})}).select().single();
+ if(inserted.error?.code==='PT404') throw new AppError('NOT_FOUND');
+ const project=unwrapRow<GenerationProject>(inserted,'생성 작업 저장 실패');
  try {
   if (normalizedReference && referencePath) await uploadToStorage(referencePath, normalizedReference, 'image/png');
   res.status(201).json(await generationWorkspace(project));

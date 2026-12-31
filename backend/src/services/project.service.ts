@@ -42,6 +42,7 @@ export async function createProject(input: CreateProjectInput, ownerId?: string,
       localizationOptions: input.options,
       expiresAt,
       ownerId,
+      ...(input.folderId ? { folderId: input.folderId } : {}),
       selectedClientIds,
     });
     projectId = project.id;

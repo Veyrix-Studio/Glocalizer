@@ -1,3 +1,4 @@
+import { libraryRouter } from './library.routes.js';
 import { generationRouter } from './generation.routes.js';
 import { Router } from 'express';
 import { accountRouter } from './account.routes.js';
@@ -30,6 +31,7 @@ apiRouter.use(authRouter);
 apiRouter.use(accountRouter);
 apiRouter.use(adminRouter);
 apiRouter.use(projectRouter);
+apiRouter.use(libraryRouter);
 apiRouter.use(uploadRouter);
 apiRouter.use(processRouter);
 apiRouter.use(resultRouter);

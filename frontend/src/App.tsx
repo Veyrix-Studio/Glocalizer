@@ -8,6 +8,7 @@ import MaintenanceGate, { ClosedSite } from './components/MaintenanceGate'
 import { ToastProvider } from './components/Toast'
 import { SiteLangProvider } from './i18n/LanguageContext'
 import LandingRemake from './pages/LandingRemake'
+import { loadPage } from './lib/chunkRetry'
 import { AccountExportProvider } from './store/AccountExportContext'
 import { AuthProvider, useAuth } from './store/AuthContext'
 import { ProjectsProvider } from './store/ProjectsContext'
@@ -26,7 +27,7 @@ function lazyPage(load: () => Promise<PageModule>) {
   let loaded: PageModule | undefined
   const preload = () => load().then(module => (loaded = module))
   // React.lazy resolves a synchronous thenable in the same render, so a preloaded page never shows the route fallback.
-  const Page = lazy(() => (loaded ? ({ then: (resolve: (module: PageModule) => void) => resolve(loaded!) }) as Promise<PageModule> : preload()))
+  const Page = lazy(() => (loaded ? ({ then: (resolve: (module: PageModule) => void) => resolve(loaded!) }) as Promise<PageModule> : loadPage(preload)))
   return Object.assign(Page, { preload })
 }
 

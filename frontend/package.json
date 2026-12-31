@@ -16,7 +16,8 @@
     "check:studio": "node scripts/check-studio.mjs",
     "check:projects": "node scripts/check-project-library.mjs",
     "check:login": "node scripts/check-login.mjs",
-    "check:monitoring": "node scripts/check-monitoring.mjs"
+    "check:monitoring": "node scripts/check-monitoring.mjs",
+    "check:chunk-retry": "node scripts/check-chunk-retry.mjs"
   },
   "dependencies": {
     "@sentry/react": "11.29.0",

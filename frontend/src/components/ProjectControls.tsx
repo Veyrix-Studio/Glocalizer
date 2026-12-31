@@ -1,3 +1,5 @@
+import { organizationCopy } from '../i18n/organization'
+import type { ProjectSort } from '../lib/projectOrganization'
 import { ChevronDown, RefreshCw, Search } from 'lucide-react'
 import type { useProjectFilters } from '../hooks/useProjectFilters'
 import { PROJECT_SORTS } from '../hooks/useProjectFilters'
@@ -12,24 +14,24 @@ import StateNotice from './StateNotice'
 type Filters = ReturnType<typeof useProjectFilters>
 
 /** 이름 검색, 정렬, 새로고침 */
-export function ProjectTools({ filters }: { filters: Filters }) {
+export function ProjectTools({ filters, sort = filters.sort, onSort, disabled = false }: { filters: Filters; sort?: ProjectSort; onSort?: (sort: ProjectSort) => void; disabled?: boolean }) {
   const { lang } = useSiteLang()
   const { loading, refresh } = useProjects()
   const copy = experienceCopy[lang]
   return (
-    <div className="project-tools">
+    <fieldset className="project-tools" disabled={disabled}>
       <label className="project-search">
         <Search aria-hidden="true" />
         <input type="search" aria-label={copy.search} placeholder={studioCopy[lang].search} value={filters.q} onChange={event => filters.set({ q: event.target.value })} />
       </label>
       <label className="project-sort">
-        <select aria-label={copy.sort} value={filters.sort} onChange={event => filters.set({ sort: event.target.value })}>
-          {PROJECT_SORTS.map(value => <option key={value} value={value}>{copy[value]}</option>)}
+        <select aria-label={copy.sort} value={sort} onChange={event => onSort ? onSort(event.target.value as ProjectSort) : filters.set({ sort: event.target.value })}>
+          {PROJECT_SORTS.filter(value => onSort || value !== 'custom').map(value => <option key={value} value={value}>{value === 'custom' ? organizationCopy[lang].custom : copy[value]}</option>)}
         </select>
         <ChevronDown aria-hidden="true" />
       </label>
       <button type="button" className="site-icon-button" aria-label={copy.refresh} disabled={loading} onClick={refresh}><RefreshCw className={loading ? 'animate-spin' : ''} aria-hidden="true" /></button>
-    </div>
+    </fieldset>
   )
 }
 

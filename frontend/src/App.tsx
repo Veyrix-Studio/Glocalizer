@@ -1,3 +1,4 @@
+import { OrganizationProvider } from './store/OrganizationContext'
 import { lazy, Suspense, useEffect, useRef, type ComponentType } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { SpeedInsights } from '@vercel/speed-insights/react'
@@ -183,7 +184,7 @@ export function AppRoutes() {
                 <AccountExportProvider>
                 <UploadProvider>
                   <ClosedSite>
-                  <ProjectsProvider>
+                  <OrganizationProvider><ProjectsProvider>
                   <Header />
                   <Suspense fallback={<RouteFallback />}>
                     <Routes>
@@ -221,7 +222,7 @@ export function AppRoutes() {
                     </Routes>
                   </Suspense>
                   <GuestFooter />
-                  </ProjectsProvider>
+                  </ProjectsProvider></OrganizationProvider>
                   </ClosedSite>
                   <BlockedAccountDialog />
                 </UploadProvider>

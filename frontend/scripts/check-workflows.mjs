@@ -54,6 +54,7 @@ async function setup({ width = 1280, count = 8, me = 200, signedIn = true, voice
     const req = route.request(), path = new URL(req.url()).pathname.replace('/api/v1', ''), method = req.method()
     const reply = (data, status = 200) => route.fulfill({ status, json: data })
     if (method === 'OPTIONS') return reply({})
+    if (path === '/library') return reply({ version: 0, folders: [], assignments: {}, views: {} })
     if (path === '/auth/me') return reply(state.me === 200 ? { user } : { error: { message: 'Session unavailable' } }, state.me)
     if (path === '/auth/naver/callback') { state.authPosts++; return reply({ token: 'workflow-token', user }) }
     if (path.endsWith('/workspace')) return reply(state.workspace)

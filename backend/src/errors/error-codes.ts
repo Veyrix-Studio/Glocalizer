@@ -50,6 +50,7 @@ export const ERROR_CODES = {
   TRANSLATION_PROVIDER_FAILED: { status: 502, message: '번역 처리 중 오류가 발생했습니다.' },
   IMAGE_CLEANUP_FAILED: { status: 500, message: '이미지 정리 중 오류가 발생했습니다.' },
   RATE_LIMITED: { status: 429, message: '요청이 너무 많습니다. 잠시 후 다시 시도해주세요.' },
+  LIBRARY_CONFLICT: { status: 409, message: '다른 기기에서 작업 정리가 변경되었습니다. 최신 목록에서 다시 시도해주세요.' },
   NOT_FOUND: { status: 404, message: '요청한 리소스를 찾을 수 없습니다.' },
   NOT_IMPLEMENTED: { status: 501, message: '아직 구현되지 않은 기능입니다.' },
   EMAIL_NOT_CONFIGURED: { status: 503, message: '메일 발송이 설정되어 있지 않습니다.' },

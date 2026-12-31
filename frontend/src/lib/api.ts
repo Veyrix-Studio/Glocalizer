@@ -337,8 +337,8 @@ export interface SharedResult extends ProjectResults {
 export function getSharedResult(token: string): Promise<SharedResult> {
   return request(`/share/${token}`)
 }
-export function saveCloudDraft(id: string | null, files: Array<{ clientId: string; name: string; mimeType: string; size: number }>, targetLanguages: string[], selectedClientIds: string[]): Promise<{ projectId: string; projectToken: string; assets: Array<{ assetId: string; clientId: string; uploadUrl: string | null }> }> {
-  return request(id ? `/projects/${id}/draft` : '/projects/drafts', { method: id ? 'PUT' : 'POST', body: JSON.stringify({ files, targetLanguages, selectedClientIds }) })
+export function saveCloudDraft(id: string | null, files: Array<{ clientId: string; name: string; mimeType: string; size: number }>, targetLanguages: string[], selectedClientIds: string[], folderId?: string | null): Promise<{ projectId: string; projectToken: string; assets: Array<{ assetId: string; clientId: string; uploadUrl: string | null }> }> {
+  return request(id ? `/projects/${id}/draft` : '/projects/drafts', { method: id ? 'PUT' : 'POST', body: JSON.stringify({ files, targetLanguages, selectedClientIds, ...(!id && folderId ? { folderId } : {}) }) })
 }
 
 export interface PaymentOrder {
@@ -362,4 +362,8 @@ export interface JapaneseMeaning {
 }
 export function explainJapaneseText(projectId: string, token: string, assetId: string, regionId: string, text: string): Promise<{ text: string; explanation: JapaneseMeaning }> {
   return request(`/projects/${projectId}/assets/${assetId}/japanese-meaning`, { method: 'POST', body: JSON.stringify({ regionId, text }) }, token)
+}
+
+export function libraryRequest<T>(command?: unknown): Promise<T> {
+  return request('/library', command ? { method: 'POST', body: JSON.stringify(command) } : {})
 }

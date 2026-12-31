@@ -22,6 +22,7 @@ const uploadFileSchema = z.object({
 });
 
 export const createProjectSchema = z.object({
+  folderId: z.uuid().nullable().optional(),
   targetLanguages: z.array(targetLanguageSchema).min(1).max(3).superRefine((languages, context) => {
     if (new Set(languages).size !== languages.length) {
       context.addIssue({ code: 'custom', message: 'targetLanguages에는 중복된 언어를 포함할 수 없습니다.' });

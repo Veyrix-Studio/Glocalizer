@@ -60,10 +60,12 @@ export default function Generate() {
   const [batchQueue, setBatchQueue] = useState<BatchDraftItem[]>([])
   const [batchDone, setBatchDone] = useState<BatchDoneItem[]>([])
   const [batchActive, setBatchActive] = useState(false)
+  const creationFolder = useRef(params.get('folder'))
+  if (params.has('folder') || (!params.has('project') && !batchActive)) creationFolder.current = params.get('folder')
   const batchPendingItem = useRef<BatchDraftItem | null>(null)
   const canvas = useRef<HTMLDivElement>(null); const polling = useRef(false); const captionSaveQueue = useRef<Promise<void>>(Promise.resolve()); const captionSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null); const savedCaptionDrafts = useRef(new Map<string, { caption: string; style: CaptionStyle }>())
   const activeProject = projects.find(item => (item.status ?? 'active') === 'active')
-  const project = projects.find(item => item.id === params.get('project')) ?? (params.get('new') === '1' ? undefined : activeProject ?? projects[0])
+  const project = projects.find(item => item.id === params.get('project')) ?? (params.get('new') === '1' && !activeProject ? undefined : activeProject ?? projects[0])
   polling.current = projects.some(item => item.images.some(image => ['queued', 'running'].includes(image.status)))
   // 대표 캐릭터만 있는 동안에는 다른 작업에서 고른 칸이 남아 있어도 대표 캐릭터를 보여준다.
   const slot = project?.images.some(item => item.slot > 0) ? chosenSlot : 0
@@ -200,7 +202,7 @@ export default function Generate() {
     finally { mutationLock.current = false; setSubmitting(false) }
   }
   // 단일 생성과 일괄 생성이 같은 "프로젝트 생성 + 대표 캐릭터 슬롯0 요청"을 공유한다.
-  const createProject = (projectPrompt: string, projectReference?: string) => action(async () => { const created = await generationRequest<GenerationProject>(token!, '/projects', 'POST', { prompt: projectPrompt, reference: projectReference }); setProjects(previous => [created, ...previous]); setParams({ project: created.id }); await generationRequest(token!, `/projects/${created.id}/images`, 'POST', { slot: 0, prompt: '중립 표정으로 전체 캐릭터 디자인을 보여주세요.' }) })
+  const createProject = (projectPrompt: string, projectReference?: string) => action(async () => { const created = await generationRequest<GenerationProject>(token!, '/projects', 'POST', { prompt: projectPrompt, reference: projectReference, folderId: creationFolder.current }); setProjects(previous => [created, ...previous]); setParams({ project: created.id, ...(creationFolder.current ? { folder: creationFolder.current } : {}) }); await generationRequest(token!, `/projects/${created.id}/images`, 'POST', { slot: 0, prompt: '중립 표정으로 전체 캐릭터 디자인을 보여주세요.' }) })
   const create = () => { const instructions = [category ? `Category: ${conditions[category]}.` : '', selectedTags.length ? `Style and personality: ${selectedTags.map(tag => conditions[tag]).join(', ')}.` : '', prompt.trim()].filter(Boolean).join('\n'); return createProject(instructions, reference) }
   const attach = async (files: FileList | null, onDone?: (dataUrl: string) => void) => { if (!files?.length || uploading) return; if (files.length !== 1) { setError(t.oneImage); return } setUploading(true); setError(''); try { const dataUrl = await prepareReference(files[0]); if (onDone) onDone(dataUrl); else setReference(dataUrl) } catch { setError(t.imageError) } finally { setUploading(false) } }
   const startBatch = () => {
@@ -238,7 +240,7 @@ export default function Generate() {
     if (isProcessedProject(workspaceStatus?.status)) { await flushCloudWork(); resetWorkflow() }
     addFiles(files); navigate('/localize')
   })
-  const resetToNewWork = () => { setParams({ new: '1' }); setSlot(0); setPrompt(''); setReference(undefined); setCategory(undefined); setSelectedTags([]); setError('') }
+  const resetToNewWork = () => { setParams({ new: '1', ...(creationFolder.current ? { folder: creationFolder.current } : {}) }); setSlot(0); setPrompt(''); setReference(undefined); setCategory(undefined); setSelectedTags([]); setError('') }
   const startNew = async () => { try { await flushCaptionDraft() } catch { return } if (activeProject) { setParams({ project: activeProject.id }); setError(t.activeExists); return } resetToNewWork() }
   // 프로젝트 완료 후 진행 중 프로젝트가 남아 있는지 다시 확인한 다음 다음 작업을 엽니다. 일괄 생성 중이면
   // 방금 끝난 캐릭터를 완료 목록에 적어두기만 하고, 다음 캐릭터를 실제로 시작하는 건 아래 오케스트레이션

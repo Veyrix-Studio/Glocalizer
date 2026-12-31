@@ -77,3 +77,19 @@
   .project-skeleton { animation: none; }
   .project-card-mat { transition: none; }
 }
+
+.project-order-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 24px; padding: 16px; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-surface); }
+.project-order-bar p { flex: 1; min-width: 200px; }
+.project-order-bar b, .project-order-bar span { display: block; }
+.project-order-bar p span { margin-top: 4px; color: var(--color-sub); font-size: 14px; }
+.project-order-controls { display: flex; position: relative; z-index: 1; align-items: center; justify-content: space-between; margin-top: 8px; border: 1px solid var(--color-line); border-radius: var(--radius-small); }
+.project-order-controls > span { flex: 1; color: var(--color-sub); font-size: 13px; font-variant-numeric: tabular-nums; }
+.project-drag-handle { cursor: grab; }
+.project-drag-handle:active { cursor: grabbing; }
+.project-card.is-reordering h2 button::after { display: none; }
+.project-card.is-reordering h2 button:disabled { color: var(--color-ink); cursor: default; }
+.project-card.is-reordering .project-card-mat { outline: 1px dashed var(--color-line); outline-offset: 3px; }
+.project-tools:disabled { opacity: .6; }
+@media (max-width: 360px) {
+  .project-order-controls .project-drag-handle { width: 36px; }
+}

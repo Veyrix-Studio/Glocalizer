@@ -27,6 +27,7 @@ async function setup({ width = 1440, lang = 'ko', signedIn = true } = {}) {
     const request = route.request(), path = new URL(request.url()).pathname.replace('/api/v1', ''), method = request.method()
     const reply = (data, status = 200, headers) => route.fulfill({ status, json: data, headers })
     if (method === 'OPTIONS') return reply({})
+    if (path === '/library') return reply({ version: 0, folders: [], assignments: {}, views: method === 'POST' ? { [request.postDataJSON().scope]: { sort: request.postDataJSON().sort } } : {} })
     if (path === '/auth/me') return reply({ user })
     if (path === '/auth/login') return reply({ error: { message: 'Server unavailable', code: 'SERVICE_UNAVAILABLE' } }, state.authStatus)
     if (path === '/projects' || path === '/generation/projects') {

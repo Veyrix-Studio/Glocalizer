@@ -45,3 +45,35 @@
   .dashboard-heading .page-title, .dashboard-heading .project-tools { width: 100%; }
   .dashboard-starts { gap: 10px; margin-top: 10px; }
 }
+
+/* Character folders share the existing quiet sidebar hierarchy. */
+.dashboard-nav .project-folders { display: block; min-width: 0; }
+.project-folders details { min-width: 0; }
+.project-folders summary { padding: 12px; color: var(--color-sub); font-size: 13px; cursor: pointer; }
+.project-folders details > button { width: 100%; }
+.folder-current { display: none; }
+.folder-add-icon { margin-inline-start: auto; }
+.folder-row { display: flex; min-width: 0; align-items: center; }
+.folder-row > button { flex: 1; min-width: 0; }
+.folder-row > button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-menu { position: relative; flex: none; }
+.folder-menu:has([aria-expanded="true"]) { z-index: 5; }
+.dashboard-nav .folder-menu > button { padding: 0; width: 36px; min-height: 44px; justify-content: center; }
+.folder-menu .site-pop { top: 100%; inset-inline: 0 auto; width: max-content; min-width: 180px; }
+.dashboard-nav .folder-error { padding: 8px 12px; color: var(--color-danger); font-size: 13px; }
+.dashboard-nav .folder-error button { padding: 0; text-decoration: underline; }
+.dashboard-nav button:disabled { opacity: .5; cursor: default; }
+@media (max-width: 900px) {
+  .dashboard-nav { flex-wrap: wrap; overflow: visible; mask-image: none; }
+  .dashboard-nav::after { display: none; }
+  .dashboard-nav > div { flex-wrap: wrap; flex-shrink: 1; }
+  .dashboard-nav .project-folders { flex: 1 0 100%; margin: 8px 0 0; padding: 8px 0 0; }
+  .dashboard-nav .project-folders::before { inset: 0 12px auto; width: auto; height: 1px; }
+  .project-folders details[open] { display: flex; flex-wrap: wrap; align-items: center; }
+  .project-folders summary { width: 100%; }
+  .folder-current:not(:empty) { display: inline-block; max-width: calc(100% - 90px); overflow: hidden; margin-inline-start: 12px; color: var(--color-ink); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+  .project-folders details > button { width: auto; }
+  .folder-row { max-width: 100%; }
+  .dashboard-nav .folder-menu svg { display: block; }
+  .folder-menu .site-pop { inset-inline: auto 0; }
+}

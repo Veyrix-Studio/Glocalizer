@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 import { useSiteLang } from '../i18n/LanguageContext'
 import { cloudCopy } from '../i18n/cloud'
@@ -227,6 +228,10 @@ interface UploadState {
 const UploadContext = createContext<UploadState | null>(null)
 
 export function UploadProvider({ children }: { children: ReactNode }) {
+  const location = useLocation()
+  const creationFolder = useRef<string | null>(null)
+  if (location.pathname === '/localize') creationFolder.current = new URLSearchParams(location.search).get('folder')
+
   const { user, token } = useAuth()
   const { t, lang } = useSiteLang()
   const tCloud = cloudCopy(lang)
@@ -473,7 +478,7 @@ export function UploadProvider({ children }: { children: ReactNode }) {
           const size = file.size ?? (await fileToUploadFile(file)).size
           return { clientId: file.id, name: file.name, mimeType: file.type ?? 'image/png', size }
         }))
-        const draft = await saveCloudDraft(cloudDraft.current.id, metadata, targetLangs.map(language => language.code), selectedFileIds)
+        const draft = await saveCloudDraft(cloudDraft.current.id, metadata, targetLangs.map(language => language.code), selectedFileIds, creationFolder.current)
         // Preserve the draft ID on failed uploads so retry never creates duplicate projects.
         if (saveEpoch !== epoch.current) throw new ApiError(tCloud.cloudSaveFailed)
         cloudDraft.current.id = draft.projectId

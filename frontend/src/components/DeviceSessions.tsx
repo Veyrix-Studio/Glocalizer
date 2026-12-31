@@ -141,7 +141,7 @@ export default function DeviceSessions() {
             <Button type="button" onClick={() => setConfirmingSession(null)} disabled={busyId !== null} variant="outline">{t.accountCancel}</Button>
             <Button type="button" onClick={() => void signOut(confirmingSession)} disabled={busyId !== null}>
               {busyId === confirmingSession.id && <Loader2 className="h-4 w-4 animate-spin" />}
-              {t.accountSessionsConfirm}
+              <span>{t.accountSessionsConfirm}</span>
             </Button>
           </div>
         </Modal>
@@ -159,7 +159,7 @@ export default function DeviceSessions() {
             <Button type="button" onClick={() => setConfirmingOthers(false)} disabled={busyId !== null} variant="outline">{t.accountCancel}</Button>
             <Button type="button" onClick={() => void signOutOthers()} disabled={busyId !== null}>
               {busyId === 'others' && <Loader2 className="h-4 w-4 animate-spin" />}
-              {t.accountSessionsConfirm}
+              <span>{t.accountSessionsConfirm}</span>
             </Button>
           </div>
         </Modal>

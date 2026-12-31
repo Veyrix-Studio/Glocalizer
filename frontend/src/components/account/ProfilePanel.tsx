@@ -139,7 +139,7 @@ export default function ProfilePanel({ user }: { user: AuthUser }) {
             <Button onClick={cancelEditing} disabled={saving} variant="outline">{t.accountCancel}</Button>
             <Button type="submit" disabled={saving}>
               {saving && <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />}
-              {t.accountSave}
+              <span>{t.accountSave}</span>
             </Button>
           </div>
         </form>

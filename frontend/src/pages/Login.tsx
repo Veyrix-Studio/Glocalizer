@@ -189,7 +189,7 @@ export default function Login() {
     </label>
   )
   const label = (method: LoginMethod, text: string): ReactNode => (
-    <>{text}{!signup && recent === method && <span className="login-recent">{t.loginRecent}</span>}</>
+    <><span>{text}</span>{!signup && recent === method && <span className="login-recent">{t.loginRecent}</span>}</>
   )
 
   return (
@@ -213,7 +213,7 @@ export default function Login() {
                 {googlePreparing || googleSubmitting
                   ? <Loader2 className="animate-spin" aria-hidden="true" />
                   : <GoogleIcon />}
-                {googlePreparing ? t.loginGooglePreparing : googleSubmitting ? t.loginGoogleProcessing : label('google', signup ? t.signupWithGoogle : t.loginWithGoogle)}
+                {googlePreparing ? <span>{t.loginGooglePreparing}</span> : googleSubmitting ? <span>{t.loginGoogleProcessing}</span> : label('google', signup ? t.signupWithGoogle : t.loginWithGoogle)}
               </Button>
               <Button variant="outline" onClick={handleNaverLogin} disabled={busy} className="login-provider login-provider--naver">
                 <NaverIcon className="" />{label('naver', signup ? t.signupWithNaver : t.loginWithNaver)}
@@ -300,7 +300,7 @@ export default function Login() {
 
               <Button type="submit" disabled={busy} aria-busy={submitting} className="login-submit">
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                {submitting ? (signup ? t.signupSubmitting : t.loginSubmitting) : (signup ? t.loginSubmitSignup : t.loginSubmitLogin)}
+                <span>{submitting ? (signup ? t.signupSubmitting : t.loginSubmitting) : (signup ? t.loginSubmitSignup : t.loginSubmitLogin)}</span>
               </Button>
               <button type="button" className="login-link login-other" disabled={busy} onClick={() => switchView('ways')}>
                 {signup ? t.signupOtherWays : t.loginOtherWays}

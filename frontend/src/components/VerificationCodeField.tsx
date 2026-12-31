@@ -74,7 +74,7 @@ export default function VerificationCodeField({ purpose, onProofChange, disabled
           disabled={disabled || sending || cooldown > 0} variant="outline"
         >
           {sending && <Loader2 className="h-4 w-4 animate-spin" />}
-          {cooldown > 0 ? t.accountCodeResendIn.replace('{s}', String(cooldown)) : challenge ? t.accountCodeResend : t.accountCodeSend}
+          <span>{cooldown > 0 ? t.accountCodeResendIn.replace('{s}', String(cooldown)) : challenge ? t.accountCodeResend : t.accountCodeSend}</span>
         </Button>
       </div>
       {challenge && <p className="account-hint" aria-live="polite">{t.accountCodeSent.replace('{email}', sentTo)}</p>}

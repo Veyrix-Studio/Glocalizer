@@ -139,7 +139,7 @@ export default function Dashboard() {
           <div className="mt-7 flex gap-3">
             <Button variant="outline" disabled={startingNew} onClick={() => setNewTaskOpen(false)} className="flex-1">{tCloud.cloudDeleteCancel}</Button>
             <Button disabled={startingNew} onClick={() => { void startNew() }} className="flex-1">
-              {startingNew && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}{tCloud.cloudNewProceed}
+              {startingNew && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}<span>{tCloud.cloudNewProceed}</span>
             </Button>
           </div>
         </Modal>

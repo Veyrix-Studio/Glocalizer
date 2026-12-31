@@ -169,7 +169,7 @@ export default function Localize() {
         <h1 className="page-title">{tCloud.cloudOpenProjectTitle}</h1>
         <p className="make-desc">{tCloud.cloudOpenProjectDescription}</p>
         <div className="mt-7 flex flex-col gap-2 sm:flex-row">
-          <Button disabled={startingNew} onClick={() => { void startNewTask() }}>{startingNew && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}{tCloud.cloudNewProceed}</Button>
+          <Button disabled={startingNew} onClick={() => { void startNewTask() }}>{startingNew && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}<span>{tCloud.cloudNewProceed}</span></Button>
           <Button variant="outline" disabled={startingNew} onClick={() => navigate(workspaceResumePath(projectStatus?.status, resultReady))}>{t.hubContinue}</Button>
         </div>
       </main>

@@ -182,7 +182,7 @@ export default function ProjectGrid({ projects }: { projects: LibraryProject[] }
             </>}
           <div className="mt-6 flex gap-3">
             <Button variant="outline" className="flex-1" disabled={saving} onClick={() => setTarget(null)}>{tCloud.cloudDeleteCancel}</Button>
-            <Button variant={target.action === 'delete' ? 'danger' : 'primary'} className="flex-1" disabled={saving} onClick={() => { void save() }}>{saving && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}{target.action === 'delete' ? tCloud.cloudDeleteConfirm : tCloud.cloudRenameSave}</Button>
+            <Button variant={target.action === 'delete' ? 'danger' : 'primary'} className="flex-1" disabled={saving} onClick={() => { void save() }}>{saving && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}<span>{target.action === 'delete' ? tCloud.cloudDeleteConfirm : tCloud.cloudRenameSave}</span></Button>
           </div>
         </Modal>
       )}

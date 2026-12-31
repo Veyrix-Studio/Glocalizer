@@ -26,7 +26,7 @@ export default function DefaultTargetLanguages() {
           return (
             <button key={language.code} type="button" aria-pressed={selected} onClick={() => toggle(language.code)}>
               {selected && <Check aria-hidden="true" />}
-              {language.label}
+              <span>{language.label}</span>
             </button>
           )
         })}

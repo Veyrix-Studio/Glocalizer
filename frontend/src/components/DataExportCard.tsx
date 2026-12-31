@@ -19,11 +19,11 @@ export default function DataExportCard() {
       <div className="account-actions">
         <Button type="button" onClick={() => void downloadToComputer()} disabled={busy}>
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-          {t.accountDataLocal}
+          <span>{t.accountDataLocal}</span>
         </Button>
         <Button type="button" onClick={() => void emailLink()} disabled={!email || emailing} variant="outline">
           {emailing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
-          {t.accountDataEmail}
+          <span>{t.accountDataEmail}</span>
         </Button>
       </div>
       <p className={busy ? 'account-hint is-now' : 'account-hint'} role={busy ? 'status' : undefined} aria-live="polite">

@@ -194,7 +194,7 @@ export default function CaptionSuggest() {
           return <li key={file.id}>
             <span className="make-mat"><img src={file.url} loading="lazy" decoding="async" alt="" /></span>
             <span className="localize-name" title={file.name}>{file.name}</span>
-            <span className="caption-status" data-tone={hasCaption ? 'done' : 'warn'}>{hasCaption ? <Check aria-hidden="true" /> : <AlertTriangle aria-hidden="true" />}{hasCaption ? t.hasCaption : t.noCaption}</span>
+            <span className="caption-status" data-tone={hasCaption ? 'done' : 'warn'}>{hasCaption ? <Check aria-hidden="true" /> : <AlertTriangle aria-hidden="true" />}<span>{hasCaption ? t.hasCaption : t.noCaption}</span></span>
           </li>
         })}
       </ul>

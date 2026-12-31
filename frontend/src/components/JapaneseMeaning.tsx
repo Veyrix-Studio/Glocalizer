@@ -53,7 +53,7 @@ export function JapaneseMeaningPanel({ fileId, regionId, text, explainJapanese }
     </div> : <p>일본어를 몰라도 뜻과 말투를 확인할 수 있어요.</p>}
     <div className="ed-box-actions">
       {(!result || stale || error) && <Button type="button" onClick={() => void check()} disabled={busy || !text.trim()} variant="outline" size="sm">
-        {busy && <LoaderCircle className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}{busy ? '뜻을 확인하고 있어요…' : error ? '뜻풀이 다시 시도' : stale ? '수정한 문구 뜻 확인' : '한국어 뜻과 말투 확인'}
+        {busy && <LoaderCircle className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}<span>{busy ? '뜻을 확인하고 있어요…' : error ? '뜻풀이 다시 시도' : stale ? '수정한 문구 뜻 확인' : '한국어 뜻과 말투 확인'}</span>
       </Button>}
       <JapaneseSpeech text={text} itemKey={`${fileId}:${regionId}`} />
     </div>

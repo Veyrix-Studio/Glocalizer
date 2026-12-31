@@ -175,7 +175,7 @@ export default function AccountMenu() {
             </Button>
             <Button type="button" onClick={onSubmitFeedback} disabled={feedbackSending}>
               {feedbackSending && <Loader2 className="h-4 w-4 animate-spin" />}
-              {feedbackSending ? t.feedbackSending : t.feedbackSubmit}
+              <span>{feedbackSending ? t.feedbackSending : t.feedbackSubmit}</span>
             </Button>
           </div>
         </Modal>

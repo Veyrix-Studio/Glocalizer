@@ -256,7 +256,7 @@ export function GenerationHistory({ t, projects, currentId, onOpen }: { t: Copy;
                 <span className="make-mat" data-art>{thumbnail?.url ? <StickerThumbnail image={thumbnail} /> : null}</span>
                 <span>
                   <b>{projectDisplayName(item)}</b>
-                  <small data-done={done || undefined}>{done ? <><Check aria-hidden="true" />{t.statusCompleted}</> : t.statusActive}, {count}/{(item.selected_slots?.length ?? 23) + 1}</small>
+                  <small data-done={done || undefined}>{done && <Check aria-hidden="true" />}<span>{done ? t.statusCompleted : t.statusActive}, {count}/{(item.selected_slots?.length ?? 23) + 1}</span></small>
                   <small>{item.day}</small>
                 </span>
               </button>

@@ -35,7 +35,7 @@ export default function DesignSystemPage() {
             <h1>디자인 시스템</h1>
             <p>지금 서비스 코드에 들어 있는 모양입니다. 숫자는 코드에서 바로 셉니다. 규칙은 저장소 맨 위의 DESIGN.md에 있습니다.</p>
           </div>
-          <Button variant="outline" size="sm" onClick={toggleTheme}>{dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}{dark ? '라이트 모드로 보기' : '다크 모드로 보기'}</Button>
+          <Button variant="outline" size="sm" onClick={toggleTheme}>{dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}<span>{dark ? '라이트 모드로 보기' : '다크 모드로 보기'}</span></Button>
         </header>
         <ColorSection />
         <TypeSection />

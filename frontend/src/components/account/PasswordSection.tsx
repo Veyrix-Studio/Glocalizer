@@ -94,7 +94,7 @@ export default function PasswordSection({ hasEmail }: { hasEmail: boolean }) {
             <Button onClick={() => setOpen(false)} disabled={saving} variant="outline">{t.accountCancel}</Button>
             <Button type="submit" disabled={saving}>
               {saving && <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />}
-              {t.accountPasswordSubmit}
+              <span>{t.accountPasswordSubmit}</span>
             </Button>
           </div>
         </form>

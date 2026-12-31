@@ -1,7 +1,14 @@
 // Sentry로 무엇을 보내고 무엇을 지울지 정하는 규칙. SDK 없이 검사할 수 있게 타입만 가져온다(check:monitoring).
 import type { ErrorEvent } from '@sentry/react'
 
-const CHUNK_MESSAGES = ['dynamically imported module', 'Importing a module script failed', 'Unable to preload CSS']
+const CSS_MESSAGE = 'Unable to preload CSS'
+const CHUNK_MESSAGES = ['dynamically imported module', 'Importing a module script failed', CSS_MESSAGE]
+
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : '')
+
+/** 화면 코드 파일을 내려받지 못한 오류인지 본다. */
+export const isChunkLoadError = (error: unknown) => CHUNK_MESSAGES.some((part) => messageOf(error).includes(part))
+export const isCssLoadError = (error: unknown) => messageOf(error).includes(CSS_MESSAGE)
 
 // RequestError와 이름을 바꾸는 하위 클래스들. 새로 만들면 check:monitoring이 알려 준다.
 const IGNORED_NAMES = new Set(['RequestError', 'ApiError', 'AuthApiError', 'AbortError'])
@@ -53,8 +60,7 @@ function chainCallSites(original: unknown): string | undefined {
 /** 허용한 항목만 새 이벤트에 옮긴다. 메시지·요청·사용자·변수·소스 줄은 옮기지 않는다. */
 export function scrubEvent(event: ErrorEvent, original: unknown): ErrorEvent {
   // 배포 뒤 옛 파일을 못 불러온 오류는 메시지를 지우면 알아볼 수 없어 태그로 남긴다.
-  const message = original instanceof Error ? original.message : ''
-  const chunk = CHUNK_MESSAGES.some((part) => message.includes(part))
+  const chunk = isChunkLoadError(original)
   // Sentry는 메시지 안의 "at …"도 프레임으로 읽어, 실제 호출 위치에 있는 것만 남긴다.
   const sites = chainCallSites(original)
   return {

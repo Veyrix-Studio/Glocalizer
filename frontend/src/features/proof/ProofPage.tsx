@@ -312,7 +312,7 @@ export default function ProofPage() {
                 <p className="max-w-xl text-sm text-sub">{copy.proofCsvDesc}</p>
                 <Button variant="outline" onClick={() => void downloadCsv()} disabled={downloading || mock}>
                   {downloading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : adminKey || mock ? <Download className="h-4 w-4" aria-hidden="true" /> : <KeyRound className="h-4 w-4" aria-hidden="true" />}
-                  {copy.proofCsv}
+                  <span>{copy.proofCsv}</span>
                 </Button>
               </div>
               {showKeyForm && !groupNeedsKey && keyForm}

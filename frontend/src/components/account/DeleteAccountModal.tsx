@@ -54,7 +54,7 @@ export default function DeleteAccountModal({ hasEmail, onClose }: { hasEmail: bo
           <p>{t.accountDeleteBackupDesc}</p>
           <Button onClick={() => { void backup.downloadToComputer() }} disabled={backup.busy} variant="outline">
             {backup.busy ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : backup.downloaded ? <Check aria-hidden="true" className="h-4 w-4" /> : <Download aria-hidden="true" className="h-4 w-4" />}
-            {backup.downloaded ? t.accountDeleteBackupDone : t.accountDataLocal}
+            <span>{backup.downloaded ? t.accountDeleteBackupDone : t.accountDataLocal}</span>
           </Button>
           <p className="account-hint" role={backup.busy ? 'status' : undefined} aria-live="polite">{backup.progressLabel ?? t.accountDataTimeNote}</p>
           {backup.busy && <p className="account-hint">{t.accountDataTimeNote}</p>}

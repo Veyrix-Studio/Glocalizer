@@ -10,6 +10,7 @@ interface CreateProjectInput {
   localizationOptions: LocalizationOptions;
   expiresAt: string | null;
   ownerId?: string;
+  folderId?: string | null;
   selectedClientIds?: string[];
 }
 
@@ -21,11 +22,12 @@ export async function insertProject(input: CreateProjectInput): Promise<ProjectR
       target_languages: input.targetLanguages,
       localization_options: input.localizationOptions,
       expires_at: input.expiresAt,
-      ...(input.ownerId ? { owner_id: input.ownerId, selected_client_ids: input.selectedClientIds } : {}),
+      ...(input.ownerId ? { owner_id: input.ownerId, ...(input.folderId ? { folder_id: input.folderId } : {}), selected_client_ids: input.selectedClientIds } : {}),
     })
     .select()
     .single();
 
+  if (result.error?.code === 'PT404') throw new AppError('NOT_FOUND');
   return unwrapRow<ProjectRow>(result, '프로젝트를 생성하지 못했습니다.');
 }
 

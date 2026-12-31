@@ -89,6 +89,9 @@ create function public.library_change(p_owner uuid, p_version integer, p_command
 language plpgsql security definer set search_path = public as $$
 declare current_version integer; action text := p_command->>'action'; folder uuid; project_key text; scope text; keys jsonb; valid_count integer;
 begin
+  -- Match the existing deletion/queue guards: owner lock precedes library and project locks.
+  perform 1 from users where id = p_owner and deleting_at is null for update;
+  if not found then raise sqlstate 'PT404' using message = 'Account not found'; end if;
   insert into project_library_settings(owner_id) values(p_owner) on conflict do nothing;
   select version into current_version from project_library_settings where owner_id = p_owner for update;
   if current_version <> p_version then raise sqlstate 'PT409' using message = 'Library changed'; end if;

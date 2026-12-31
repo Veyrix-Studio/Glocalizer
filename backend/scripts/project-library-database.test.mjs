@@ -20,14 +20,18 @@ test('project organization migration and transactions', { skip: !url }, async t 
     for (const role of ['anon', 'authenticated', 'service_role']) {
       if (!(await admin.query('select 1 from pg_roles where rolname = $1', [role])).rowCount) await admin.query(`create role ${role}`);
     }
-    await db.query(`create table users (id uuid primary key);
+    await db.query(`create table users (id uuid primary key, deleting_at timestamptz);
       create table projects (id uuid primary key, owner_id uuid references users(id) on delete cascade, deleting_at timestamptz);
       create table generation_projects (id uuid primary key, owner_id uuid not null references users(id) on delete cascade, deleting_at timestamptz);`);
     await db.query(await readFile(new URL('../../supabase/migrations/20261231060000_project_library.sql', import.meta.url), 'utf8'));
     const owner = randomUUID(), other = randomUUID();
-    await db.query('insert into users values ($1), ($2)', [owner, other]);
+    await db.query('insert into users(id) values ($1), ($2)', [owner, other]);
     const snapshot = async (who = owner) => (await db.query('select library_snapshot($1) as data', [who])).rows[0].data;
     const change = async (command, version, who = owner, connection = db) => (await connection.query('select library_change($1, $2, $3) as data', [who, version ?? (await snapshot(who)).version, command])).rows[0].data;
+    // Reproduce the production owner-first creation guard, not just the new migration.
+    await db.query(`create function test_existing_owner_guard() returns trigger language plpgsql as $$ begin perform 1 from users where id=new.owner_id for update; return new; end $$;
+      create trigger guard_project_deletion before insert or update on projects for each row execute function test_existing_owner_guard();
+      create trigger guard_project_deletion before insert or update on generation_projects for each row execute function test_existing_owner_guard();`);
     let folder, second, a = randomUUID(), b = randomUUID(), foreign = randomUUID();
     await t.test('existing accounts start empty; folder create and rename persist', async () => {
       assert.deepEqual(await snapshot(), { version: 0, folders: [], assignments: {}, views: {} });
@@ -91,6 +95,23 @@ test('project organization migration and transactions', { skip: !url }, async t 
         assert.equal(results.filter(result => result.status === 'fulfilled').length, 1);
         assert.equal(results.find(result => result.status === 'rejected').reason.code, 'PT409');
       } finally { await peer.end(); }
+    });
+    await t.test('concurrent project creation and folder save use the existing owner-first lock order', async () => {
+      const peer = new pg.Client({ connectionString: parsed.toString() });
+      await peer.connect();
+      const fresh = randomUUID();
+      const version = (await snapshot()).version;
+      try {
+        await peer.query('begin');
+        await peer.query('select 1 from users where id=$1 for update', [owner]);
+        const rename = change({ action: 'rename', folderId: folder, name: 'Concurrent folder' }, version);
+        // The rename must wait for the owner, leaving the library row free for this insert.
+        await peer.query("set local lock_timeout = '2s'");
+        await peer.query('insert into projects(id,owner_id,folder_id) values($1,$2,$3)', [fresh, owner, folder]);
+        await peer.query('commit');
+        await assert.rejects(rename, { code: 'PT409' });
+        await db.query('delete from projects where id=$1', [fresh]);
+      } finally { await peer.query('rollback'); await peer.end(); }
     });
     await t.test('deleting a folder unfiles projects and preserves their contents/global order', async () => {
       await change({ action: 'view', scope: 'unfiled', sort: 'custom', keys: [] });
